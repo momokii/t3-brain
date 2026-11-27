@@ -1,0 +1,24 @@
+---
+type: "project"
+project_id: "01807ea7-1829-4272-b630-17f23f0ab691"
+workspace: "/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/t3-workflow"
+source: "t3"
+generated: true
+---
+
+# t3-workflow
+
+Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/t3-workflow`
+
+## Threads
+
+- [[2026-11-27 Research verify the verification stage's assumptions (b3278015)]] — `running`
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-11-27 Research read-only verifier launch options (3ef3c6d4)]] — `completed`
+- [[2026-11-27 Research independent verification stage policy (c7841815)]] — `completed`
+
+## Tickets
+
+- [[T-0001]] — `done` · Pilot: buktikan loop tiket → thread → status
+- [[T-0002]] — `done` · E2E: lanjutkan thread pilot
+- [[T-0003]] — `backlog` · Contoh: pilih harness dan model

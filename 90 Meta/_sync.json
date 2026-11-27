@@ -1,0 +1,16 @@
+{
+  "syncedAt": "2026-11-27T16:51:19.896196+00:00",
+  "source": "/home/kelanach/.t3/userdata/statev2.sqlite",
+  "ticketsSource": "/home/kelanach/.local/state/t3-workflow/tickets.sqlite",
+  "reportsSource": "/home/kelanach/.local/state/t3-workflow/reports",
+  "counts": {
+    "projects": 11,
+    "threads": 274,
+    "tickets": 3,
+    "reports": 2
+  },
+  "written": 14,
+  "unchanged": 277,
+  "skippedManual": [],
+  "pruned": 0
+}

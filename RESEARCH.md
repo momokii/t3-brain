@@ -1,0 +1,88 @@
+# Research: a portable second brain for this machine
+
+Question: can the work that happens in T3 (threads, tickets, reports) become a durable, searchable,
+machine-independent knowledge base — openable in Obsidian, exportable to any other machine — without
+hand-copying anything?
+
+Answer: yes, as a **folder of Markdown generated from read-only sources**, plus manual zones that only a
+human writes. This note records what the primary sources say, what was built, and what was rejected.
+
+## What the primary sources establish
+
+| Finding | Source |
+|---|---|
+| A vault **is a folder**; notes are plain Markdown files, so any sync or backup tool can move it | `[obsidian-sync]` |
+| Obsidian keeps per-vault configuration in `.obsidian/` (app settings, plugins, workspace layout) | `[obsidian-config]` |
+| Note metadata is **YAML frontmatter**, called properties; values are meant to be small and machine-readable | `[obsidian-properties]` |
+| Internal navigation is `[[wikilinks]]`, resolved by note name | `[obsidian-links]` |
+| Sync methods: first-party Obsidian Sync (paid), iCloud/OneDrive/Google Drive with platform caveats, Syncthing, and version control (Git) | `[obsidian-sync]` |
+| **Syncing is not a backup**: sync makes devices equal, so a deletion propagates; a backup is a one-way copy elsewhere | `[obsidian-backup]` |
+| Obsidian Sync can run headless on a server, but it is a paid service | `[obsidian-headless]` |
+
+## What T3 exposes (measured on this machine)
+
+| Data | Location | Notes |
+|---|---|---|
+| Projects | `projection_projects` | `title`, `workspace_root`, `updated_at`, `deleted_at` |
+| Threads | `orchestration_v2_projection_threads` | `title`, `project_id`, `created_at`, `updated_at`, `default_provider`, `deleted_at` |
+| Status | `orchestration_v2_projection_runs` | latest `ordinal` row gives the current status |
+| Messages | `orchestration_v2_projection_messages` | `role`, `created_at`, and `payload_json.text` |
+| Tickets | `~/.local/state/t3-workflow/tickets.sqlite` | status, priority, model, proof, branch, PR link, thread id |
+| Reports | `~/.local/state/t3-workflow/reports/` | the Markdown produced when a ticket finishes |
+
+All reads use `mode=ro`; the exporter never writes to T3.
+
+## Decisions
+
+1. **Folders for generated zones, flat for manual zones.** The installed Obsidian skill recommends a
+   flat vault with index notes, which suits hand-written notes. Generated content does not: one project
+   can hold dozens of threads and hundreds of tickets, and a flat folder would collide and make
+   `git status` unreadable. Generated material lives in `10 Projects/<project>/`; manual notes stay in
+   `20 Areas/`, `30 Resources/`, `40 Archive/` with index notes.
+2. **Unique basenames everywhere.** Wikilinks resolve by name, so `_index.md` per project and
+   `T-0001.md` for both a ticket and its report were wrong. Index notes became `<project> Index.md`,
+   reports became `Report T-0001.md`, thread notes carry the first eight characters of their id.
+3. **A generated marker.** Every generated note has `generated: true`; the exporter refuses to overwrite
+   a file without it, so a hand-written note can replace a generated one and survive the next sync.
+4. **Idempotent and self-pruning.** Unchanged files are not rewritten; generated files that no longer
+   correspond to anything in the sources are deleted. The prune keeps a `keep_paths` set rather than a
+   "written" set — the first version deleted unchanged files, which the checker caught.
+5. **Truncation is explicit.** The last 200 messages per thread and 4.000 characters per message, with a
+   marker. A knowledge base that silently drops half a page is worse than one that says where it stopped.
+6. **No secrets.** Tokens, keys and `.env` files never enter the vault; configuration stays in
+   `~/.config/…` at mode 600. The vault is meant to be synced and archived.
+7. **Sync and backup are separate.** Git gives history and rollback; Syncthing/Obsidian Sync equalise
+   devices; `make export` produces a snapshot for a machine with no git access. A deletion in one device
+   must never be the only copy — that is the documented trap `[obsidian-backup]`.
+8. **No Obsidian process on the server.** The vault is written as files; Obsidian is the reader on the
+   device that opens it. Running Obsidian headless requires the paid sync service `[obsidian-headless]`.
+
+## Rejected
+
+| Option | Why |
+|---|---|
+| Obsidian Sync (first-party) | paid; the vault is already a folder, and Git + Syncthing cover the need here |
+| iCloud / OneDrive / Google Drive | the official guide documents platform caveats and file-duplication risks, and none is first-class on Linux `[obsidian-sync]` |
+| Git LFS for attachments | no attachments are exported; LFS adds a dependency for data the exporter does not produce |
+| Exporting binary attachments | `t3 thread send` is text-only; attachments are paths, so there is nothing binary to copy |
+| A database (SQLite) as the knowledge base | T3 already owns a database; the point of this layer is portable text, diffs and search |
+
+## Verification
+
+| Check | Result |
+|---|---|
+| `make test` | 6 tests: export shape, idempotency, manual-file protection, code-vs-link handling, broken links, duplicate names |
+| `make sync` on the real data | 11 projects, 274 threads, 3 tickets, 2 reports |
+| `make check` | **0 error**, 0 warning, 294 notes |
+| Re-run `make sync` | `written=0` for unchanged content (idempotent) |
+| Code that looks like a link | shell tests such as `[[ -e "$V" ]]` inside fenced/indented code are ignored |
+| Prune | generated files without a source are removed; manual notes are never touched |
+
+## Sources
+
+- `[obsidian-sync]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Getting%20started/Sync%20your%20notes%20across%20devices.md>
+- `[obsidian-backup]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Getting%20started/Back%20up%20your%20Obsidian%20files.md>
+- `[obsidian-properties]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Editing%20and%20formatting/Properties.md>
+- `[obsidian-links]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Linking%20notes%20and%20files/Internal%20links.md>
+- `[obsidian-config]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Files%20and%20folders/Configuration%20folder.md>
+- `[obsidian-headless]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Obsidian%20Sync/Headless%20Sync.md>

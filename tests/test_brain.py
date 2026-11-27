@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""The exporter is idempotent and the checker catches broken navigation."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(name: str, file: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / file)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+class Fixture:
+    def __init__(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="brain-"))
+        self.vault = self.tmp / "vault"
+        for part in ("10 Projects", "90 Meta"):
+            (self.vault / part).mkdir(parents=True)
+        self.t3 = self.tmp / "statev2.sqlite"
+        con = sqlite3.connect(self.t3)
+        con.executescript(
+            """
+            create table projection_projects (project_id text, title text, workspace_root text, updated_at text, deleted_at text);
+            create table orchestration_v2_projection_threads
+              (thread_id text, project_id text, title text, created_at text, updated_at text,
+               default_provider text, archived_at text, deleted_at text);
+            create table orchestration_v2_projection_runs
+              (run_id text, thread_id text, ordinal integer, status text);
+            create table orchestration_v2_projection_messages
+              (message_id text, thread_id text, role text, created_at text, payload_json text);
+            """
+        )
+        con.execute("insert into projection_projects values ('p1','t3-workflow','/work/t3','2026-11-27T09:00:00Z',null)")
+        con.execute("insert into orchestration_v2_projection_threads values "
+                    "('thread-1','p1','Fix the board','2026-11-27T10:00:00Z','2026-11-27T11:00:00Z','pi',null,null)")
+        con.execute("insert into orchestration_v2_projection_runs values ('r1','thread-1',1,'completed')")
+        con.execute("insert into orchestration_v2_projection_messages values "
+                    "('m1','thread-1','user','2026-11-27T10:00:01Z',?)",
+                    (json.dumps({"text": "please fix it"}),))
+        con.execute("insert into orchestration_v2_projection_messages values "
+                    "('m2','thread-1','assistant','2026-11-27T10:05:00Z',?)",
+                    (json.dumps({"text": "fixed, tests pass"}),))
+        con.commit()
+        con.close()
+
+        self.tickets = self.tmp / "tickets.sqlite"
+        con = sqlite3.connect(self.tickets)
+        con.executescript(
+            """
+            create table tickets (id text, title text, body text, status text, priority integer,
+              project text, model_profile text, test_cmd text, thread_id text, branch text, pr_url text,
+              claimed_at text, claimed_by text, created_at text, updated_at text, note text,
+              proof text, report_path text, pr_body_path text, requires_approval integer,
+              attachment_path text, provider text, model text);
+            """
+        )
+        con.execute("insert into tickets values "
+                    "('T-0001','Fix the board','context','done',2,'t3-workflow','fast','make check',"
+                    "'thread-1','ticket/t-0001','',null,null,'2026-11-27T09:00:00Z','2026-11-27T12:00:00Z',"
+                    "'done','[LULUS] ok','','',0,'','pi','opencode-go/qwen3.8-max')")
+        con.commit()
+        con.close()
+
+        self.reports = self.tmp / "reports"
+        self.reports.mkdir()
+        (self.reports / "T-0001.md").write_text("# T-0001 · Fix the board\n\n- **Status**: `done`\n")
+
+        os.environ["T3_DB"] = str(self.t3)
+        os.environ["T3_TICKETS_DB"] = str(self.tickets)
+        os.environ["T3_REPORTS_DIR"] = str(self.reports)
+
+
+class ExportTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fx = Fixture()
+        for name in ("sync_t3", "check_vault"):
+            sys.modules.pop(name, None)
+        self.sync_mod = load("sync_t3", "tools/sync_t3.py")
+        self.check_mod = load("check_vault", "tools/check_vault.py")
+
+    def test_writes_project_thread_ticket_and_report(self) -> None:
+        stats = self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        self.assertGreaterEqual(stats["written"], 4)
+        project = self.fx.vault / "10 Projects/t3-workflow/t3-workflow Index.md"
+        self.assertTrue(project.exists())
+        threads = list((self.fx.vault / "10 Projects/t3-workflow").glob("2026-11-27*.md"))
+        self.assertEqual(len(threads), 1)
+        text = threads[0].read_text()
+        self.assertIn('thread_id: "thread-1"', text)
+        self.assertIn("please fix it", text)
+        self.assertIn("fixed, tests pass", text)
+        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Tickets/T-0001.md").exists())
+        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Reports/Report T-0001.md").exists())
+
+    def test_second_run_is_idempotent(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        stats = self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        self.assertEqual(stats["written"], 0)
+
+    def test_manual_note_is_never_overwritten(self) -> None:
+        target = self.fx.vault / "10 Projects/t3-workflow/t3-workflow Index.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("# my own index\n")
+        stats = self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        self.assertIn(str(target), stats["skipped_manual"])
+        self.assertEqual(target.read_text(), "# my own index\n")
+
+    def test_vault_passes_the_checker(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        errors, _ = self.check_mod.check(self.fx.vault)
+        self.assertEqual(errors, [])
+
+    def test_checker_ignores_code_that_looks_like_links(self) -> None:
+        (self.fx.vault / "Code Note.md").write_text(
+            "# Code\n\n```bash\nif [[ -e \"$V\" ]]; then echo ok; fi\n```\n\n"
+            "    [[ \"$CONFIG_FILE\" != \"$RUNTIME_DIR\"/* ]]\n\n"
+            "Inline `[[ :space: ]]` also stays out.\n\nReal link: [[Code Note]]\n"
+        )
+        errors, _ = self.check_mod.check(self.fx.vault)
+        self.assertEqual(errors, [])
+
+    def test_checker_reports_broken_links_and_duplicates(self) -> None:
+        (self.fx.vault / "A.md").write_text("[[Missing Note]]\n")
+        (self.fx.vault / "B.md").write_text("[[A]]\n")
+        (self.fx.vault / "sub").mkdir()
+        (self.fx.vault / "sub/A.md").write_text("duplicate name\n")
+        errors, _ = self.check_mod.check(self.fx.vault)
+        self.assertTrue(any("tautan rusak" in e for e in errors))
+        self.assertTrue(any("nama ganda" in e for e in errors))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
