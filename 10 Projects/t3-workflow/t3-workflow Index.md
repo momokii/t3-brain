@@ -12,8 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-11-27 Research verify the verification stage's assumptions (b3278015)]] — `running`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-11-27 Research verify the verification stage's assumptions (b3278015)]] — `running`
 - [[2026-11-27 Research read-only verifier launch options (3ef3c6d4)]] — `completed`
 - [[2026-11-27 Research independent verification stage policy (c7841815)]] — `completed`
 

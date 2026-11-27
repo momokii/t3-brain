@@ -27,5 +27,3 @@ Start here. Generated indexes point at the T3 projects; manual zones are below.
 - [[Conventions]] — how this vault is organised
 - `00 Inbox/` — quick capture
 - `20 Areas/`, `30 Resources/`, `40 Archive/`
-
-_Synced 2026-11-27 16:51 UTC from T3._

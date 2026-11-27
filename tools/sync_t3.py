@@ -354,15 +354,12 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> 
         ]
         for project in projects:
             home.append(f"- [[{slug(project['title'], 50)} Index]] — {project['title']}")
+        home += ["", "## Manual zones", ""]
+        if (vault / "90 Meta/Conventions.md").exists():
+            home.append("- [[Conventions]] — how this vault is organised")
         home += [
-            "",
-            "## Manual zones",
-            "",
-            "- [[Conventions]] — how this vault is organised",
             "- `00 Inbox/` — quick capture",
             "- `20 Areas/`, `30 Resources/`, `40 Archive/`",
-            "",
-            f"_Synced {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} from T3._",
             "",
         ]
         write(vault / "Home.md", "\n".join(home), dry_run, stats)

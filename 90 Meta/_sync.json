@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-11-27T16:51:19.896196+00:00",
+  "syncedAt": "2026-11-27T16:52:12.412991+00:00",
   "source": "/home/kelanach/.t3/userdata/statev2.sqlite",
   "ticketsSource": "/home/kelanach/.local/state/t3-workflow/tickets.sqlite",
   "reportsSource": "/home/kelanach/.local/state/t3-workflow/reports",
@@ -9,8 +9,8 @@
     "tickets": 3,
     "reports": 2
   },
-  "written": 14,
-  "unchanged": 277,
+  "written": 10,
+  "unchanged": 281,
   "skippedManual": [],
   "pruned": 0
 }
