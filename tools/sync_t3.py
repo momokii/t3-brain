@@ -370,7 +370,8 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> 
         stats["reports"] += 1
 
     keep_paths = {str(p) for p in stats.get("keep_paths", set())}
-    if not dry_run:
+    # Prune hanya untuk sync penuh: dengan --project, keep_paths hanya memuat satu project.
+    if not dry_run and not project_filter:
         for stale in (vault / "10 Projects").rglob("*.md"):
             head = stale.read_text(errors="replace")[:400]
             if "generated: true" not in head:

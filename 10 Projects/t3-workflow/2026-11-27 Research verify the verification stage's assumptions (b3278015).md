@@ -5,7 +5,7 @@ project: "t3-workflow"
 status: "running"
 provider: "pi"
 created: "2026-11-27T16:40:42.762Z"
-updated: "2026-11-27T16:52:05.621Z"
+updated: "2026-11-27T16:53:25.259Z"
 source: "t3"
 generated: true
 ---
@@ -38,6 +38,10 @@ WRITE exactly one file: `docs/verification-assumptions.md`, with sections "what 
 ### 2026-11-27 16:40 · assistant
 
 I'll start by reading the relevant code, then measure against the real CLI and database.
+
+### 2026-11-27 16:53 · assistant
+
+Now fixing the four citation inaccuracies I found while re-checking:
 
 
 ## Links
