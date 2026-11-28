@@ -122,8 +122,8 @@ no build step.
   <project>/
     <project> Index.md          project index (threads + tickets)
     <date> <title> (<id>).md    one thread, with transcript
-    Tickets/T-0001.md           ticket status, model, proof, links
-    Reports/Report T-0001.md    the report written when it finished
+    Tickets/t3-workflow T-0001.md        ticket status, model, proof, links
+    Reports/Report t3-workflow T-0001.md the report written when it finished
 20 Areas/            your ongoing responsibilities
 30 Resources/        your reference material
 40 Archive/          finished work + notes pruned from T3
@@ -138,7 +138,7 @@ Conventions that keep navigation sound:
 | Rule | Why |
 |---|---|
 | **Every generated note has `generated: true`** | the exporter refuses to overwrite anything else, so a hand-written note can replace a generated one and survive |
-| **Basenames are unique** (`<project> Index`, `Report T-0001`, thread notes carry a short id) | Obsidian resolves links by name; duplicates silently point at the wrong note |
+| **Basenames are unique** (`<project> Index`, `<project> T-0001`, `Report <project> T-0001`, thread notes carry a short id) | Obsidian resolves links by name; duplicates silently point at the wrong note. Ticket ids repeat across projects, so the project is part of the name |
 | **Folders for generated zones, flat for manual ones** | dozens of threads per project would collide in a flat folder; personal notes stay flat and linked by index |
 | **Pruned notes are archived, not deleted** | a memory that mirrors deletions is not durable; `--purge` opts into a true mirror |
 | **Truncation is announced** | last 200 messages per thread, 4 000 characters per message, marked in the note |
@@ -149,7 +149,8 @@ Conventions that keep navigation sound:
 |---|---|
 | **A thread settles** (`completed`/`idle` as T3 reports it) | its note is updated in place: status, `updated`, and the transcript; it stays in `10 Projects/`. Nothing is archived. If a linked ticket finished, its report is copied under `Reports/`. |
 | **A thread is deleted in T3** | the next full sync stops rendering it; its generated note moves to `40 Archive/10 Projects/<project>/` with `deleted_in_source: true` and `archived_at`. The ticket note stays, and its `[[thread note]]` link still resolves because the basename is unique. Project indexes and `Status` drop it. |
-| **A whole project is deleted** | its index and thread notes are archived; ticket notes remain (they come from the ticket database) and their links still resolve by basename. |
+| **A note comes back** | its archived twin is removed, so the vault never holds a live and an archived copy of the same source. |
+| **A whole project is deleted** | its index and thread notes are archived; ticket notes remain (they come from the ticket database) and their links still resolve. Reports whose ticket row vanished fall back to the `t3-workflow` project. |
 | **The T3 database is missing or locked** | pruning is skipped entirely — a missing source is never read as "everything was deleted". |
 | **There are more threads than `--limit`** | the older notes are kept as they are, not refreshed and not archived; the limit controls rendering, not deletion. |
 | **You delete a generated note by hand** | it is recreated on the next sync while its source exists. A manual note at the same path is never overwritten. |
@@ -275,7 +276,7 @@ grep -rIlE '[0-9]{8,}:[A-Za-z0-9_-]{30,}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9
 ## Verification
 
 ```bash
-make test     # 22 tests: export shape, idempotency, manual-file protection, archive vs purge,
+make test     # 26 tests: export shape, idempotency, manual-file protection, archive vs purge,
               # filtered sync, report routing, code-vs-link, status stability, scoped commits, lookup
 make sync
 make check    # must print "0 error"
@@ -293,7 +294,7 @@ verifies clean from a copy.
 | `make check` reports a broken link | a manual note links to a note that was renamed | fix the link or add the note |
 | `make check` reports duplicate basenames | two notes share a name, which Obsidian cannot disambiguate | rename one; generated names already carry an id |
 | a thread note is missing | it is older than `--limit` (300 threads by default), or deleted in T3 | `python3 tools/sync_t3.py --limit 1000`; deleted sources go to `40 Archive/` |
-| a note appears twice (live + archive) | it was pruned and later reappeared in T3 | expected; the live note is current, the archive keeps history |
+| a note appears twice (live + archive) | it was pruned and later reappeared in T3 | the next full sync removes the archived twin automatically; a manual copy outside sync is left alone |
 | timer runs but nothing commits | no generated content changed — by design | check `journalctl --user -u brain-sync` |
 | push does not happen | no remote, or the unit lacks `--push` | add a remote, then run the watcher with `--push` |
 | `brain: command not found` | the symlink was not created | `ln -sfn ~/brain/bin/brain ~/.local/bin/brain` |

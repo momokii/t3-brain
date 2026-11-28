@@ -79,7 +79,14 @@ All reads use `mode=ro`; the exporter never writes to T3.
 14. **A failed push fails the unit.** Pushing over a flaky link is normal on a laptop; retrying three times
     with backoff and then exiting non-zero turns a silent divergence into an alert. Local commits remain, so
     the next run pushes them.
-15. **Nothing unverified is committed.** The watcher runs the vault checker (links, duplicates, secrets,
+15. **Qualify generated names with the project.** Ticket ids restart per project, so `T-0004` named two
+    different tickets in `t3-workflow` and an e2e project; the duplicate basename broke every `[[T-0004]]`
+    link. Names are now `<project> T-0004` and `Report <project> T-0004`.
+16. **Reactivation removes the archived twin.** A note that reappears while its archived copy remains
+    produces the same duplicate. One sync deletes the archive copy, then renders the live note.
+17. **A partial source read disables pruning.** T3's database, the ticket database and the report
+    directory must all be readable; otherwise a lock or missing file looks like "everything was deleted".
+18. **Nothing unverified is committed.** The watcher runs the vault checker (links, duplicates, secrets,
     symlink escapes) before staging; a failure aborts the commit and alerts, so the remote only receives
     content that passed the same rules as `make check`.
 

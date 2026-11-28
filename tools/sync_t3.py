@@ -246,7 +246,9 @@ def thread_note(thread: dict, messages: list[dict], project_index: str,
         body += [f"### {stamp} · {message['role']}", "", message["text"], ""]
     body += ["", "## Links", "", f"- Back to [[{project_index}]]"]
     for ticket in linked_tickets or []:
-        body.append(f"- Ticket: [[{ticket['id']}]] — `{ticket.get('status')}` · {ticket.get('title')}")
+        project_title = ticket.get("project") or thread.get("project") or ""
+        qualified = ticket_note_name(project_title, ticket["id"])[:-3]
+        body.append(f"- Ticket: [[{qualified}]] — `{ticket.get('status')}` · {ticket.get('title')}")
     body.append("")
     return name, "\n".join(body)
 
@@ -278,6 +280,20 @@ def project_index_note(project: dict, threads: list[tuple[str, dict]], tickets: 
     return "\n".join(lines)
 
 
+def ticket_note_name(project: str, ticket_id: str) -> str:
+    """Qualified basename: ticket ids repeat across projects, so the bare id is ambiguous."""
+    return f"{slug(project or 'Unsorted', 40)} {ticket_id}.md"
+
+
+def report_note_name(project: str, ticket_id: str) -> str:
+    return f"Report {slug(project or 'Unsorted', 40)} {ticket_id}.md"
+
+
+def note_ticket_id(text: str) -> str | None:
+    match = re.search(r'^ticket:\s*"?([^"\n]+)"?', text, re.MULTILINE)
+    return match.group(1).strip() if match else None
+
+
 def ticket_note(ticket: dict, thread_name: str | None, project_index: str) -> tuple[str, str]:
     fm = frontmatter(
         {
@@ -303,7 +319,7 @@ def ticket_note(ticket: dict, thread_name: str | None, project_index: str) -> tu
         lines.append(f"- Thread: [[{thread_name[:-3]}]]")
     lines.append(f"- Status: `{ticket.get('status')}` · priority `{ticket.get('priority')}`")
     if ticket.get("report_path"):
-        lines.append(f"- Report: [[Report {ticket['id']}]]")
+        lines.append(f"- Report: [[{report_note_name(ticket.get('project') or '', ticket['id'])[:-3]}]]")
     if ticket.get("test_cmd"):
         lines += ["", "## Test command", "", "```bash", ticket["test_cmd"], "```"]
     if ticket.get("body"):
@@ -316,7 +332,7 @@ def ticket_note(ticket: dict, thread_name: str | None, project_index: str) -> tu
     if ticket.get("note"):
         lines += ["", "## Note", "", ticket["note"]]
     lines.append("")
-    return f"{ticket['id']}.md", "\n".join(lines)
+    return ticket_note_name(ticket.get("project") or "", ticket["id"]), "\n".join(lines)
 
 
 def report_note(path: Path, ticket: dict | None = None, project_index: str = "") -> str:
@@ -326,13 +342,14 @@ def report_note(path: Path, ticket: dict | None = None, project_index: str = "")
         {
             "type": "report",
             "ticket": path.stem,
+            "project": (ticket or {}).get("project") or "",
             "source": "t3-workflow",
             "generated": True,
         }
     )
     links = ["", "## Links", ""]
     if ticket:
-        links.append(f"- Ticket: [[{ticket['id']}]]")
+        links.append(f"- Ticket: [[{ticket_note_name(ticket.get('project') or '', ticket['id'])[:-3]}]]")
     if project_index:
         links.append(f"- Project: [[{project_index}]]")
     return fm + "\n\n" + text.rstrip() + "\n" + "\n".join(links) + "\n"
@@ -351,8 +368,18 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
         projects = [p for p in projects if project_filter.lower() in p["title"].lower()]
     stats["projects"] = len(projects)
 
-    tickets = ticket_rows()
-    reports = report_files()
+    # Sumber yang gagal dibaca tidak boleh dianggap "semua tiket dihapus": itu akan
+    # mengarsipkan catatan yang masih hidup. Prune dimatikan untuk run ini.
+    tickets_ok = TICKETS_DB.exists()
+    try:
+        tickets = ticket_rows()
+    except sqlite3.Error:
+        tickets, tickets_ok = [], False
+    reports_ok = REPORTS_DIR.exists()
+    try:
+        reports = report_files()
+    except OSError:
+        reports, reports_ok = [], False
 
     projects_dir = vault / "10 Projects"
     ticket_project = {t["id"]: (t.get("project") or "t3-workflow") for t in tickets}
@@ -422,11 +449,11 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
 
     tickets_by_id = {t["id"]: t for t in tickets}
     for report in reports:
-        # "Report T-0001.md", bukan "T-0001.md": basename unik agar wikilink tidak ambigu.
+        # Basename memuat proyek: id tiket berulang antar-proyek, [[T-0001]] akan ambigu.
         ticket = tickets_by_id.get(report.stem)
         project_title = ticket_project.get(report.stem, "t3-workflow")
         write(
-            projects_dir / slug(project_title, 50) / "Reports" / f"Report {report.stem}.md",
+            projects_dir / slug(project_title, 50) / "Reports" / report_note_name(project_title, report.stem),
             report_note(report, ticket, f"{slug(project_title, 50)} Index"), dry_run, stats,
         )
         stats["reports"] += 1
@@ -435,16 +462,54 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
     # Prune hanya untuk sync penuh dan hanya jika sumber benar-benar terbaca. DB yang hilang
     # atau terkunci tidak boleh dianggap "semua thread dihapus".
     # Default: arsipkan ke 40 Archive/, jangan hapus — vault ini dimaksudkan sebagai riwayat.
-    if not dry_run and not project_filter and con is not None:
+    if not dry_run and not project_filter and con is not None and tickets_ok and reports_ok:
         for project in projects:
             keep_paths.add(str(projects_dir / slug(project["title"], 50) / f"{slug(project['title'], 50)} Index.md"))
         for thread in t3_thread_refs(con):
             keep_paths.add(str(projects_dir / slug(thread.get("project") or "Unsorted", 50) / thread_note_name(thread)))
         for ticket in tickets:
-            keep_paths.add(str(projects_dir / slug(ticket.get("project") or "Unsorted", 50) / "Tickets" / f"{ticket['id']}.md"))
+            project_title = ticket.get("project") or "Unsorted"
+            keep_paths.add(str(projects_dir / slug(project_title, 50) / "Tickets" / ticket_note_name(project_title, ticket["id"])))
         for report in reports:
             project_title = ticket_project.get(report.stem, "t3-workflow")
-            keep_paths.add(str(projects_dir / slug(project_title, 50) / "Reports" / f"Report {report.stem}.md"))
+            keep_paths.add(str(projects_dir / slug(project_title, 50) / "Reports" / report_note_name(project_title, report.stem)))
+        active_tickets: dict[str, set[str]] = {}
+        active_reports: dict[str, set[str]] = {}
+        for ticket in tickets:
+            project_title = ticket.get("project") or "Unsorted"
+            active_tickets.setdefault(slug(project_title, 50), set()).add(ticket["id"])
+        for report in reports:
+            project_title = ticket_project.get(report.stem, "t3-workflow")
+            active_reports.setdefault(slug(project_title, 50), set()).add(report.stem)
+
+        # Catatan yang aktif kembali tidak boleh punya kembaran di arsip.
+        archive_root = vault / "40 Archive"
+        for active in list(keep_paths):
+            archived = archive_root / Path(active).relative_to(vault)
+            if archived.is_file():
+                archived.unlink()
+                stats["restored"] = stats.get("restored", 0) + 1
+        archive_projects = archive_root / "10 Projects"
+        if archive_projects.is_dir():
+            for archived in list(archive_projects.rglob("*.md")):
+                head = archived.read_text(errors="replace")[:400]
+                if "generated: true" not in head:
+                    continue
+                ticket_id = note_ticket_id(head)
+                if not ticket_id:
+                    continue
+                parts = archived.relative_to(archive_projects).parts
+                project_dir = parts[0] if parts else ""
+                if 'type: "ticket"' in head:
+                    active = ticket_id in active_tickets.get(project_dir, set())
+                elif 'type: "report"' in head:
+                    active = ticket_id in active_reports.get(project_dir, set())
+                else:
+                    active = False
+                if active:
+                    archived.unlink()
+                    stats["restored"] = stats.get("restored", 0) + 1
+
         for stale in list((vault / "10 Projects").rglob("*.md")):
             head = stale.read_text(errors="replace")[:400]
             if "generated: true" not in head:
@@ -456,6 +521,19 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
             if stale.is_symlink():
                 stats.setdefault("skipped_symlink", []).append(str(stale))
                 continue
+            ticket_id = note_ticket_id(head)
+            project_dir = stale.relative_to(projects_dir).parts[0]
+            if ticket_id:
+                if 'type: "ticket"' in head:
+                    renamed = ticket_id in active_tickets.get(project_dir, set())
+                elif 'type: "report"' in head:
+                    renamed = ticket_id in active_reports.get(project_dir, set())
+                else:
+                    renamed = False
+                if renamed:
+                    stale.unlink()  # nama lama; catatan aktif sudah ditulis dengan nama baru
+                    stats["renamed"] = stats.get("renamed", 0) + 1
+                    continue
             relative = stale.relative_to(vault)
             target = vault / "40 Archive" / relative
             target.parent.mkdir(parents=True, exist_ok=True)

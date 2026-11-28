@@ -210,5 +210,9 @@ threads deleted in T3 before this vault existed have no notes, so `40 Archive/` 
 | Settled threads carried no property, so filtering them in Obsidian required knowing T3 statuses | spec | fixed: `settled` + `settled_at` on thread notes, derived from `settledAt` with a `completed`/`idle` fallback |
 | Restore drill lived only in the README | spec | fixed: `make restore-check` clones the remote and validates the clone |
 | A failed push was logged but the unit exited 0, so the local repository could drift ahead of the remote with no alert | hard | fixed: three attempts with backoff, then exit non-zero so `OnFailure` fires; observed live during review (port 443 unreachable) |
+| Ticket ids repeat across projects, so `T-0004.md` existed twice and `[[T-0004]]` was ambiguous; the checker rejected the vault after an e2e project was archived | hard | fixed: `<project> T-0004` and `Report <project> T-0004`, links updated, 26 tests |
+| A deleted ticket that still had a report was unlinked instead of archived (reports fed the same active-id set as tickets) | hard | fixed: separate ticket/report sets; regression test `test_deleted_ticket_with_a_report_is_archived_not_deleted` |
+| An archived note could keep a twin when its source reappeared | hard | fixed: the sync removes the archived copy for every live path and for every active archived ticket/report |
+| Pruning treated an unreadable ticket database as "all tickets deleted" | hard | fixed: prune requires T3, ticket DB and reports directory to be readable |
 
 Verification: 22 tests green, 328 notes, `make check` 0 errors, `make restore-check` clean, timer pushes.

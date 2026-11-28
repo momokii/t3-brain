@@ -115,8 +115,8 @@ class ExportTests(unittest.TestCase):
         self.assertIn('thread_id: "thread-1"', text)
         self.assertIn("please fix it", text)
         self.assertIn("fixed, tests pass", text)
-        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Tickets/T-0001.md").exists())
-        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Reports/Report T-0001.md").exists())
+        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Tickets/t3-workflow T-0001.md").exists())
+        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Reports/Report t3-workflow T-0001.md").exists())
 
     def test_project_filter_matches_projects_and_threads(self) -> None:
         con = self.sync_mod.t3_connection()
@@ -134,8 +134,40 @@ class ExportTests(unittest.TestCase):
 
     def test_report_follows_its_ticket_project(self) -> None:
         self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
-        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Reports/Report T-0001.md").exists())
-        self.assertTrue((self.fx.vault / "10 Projects/other-project/Reports/Report T-0002.md").exists())
+        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Reports/Report t3-workflow T-0001.md").exists())
+        self.assertTrue((self.fx.vault / "10 Projects/other-project/Reports/Report other-project T-0002.md").exists())
+
+    def test_ticket_ids_are_qualified_by_project(self) -> None:
+        con = sqlite3.connect(self.fx.tickets)
+        con.execute("insert into tickets values "
+                    "('T-0001','Same id elsewhere','', 'done',1,'other-project','fast','true',"
+                    "null,'','',null,null,'2026-11-26T09:00:00Z','2026-11-26T12:00:00Z','','','','',0,'','pi','')")
+        con.commit(); con.close()
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Tickets/t3-workflow T-0001.md").exists())
+        self.assertTrue((self.fx.vault / "10 Projects/other-project/Tickets/other-project T-0001.md").exists())
+        errors, _ = self.check_mod.check(self.fx.vault)
+        self.assertEqual(errors, [])
+
+    def test_deleted_ticket_with_a_report_is_archived_not_deleted(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        con = sqlite3.connect(self.fx.tickets)
+        con.execute("delete from tickets where id = 'T-0002'")
+        con.commit(); con.close()
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        self.assertFalse((self.fx.vault / "10 Projects/other-project/Tickets/other-project T-0002.md").exists())
+        self.assertTrue((self.fx.vault / "40 Archive/10 Projects/other-project/Tickets/other-project T-0002.md").exists())
+        # Tanpa baris tiket, proyek report tidak diketahui; fallback ke t3-workflow.
+        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Reports/Report t3-workflow T-0002.md").exists())
+
+    def test_reactivated_ticket_removes_its_archived_twin(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        archived = self.fx.vault / "40 Archive/10 Projects/t3-workflow/Tickets/t3-workflow T-0001.md"
+        archived.parent.mkdir(parents=True, exist_ok=True)
+        archived.write_text("---\ntype: \"ticket\"\nticket: \"T-0001\"\nproject: \"t3-workflow\"\n"
+                            "generated: true\n---\nold copy\n")
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        self.assertFalse(archived.exists())
 
     def test_second_run_is_idempotent(self) -> None:
         self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
