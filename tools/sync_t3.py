@@ -132,6 +132,19 @@ def t3_threads(con: sqlite3.Connection, limit: int, project: str | None = None) 
     return [dict(r) for r in rows]
 
 
+def t3_thread_refs(con: sqlite3.Connection) -> list[dict]:
+    """Setiap thread aktif tanpa limit: prune tidak boleh menghapus yang di luar --limit."""
+    rows = con.execute(
+        """
+        select t.thread_id, t.title, t.created_at, p.title as project
+        from orchestration_v2_projection_threads t
+        left join projection_projects p on p.project_id = t.project_id
+        where t.deleted_at is null
+        """
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def t3_messages(con: sqlite3.Connection, thread_id: str, limit: int = 200) -> list[dict]:
     rows = con.execute(
         "select role, created_at, payload_json from orchestration_v2_projection_messages "
@@ -174,11 +187,15 @@ def report_files() -> list[Path]:
 # ---------------------------------------------------------------- render
 
 
-def thread_note(thread: dict, messages: list[dict], project_index: str,
-                linked_tickets: list[dict] | None = None) -> tuple[str, str]:
+def thread_note_name(thread: dict) -> str:
     day = (thread.get("created_at") or "")[:10]
     title = slug(thread.get("title") or "untitled", 70)
-    name = f"{day} {title} ({short_id(thread['thread_id'])}).md"
+    return f"{day} {title} ({short_id(thread['thread_id'])}).md"
+
+
+def thread_note(thread: dict, messages: list[dict], project_index: str,
+                linked_tickets: list[dict] | None = None) -> tuple[str, str]:
+    name = thread_note_name(thread)
     fm = frontmatter(
         {
             "type": "thread",
@@ -396,9 +413,19 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
         stats["reports"] += 1
 
     keep_paths = {str(p) for p in stats.get("keep_paths", set())}
-    # Prune hanya untuk sync penuh: dengan --project, keep_paths hanya memuat satu project.
+    # Prune hanya untuk sync penuh dan hanya jika sumber benar-benar terbaca. DB yang hilang
+    # atau terkunci tidak boleh dianggap "semua thread dihapus".
     # Default: arsipkan ke 40 Archive/, jangan hapus — vault ini dimaksudkan sebagai riwayat.
-    if not dry_run and not project_filter:
+    if not dry_run and not project_filter and con is not None:
+        for project in projects:
+            keep_paths.add(str(projects_dir / slug(project["title"], 50) / f"{slug(project['title'], 50)} Index.md"))
+        for thread in t3_thread_refs(con):
+            keep_paths.add(str(projects_dir / slug(thread.get("project") or "Unsorted", 50) / thread_note_name(thread)))
+        for ticket in tickets:
+            keep_paths.add(str(projects_dir / slug(ticket.get("project") or "Unsorted", 50) / "Tickets" / f"{ticket['id']}.md"))
+        for report in reports:
+            project_title = ticket_project.get(report.stem, "t3-workflow")
+            keep_paths.add(str(projects_dir / slug(project_title, 50) / "Reports" / f"Report {report.stem}.md"))
         for stale in list((vault / "10 Projects").rglob("*.md")):
             head = stale.read_text(errors="replace")[:400]
             if "generated: true" not in head:

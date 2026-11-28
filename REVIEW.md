@@ -183,3 +183,17 @@ Missing or partial:
 Remaining, unchanged from round 2: device sync (tablet/phone via Syncthing or Obsidian Sync), attachment
 export (out of scope by design), and periodic squash of the automatic sync commits if the history grows
 uncomfortably.
+
+---
+
+## Round 4 — lifecycle guards (2026-11-28)
+
+| Finding | Severity | Status |
+|---|---|---|
+| A missing or locked T3 database made the thread list empty, so the prune would have archived every generated note | hard | fixed: prune is skipped when the source cannot be read |
+| `--limit` (300) also bounded the keep set: once the thread count passed it, older live threads would be archived silently | hard | fixed: the keep set is built from every active thread, ticket, report and project index, independent of the render limit |
+| The README did not state what happens to a settled or deleted thread | spec | fixed: a lifecycle table now documents both, including the archive path and link behaviour |
+
+Two tests cover the guards (`test_missing_database_never_archives`, `test_limit_does_not_archive_threads_outside_it`).
+The deleted-thread path was already covered. 20 tests green; 321 notes; `make check` 0 errors. The nine
+threads deleted in T3 before this vault existed have no notes, so `40 Archive/` is legitimately empty.

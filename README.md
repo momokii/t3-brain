@@ -104,7 +104,7 @@ sequenceDiagram
 ```bash
 git clone https://github.com/momokii/t3-brain.git ~/brain   # private repository
 cd ~/brain
-make test          # 18 tests, no network, temp databases
+make test          # 20 tests, no network, temp databases
 make sync          # pull T3 state into the vault
 make check         # wikilinks, duplicate basenames, frontmatter
 ```
@@ -142,6 +142,19 @@ Conventions that keep navigation sound:
 | **Folders for generated zones, flat for manual ones** | dozens of threads per project would collide in a flat folder; personal notes stay flat and linked by index |
 | **Pruned notes are archived, not deleted** | a memory that mirrors deletions is not durable; `--purge` opts into a true mirror |
 | **Truncation is announced** | last 200 messages per thread, 4 000 characters per message, marked in the note |
+
+### What happens when a thread settles or is deleted
+
+| Event | Effect on the vault |
+|---|---|
+| **A thread settles** (`completed`/`idle` as T3 reports it) | its note is updated in place: status, `updated`, and the transcript; it stays in `10 Projects/`. Nothing is archived. If a linked ticket finished, its report is copied under `Reports/`. |
+| **A thread is deleted in T3** | the next full sync stops rendering it; its generated note moves to `40 Archive/10 Projects/<project>/` with `deleted_in_source: true` and `archived_at`. The ticket note stays, and its `[[thread note]]` link still resolves because the basename is unique. Project indexes and `Status` drop it. |
+| **A whole project is deleted** | its index and thread notes are archived; ticket notes remain (they come from the ticket database) and their links still resolve by basename. |
+| **The T3 database is missing or locked** | pruning is skipped entirely — a missing source is never read as "everything was deleted". |
+| **There are more threads than `--limit`** | the older notes are kept as they are, not refreshed and not archived; the limit controls rendering, not deletion. |
+| **You delete a generated note by hand** | it is recreated on the next sync while its source exists. A manual note at the same path is never overwritten. |
+
+Pruning runs only on a full sync, never with `--project`.
 
 Frontmatter (properties in Obsidian):
 
@@ -253,14 +266,14 @@ grep -rIlE '[0-9]{8,}:[A-Za-z0-9_-]{30,}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9
 ## Verification
 
 ```bash
-make test     # 18 tests: export shape, idempotency, manual-file protection, archive vs purge,
+make test     # 20 tests: export shape, idempotency, manual-file protection, archive vs purge,
               # filtered sync, report routing, code-vs-link, status stability, scoped commits, lookup
 make sync
 make check    # must print "0 error"
 make export   # snapshot; extracting it and running check_vault must also be clean
 ```
 
-Current state at the last review: 320 notes, 0 checker errors, 18 tests green, timer active, export
+Current state at the last review: 321 notes, 0 checker errors, 20 tests green, timer active, export
 verifies clean from a copy.
 
 ## Troubleshooting

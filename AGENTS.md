@@ -11,7 +11,8 @@ Rules for agents editing this vault or its tools. Read `README.md` for usage and
    at a generated path survives every sync.
 3. **Basenames must be unique.** Obsidian resolves `[[links]]` by name, so a duplicate silently points at
    the wrong note. The checker fails on duplicates.
-4. **Prune only on a full sync, and archive by default.** With `--project`, the keep set contains one
+4. **Prune only on a full sync, and archive by default.** Never prune when the source database is
+   unavailable or when a note merely falls outside `--limit`. With `--project`, the keep set contains one
    project; pruning there would archive the rest of the vault. A generated note whose source vanished
    moves to `40 Archive/` with `deleted_in_source: true`; only `--purge` deletes.
 5. **No secrets.** This vault is copied and archived; tokens belong in `~/.config/…` at mode 600.
@@ -24,7 +25,7 @@ Rules for agents editing this vault or its tools. Read `README.md` for usage and
 ## Before committing
 
 ```bash
-make test     # 15 tests
+make test     # 20 tests
 make sync
 make check    # must be 0 errors
 ```

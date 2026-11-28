@@ -167,6 +167,25 @@ class ExportTests(unittest.TestCase):
         self.assertIn("deleted_in_source: true", archived[0].read_text())
         self.assertFalse(list((self.fx.vault / "10 Projects/other-project").glob("2026-11-26*.md")))
 
+    def test_limit_does_not_archive_threads_outside_it(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        before = sorted(p.name for p in (self.fx.vault / "10 Projects").rglob("2026-11-2*.md"))
+        self.sync_mod.sync(self.fx.vault, None, 1, dry_run=False)
+        after = sorted(p.name for p in (self.fx.vault / "10 Projects").rglob("2026-11-2*.md"))
+        self.assertEqual(before, after)
+        self.assertFalse(list((self.fx.vault / "40 Archive").rglob("*.md")))
+
+    def test_missing_database_never_archives(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        real = self.sync_mod.T3_DB
+        self.sync_mod.T3_DB = self.fx.tmp / "missing.sqlite"
+        try:
+            stats = self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        finally:
+            self.sync_mod.T3_DB = real
+        self.assertEqual(stats.get("archived", 0), 0)
+        self.assertTrue(list((self.fx.vault / "10 Projects").rglob("2026-11-27*.md")))
+
     def test_purge_deletes_instead_of_archiving(self) -> None:
         self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
         con = sqlite3.connect(self.fx.t3)

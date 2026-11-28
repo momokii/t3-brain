@@ -47,7 +47,9 @@ All reads use `mode=ro`; the exporter never writes to T3.
 4. **Idempotent and self-pruning, archive by default.** Unchanged files are not rewritten. A generated
    note whose source vanished moves to `40 Archive/` with `deleted_in_source: true` and `archived_at`;
    `--purge` deletes instead. The prune keeps a `keep_paths` set rather than a "written" set — the first
-   version archived unchanged files, which the checker caught.
+   version archived unchanged files, which the checker caught. Two guards keep it safe: a missing or
+   locked T3 database skips pruning entirely, and notes outside `--limit` stay because the keep set is
+   built from every active source, not only the rendered page.
 5. **Truncation is explicit.** The last 200 messages per thread and 4.000 characters per message, with a
    marker. A knowledge base that silently drops half a page is worse than one that says where it stopped.
 6. **No secrets.** Tokens, keys and `.env` files never enter the vault; configuration stays in
