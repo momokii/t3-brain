@@ -16,7 +16,7 @@ generated: true
 - Project: [[t3-workflow Index]]
 - Thread: [[2026-11-25 Main t3-workflow (72b322c1)]]
 - Status: `done` · priority `3`
-- Report: [[Report T-0002]]
+- Report: [[Report t3-workflow T-0002]]
 
 ## Test command
 

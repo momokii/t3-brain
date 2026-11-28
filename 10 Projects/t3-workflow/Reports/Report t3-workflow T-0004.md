@@ -12,7 +12,7 @@ generated: true
 - **Model profile**: fast
 - **Priority**: 1
 - **Created**: 2026-11-28T03:00:53.704803+00:00
-- **Updated**: 2026-11-28T03:15:47.267734+00:00
+- **Updated**: 2026-11-28T03:15:47.269510+00:00
 - **Thread**: `mcp:33273dcf-290d-4dcc-b8ce-4ddf16d383d6`
 
 ## Test command
@@ -78,8 +78,8 @@ Nothing in the change contradicts the ticket or the test evidence.
 | 2026-11-28T03:15:47 | pr-body | /home/kelanach/.local/state/t3-workflow/reports/T-0004.pr.md |
 | 2026-11-28T03:15:47 | branch | ticket/t-0004-add-greet-with-a-unittest |
 | 2026-11-28T03:15:47 | moved | review → done release: pushed ticket/t-0004-add-greet-with-a-unittest to origin |
+| 2026-11-28T03:15:47 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0004.md |
 
 ## Links
 
-- Ticket: [[T-0004]]
-- Project: [[e2e-loop-1795834852 Index]]
+- Project: [[t3-workflow Index]]

@@ -1,6 +1,7 @@
 ---
 type: "report"
 ticket: "T-0001"
+project: "t3-workflow"
 source: "t3-workflow"
 generated: true
 ---
@@ -72,5 +73,5 @@ OK
 
 ## Links
 
-- Ticket: [[T-0001]]
+- Ticket: [[t3-workflow T-0001]]
 - Project: [[t3-workflow Index]]

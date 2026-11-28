@@ -3,6 +3,8 @@ type: "report"
 ticket: "T-0005"
 source: "t3-workflow"
 generated: true
+deleted_in_source: true
+archived_at: "2026-11-28T06:54:27Z"
 ---
 
 # T-0005 · Add .gitignore for Python bytecode

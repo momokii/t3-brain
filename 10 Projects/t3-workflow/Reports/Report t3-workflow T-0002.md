@@ -1,6 +1,7 @@
 ---
 type: "report"
 ticket: "T-0002"
+project: "t3-workflow"
 source: "t3-workflow"
 generated: true
 ---
@@ -51,5 +52,5 @@ release: tidak ada perubahan untuk di-push
 
 ## Links
 
-- Ticket: [[T-0002]]
+- Ticket: [[t3-workflow T-0002]]
 - Project: [[t3-workflow Index]]

@@ -9,6 +9,8 @@ created: "2026-11-28T03:13:46.100Z"
 updated: "2026-11-28T03:44:00.186Z"
 source: "t3"
 generated: true
+deleted_in_source: true
+archived_at: "2026-11-28T06:54:27Z"
 ---
 
 # Review T-0004: Add greet() with a unittest

@@ -12,7 +12,9 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-11-28 Review standards for the board reading features (8ab2a085)]] — `completed`
+- [[2026-11-28 Review spec for the board reading features (a0f0772a)]] — `completed`
 - [[2026-11-28 Research transient vs permanent failures for retry policy (ea03805e)]] — `completed`
 - [[2026-11-27 Research verify the verification stage's assumptions (b3278015)]] — `completed`
 - [[2026-11-27 Research read-only verifier launch options (3ef3c6d4)]] — `completed`
@@ -20,6 +22,5 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Tickets
 
-- [[T-0001]] — `done` · Pilot: buktikan loop tiket → thread → status
-- [[T-0002]] — `done` · E2E: lanjutkan thread pilot
-- [[T-0003]] — `backlog` · Contoh: pilih harness dan model
+- [[t3-workflow T-0001]] — `done` · Pilot: buktikan loop tiket → thread → status
+- [[t3-workflow T-0002]] — `done` · E2E: lanjutkan thread pilot
