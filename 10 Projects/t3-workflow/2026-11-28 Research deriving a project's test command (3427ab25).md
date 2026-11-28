@@ -1,0 +1,56 @@
+---
+type: "thread"
+thread_id: "thread:delegated-task:command%3Amcp%3Ad8f4227f-f8ff-43f3-82f8-aa25345186c6%3Adelegate-task%3A3427ab25-e418-49a2-bb7a-d150774b4a75"
+project: "t3-workflow"
+status: "running"
+settled: false
+provider: "pi"
+created: "2026-11-28T08:42:11.483Z"
+updated: "2026-11-28T08:47:03.039Z"
+source: "t3"
+generated: true
+---
+
+# Research: deriving a project's test command
+
+- Project: [[t3-workflow Index]]
+- Status: `running`
+- Harness: `pi`
+
+## Transcript
+
+### 2026-11-28 08:42 · user
+
+Act as the research sub-agent for this task.
+
+Read-only research in /home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/t3-workflow. Do not run project test suites, do not start threads, no network.
+
+QUESTION: a ticket queue runs ONE shell command on the host to prove an agent's work (exit code only). The owner wants a sensible default command derived from what the project already declares, instead of typing one per ticket, and wonders whether the command could be generated from the ticket text itself. Investigate primary sources on this machine (files in the owner's project folders under /home/kelanach, plus the tools installed) and answer:
+
+1. For the project folders registered in T3 (`select title, workspace_root from projection_projects where deleted_at is null`, read-only sqlite at ~/.t3/userdata/statev2.sqlite), what test entrypoint does each one actually declare? Check for `Makefile` targets (`check`, `test`), `go.mod`, `package.json` scripts, `pyproject.toml`/`pytest.ini`/`tox.ini`, `Cargo.toml`, `tests/` layout, CI workflow files. Produce a table: project, evidence file+line, the command that would run its suite, and whether that command is likely safe to run unattended (network? docker? mutates data?).
+2. Which of these commands are NOT safe as an automatic proof gate (deploy, migrations, network access, interactive prompts, watch mode, writing outside the repo)? Quote the declaration (script target, CI step) that shows it.
+3. Is deriving the command from the ticket text trustworthy? Compare with `docs/architecture.md` (test stage runs on the host, exit code only) and `AGENTS.md` invariant 5. State plainly what a model-authored test command could be made to do, and why a project-declared command is the safer default.
+4. Check whether the repo's own `make check` is a good example (`Makefile` targets, what it runs), and whether a single detection rule could cover the owner's projects, or whether per-project config is still required.
+
+WRITE exactly one file: `docs/test-command-detection.md`, with "what each project declares" (table), "safety of each command", "detection rules worth implementing" (ordered precedence with the exact file checks), "what must stay explicit", and "sources" (file:line, command). Badge every claim [measured]/[code]/[schema]/[inference]; invent nothing. Do not create or modify any other file. Reply with a 10-line summary and the path.
+
+### 2026-11-28 08:42 · assistant
+
+I'll start by reading the project's docs and querying the T3 project registry.
+
+### 2026-11-28 08:42 · assistant
+
+`sqlite3` CLI isn't installed; I'll use Python's read-only URI.
+
+### 2026-11-28 08:44 · assistant
+
+Detection already exists in-code. Reading it now.
+
+### 2026-11-28 08:47 · assistant
+
+I have enough measured evidence. Writing the single output file.
+
+
+## Links
+
+- Back to [[t3-workflow Index]]

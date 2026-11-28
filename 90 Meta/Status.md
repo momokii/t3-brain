@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 15:31 WIB by `tools/watch.py`.
+Updated 2026-11-28 15:47 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -26,9 +26,12 @@ Updated 2026-11-28 15:31 WIB by `tools/watch.py`.
 | `completed` | 243 |
 | `failed` | 22 |
 | `interrupted` | 4 |
+| `running` | 1 |
 | `unknown` | 37 |
 
-_No thread is running._
+Running now:
+
+- [[2026-11-28 Research deriving a project's test command (3427ab25)]] — Research: deriving a project's test command (t3-workflow)
 
 ## Tickets
 
@@ -42,12 +45,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 140 |
+| Pi | 141 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 10 · unchanged 313 · pruned 0
+- written 12 · unchanged 311 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
