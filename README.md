@@ -296,16 +296,17 @@ grep -rIlE '[0-9]{8,}:[A-Za-z0-9_-]{30,}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9
 ## Verification
 
 ```bash
-make test     # 26 tests: export shape, idempotency, manual-file protection, archive vs purge,
-              # filtered sync, report routing, code-vs-link, status stability, scoped commits, lookup
+make test     # 43 tests: export shape, idempotency, manual-file protection, archive vs purge,
+              # filtered sync, report routing, code-vs-link, status stability, scoped commits,
+              # lookup, JSON contract, secret rejection, rollback, symlink zones, API commits
 make sync
 make check    # must print "0 error"
 make export   # snapshot; extracting it and running check_vault must also be clean
 make restore-check   # clone the remote and validate the clone
 ```
 
-Current state at the last review: 328 notes, 0 checker errors, 22 tests green, timer active, export
-verifies clean from a copy.
+Current state is reported at the end of `90 Meta/Status.md`; run the commands above for the
+authoritative count instead of trusting a stale number here.
 
 ## Troubleshooting
 

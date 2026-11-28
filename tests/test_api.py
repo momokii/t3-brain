@@ -135,8 +135,9 @@ class VaultApiTests(unittest.TestCase):
         self.assertEqual(len(caught.exception.candidates), 2)
 
     def test_extra_may_not_shadow_contract_fields(self) -> None:
-        with self.assertRaisesRegex(vault_api.VaultError, "menimpa"):
-            self.vault.put(self.payload(extra={"title": "hijacked"}))
+        for field in ("title", "generated", "thread_id"):
+            with self.assertRaisesRegex(vault_api.VaultError, "menimpa"):
+                self.vault.put(self.payload(extra={field: "hijacked"}))
 
     def test_ticket_lookup_ignores_reports(self) -> None:
         vault_api.atomic_write(

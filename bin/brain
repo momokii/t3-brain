@@ -183,17 +183,18 @@ def cmd_put(argv: list[str]) -> int:
     parser.add_argument("--push", action="store_true")
     parser.add_argument("--file", type=Path)
     args = parser.parse_args(argv)
-    if args.file:
-        raw = args.file.read_text(encoding="utf-8")
-    else:
-        if sys.stdin.isatty():
-            print("kirim payload JSON lewat stdin atau --file", file=sys.stderr)
-            return 2
-        raw = sys.stdin.read()
+    if not args.file and sys.stdin.isatty():
+        emit_json({"ok": False, "error": "kirim payload JSON lewat stdin atau --file", "path": None})
+        return 2
+    try:
+        raw = args.file.read_text(encoding="utf-8") if args.file else sys.stdin.read()
+    except OSError as error:
+        emit_json({"ok": False, "error": f"tidak bisa membaca payload: {error}", "path": None})
+        return 2
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError as error:
-        print(f"JSON tidak valid: {error}", file=sys.stderr)
+        emit_json({"ok": False, "error": f"JSON tidak valid: {error}", "path": None})
         return 2
     try:
         result = Vault(VAULT).put(payload, zone=args.zone,
