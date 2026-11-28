@@ -425,20 +425,28 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
             stats["archived"] += 0 if purge else 1
 
     manifest = {
-        "syncedAt": datetime.now(timezone.utc).isoformat(),
         "source": str(T3_DB),
         "ticketsSource": str(TICKETS_DB),
         "reportsSource": str(REPORTS_DIR),
         "counts": {k: stats[k] for k in ("projects", "threads", "tickets", "reports")},
-        "written": stats["written"],
-        "unchanged": stats["unchanged"],
         "skippedManual": stats["skipped_manual"],
         "pruned": stats.get("pruned", 0),
         "archived": stats.get("archived", 0),
     }
     if not dry_run:
-        (vault / "90 Meta").mkdir(parents=True, exist_ok=True)
-        (vault / "90 Meta/_sync.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        target = vault / "90 Meta/_sync.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        # Tanpa field yang berubah tiap run: manifest tidak memicu commit kosong.
+        payload = {**manifest, "syncedAt": datetime.now(timezone.utc).isoformat()}
+        if target.exists():
+            try:
+                old = json.loads(target.read_text())
+            except json.JSONDecodeError:
+                old = {}
+            old.pop("syncedAt", None)
+            if old == manifest:
+                return stats
+        target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     if con:
         con.close()
     return stats

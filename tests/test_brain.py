@@ -140,6 +140,13 @@ class ExportTests(unittest.TestCase):
         stats = self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
         self.assertEqual(stats["written"], 0)
 
+    def test_manifest_is_not_rewritten_when_counts_match(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        manifest = self.fx.vault / "90 Meta/_sync.json"
+        first = manifest.read_text()
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        self.assertEqual(first, manifest.read_text())
+
     def test_manual_note_is_never_overwritten(self) -> None:
         target = self.fx.vault / "10 Projects/t3-workflow/t3-workflow Index.md"
         target.parent.mkdir(parents=True, exist_ok=True)
