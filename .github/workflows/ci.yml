@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  vault:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lint
+        run: make lint
+      - name: Tests
+        run: make test
+      - name: Vault check
+        # No T3 database exists on a runner: the checker reads Markdown only, which is
+        # exactly the property it is meant to guarantee.
+        run: make check

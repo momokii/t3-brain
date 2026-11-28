@@ -134,6 +134,16 @@ class VaultApiTests(unittest.TestCase):
             self.vault.get("T-0001")
         self.assertEqual(len(caught.exception.candidates), 2)
 
+    def test_get_matches_a_ticket_suffix_but_not_any_last_word(self) -> None:
+        # The suffix rule exists for `<project> T-0001`; `brain get notes` must not
+        # resolve to "Build cache notes".
+        self.vault.put(self.payload())
+        with self.assertRaises(vault_api.VaultError):
+            self.vault.get("notes")
+        ticket = self.vault.put({"title": "t3-workflow T-0001", "source": "ci-tool",
+                                 "source_id": "ticket-1", "body": "ticket\n"})
+        self.assertEqual(self.vault.get("T-0001").path, ticket.note.path)
+
     def test_extra_may_not_shadow_contract_fields(self) -> None:
         for field in ("title", "generated", "thread_id"):
             with self.assertRaisesRegex(vault_api.VaultError, "menimpa"):

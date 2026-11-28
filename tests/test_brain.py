@@ -253,6 +253,14 @@ class ExportTests(unittest.TestCase):
         self.assertTrue(any("kemungkinan rahasia" in e for e in errors))
         self.assertTrue(any("symlink menunjuk keluar vault" in e for e in errors))
 
+    def test_checker_flags_a_secret_in_a_root_note(self) -> None:
+        # Root notes (Home.md) are generated and `brain put` notes can live anywhere in the
+        # writable zones; a token must not escape the scan because of its folder.
+        fake_token = "123456789:" + "B" * 30
+        (self.fx.vault / "Home.md").write_text(f"# Home\n\ntoken {fake_token}\n")
+        errors, _ = self.check_mod.check(self.fx.vault)
+        self.assertTrue(any("kemungkinan rahasia" in e for e in errors))
+
     def test_checker_ignores_code_that_looks_like_links(self) -> None:
         (self.fx.vault / "Code Note.md").write_text(
             "# Code\n\n```bash\nif [[ -e \"$V\" ]]; then echo ok; fi\n```\n\n"
@@ -270,6 +278,27 @@ class ExportTests(unittest.TestCase):
         errors, _ = self.check_mod.check(self.fx.vault)
         self.assertTrue(any("tautan rusak" in e for e in errors))
         self.assertTrue(any("nama ganda" in e for e in errors))
+
+    def test_checker_accepts_every_documented_link_form(self) -> None:
+        # obsidian-links: `[[Note]]` == `[[Note.md]]`; a folder path and an attachment
+        # filename are valid targets too. None of them may count as a broken link.
+        (self.fx.vault / "Linked Note.md").write_text("# Target\n")
+        (self.fx.vault / "diagram.png").write_bytes(b"\x89PNG\r\n")
+        (self.fx.vault / "Source Note.md").write_text(
+            "[[Linked Note]] [[Linked Note.md]] [[Linked Note#heading]] "
+            "[[10 Projects/Linked Note]] [[10 Projects/Linked Note.md]] "
+            "[[diagram.png]] [[#local heading]]\n"
+        )
+        errors, _ = self.check_mod.check(self.fx.vault)
+        self.assertEqual(errors, [])
+
+    def test_checker_warns_on_case_only_duplicate_names(self) -> None:
+        # A vault synced to a case-insensitive filesystem cannot hold both.
+        (self.fx.vault / "Note.md").write_text("one\n")
+        (self.fx.vault / "note.md").write_text("two\n")
+        errors, warnings = self.check_mod.check(self.fx.vault)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("beda huruf besar/kecil" in w for w in warnings))
 
 
 if __name__ == "__main__":

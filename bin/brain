@@ -28,7 +28,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from vault_api import AmbiguousError, Note, Vault, VaultError  # noqa: E402
 
-VAULT = Path(os.environ.get("BRAIN_VAULT", Path.home() / "brain"))
+# Resolved, so `path.relative_to(VAULT)` works even when ~/brain is a symlink.
+VAULT = Path(os.environ.get("BRAIN_VAULT", Path.home() / "brain")).expanduser().resolve()
 
 
 def relative(note: Note) -> str:

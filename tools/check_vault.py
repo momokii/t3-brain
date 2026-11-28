@@ -2,10 +2,17 @@
 """Check a vault for the mistakes that break Obsidian navigation.
 
 Rules:
-  1. Every `[[wikilink]]` must resolve to a file in the vault (by basename).
+  1. Every `[[wikilink]]` must resolve to a file in the vault. Obsidian resolves a link by
+     basename or by vault-relative path, with or without the `.md` extension [obsidian-links],
+     so `[[Note]]`, `[[Note.md]]`, `[[Folder/Note]]` and `[[Folder/Note.md]]` all count.
+     A non-Markdown file is linked by its filename, extension included.
   2. Two notes may not share a basename: Obsidian resolves links by name.
   3. A note marked `generated: true` must declare a `type`.
   4. No note outside `90 Meta/Templates` may be empty.
+
+Warnings (do not fail the run):
+  - two basenames that differ only in letter case (a synced vault may live on a
+    case-insensitive filesystem, where those two notes are one file).
 
     python3 tools/check_vault.py --vault .
 """
@@ -17,6 +24,7 @@ import re
 import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 TOOLS = Path(__file__).resolve().parent
 if str(TOOLS) not in sys.path:
@@ -26,7 +34,8 @@ from frontmatter import parse_note  # noqa: E402
 
 LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 SKIP_DIRS = {".git", ".obsidian", ".trash", "exports", "node_modules", "__pycache__"}
-SCAN_DIRS = {"10 Projects", "00 Inbox", "20 Areas", "30 Resources", "40 Archive", "90 Meta"}
+# Templates may hold placeholder tokens on purpose; every other note may not.
+SECRET_SCAN_SKIP = {"Templates"}
 SECRET = re.compile(
     r"[0-9]{8,}:[A-Za-z0-9_-]{30,}"          # bot token
     r"|ghp_[A-Za-z0-9]{20,}"                  # GitHub PAT
@@ -65,6 +74,24 @@ def looks_like_link(target: str) -> bool:
     return not (set(target) & SHELLY)
 
 
+class LinkTargets(NamedTuple):
+    """Every name a wikilink may point at, in the forms Obsidian accepts."""
+
+    stems: set[str]          # basename without extension: [[Note]]
+    paths: set[str]          # vault-relative path without extension: [[Folder/Note]]
+    files: set[str]          # full filename: [[Figure 1.png]]
+
+    def resolves(self, target: str) -> bool:
+        plain = target[:-3] if target.lower().endswith(".md") else target
+        if plain in self.stems or plain in self.paths or target in self.files:
+            return True
+        # `[[Folder/Note]]` qualifies the basename; basenames are unique, so the
+        # basename alone settles it even when the folder part is stale.
+        if "/" in plain and plain.rsplit("/", 1)[1] in self.stems:
+            return True
+        return False
+
+
 def check(vault: Path) -> tuple[list[str], list[str]]:
     files = notes(vault)
     errors: list[str] = []
@@ -77,16 +104,27 @@ def check(vault: Path) -> tuple[list[str], list[str]]:
         if len(places) > 1:
             errors.append(f"nama ganda '{name}': {', '.join(places)}")
 
-    assets = {
-        p.stem for p in vault.rglob("*")
+    folded: dict[str, list[str]] = defaultdict(list)
+    for name in names:
+        folded[name.casefold()].append(name)
+    for stems in folded.values():
+        if len(stems) > 1:
+            warnings.append(f"nama hanya beda huruf besar/kecil: {', '.join(sorted(stems))}")
+
+    assets = [
+        p for p in vault.rglob("*")
         if p.is_file() and not (set(p.relative_to(vault).parts) & SKIP_DIRS)
-    }
-    known = set(names) | assets
+    ]
+    known = LinkTargets(
+        stems={p.stem for p in assets},
+        paths={p.relative_to(vault).with_suffix("").as_posix() for p in assets},
+        files={p.name for p in assets},
+    )
 
     for path in files:
         text = path.read_text(errors="replace")
         rel = str(path.relative_to(vault))
-        if set(path.relative_to(vault).parts) & SCAN_DIRS and SECRET.search(text):
+        if not (set(path.relative_to(vault).parts) & SECRET_SCAN_SKIP) and SECRET.search(text):
             errors.append(f"{rel}: kemungkinan rahasia (token/kunci) di dalam catatan")
         data, _ = parse_note(text)
         if str(data.get("generated")).lower() == "true" and not data.get("type"):
@@ -103,7 +141,7 @@ def check(vault: Path) -> tuple[list[str], list[str]]:
                 continue
             if not looks_like_link(target):
                 continue
-            if target not in known:
+            if not known.resolves(target):
                 errors.append(f"{rel}: tautan rusak [[{target}]]")
 
     for link in vault.rglob("*"):

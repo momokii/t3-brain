@@ -1,0 +1,18 @@
+[Unit]
+Description=Sync T3 state into the brain vault
+Documentation=file://%h/brain/README.md
+After=network.target
+OnFailure=t3-alert@%N.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/brain/tools/watch.py --vault %h/brain --commit --push
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+PrivateTmp=yes
+# A credential prompt has no terminal under systemd; make git fail fast instead of
+# holding the unit open. The watcher retries a failed push three times, then alerts.
+Environment=GIT_TERMINAL_PROMPT=0
+# A stuck fetch or push must not block every later run of the timer forever.
+TimeoutStartSec=15min

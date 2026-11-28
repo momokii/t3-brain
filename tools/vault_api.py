@@ -46,6 +46,9 @@ MAX_BODY = 1_000_000
 MAX_TITLE = 120
 MAX_SOURCE_ID = 200
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?$")
+# Qualifying suffix of a ticket note: `<project> T-0001`. Only this shape may be matched
+# by suffix, so `brain get index` never resolves to `Some project Index`.
+TICKET_ID = re.compile(r"t-\d+")
 
 
 class VaultError(Exception):
@@ -343,6 +346,7 @@ class Vault:
         lowered = cleaned.casefold()
         if lowered.endswith(".md"):
             lowered = lowered[:-3]
+        ticket_suffix = lowered if TICKET_ID.fullmatch(lowered) else None
         matches: list[Note] = []
         for note in self.notes():
             data = note.frontmatter
@@ -350,7 +354,7 @@ class Vault:
                     or (data.get("id") and str(data["id"]).casefold() == lowered)
                     or (data.get("thread_id") and str(data["thread_id"]).casefold() == lowered)
                     or (data.get("ticket") and str(data["ticket"]).casefold() == lowered)
-                    or note.basename.split()[-1].casefold() == lowered):
+                    or (ticket_suffix and note.basename.split()[-1].casefold() == ticket_suffix)):
                 matches.append(note)
         if not matches:
             raise VaultError(f"catatan tidak ditemukan: {cleaned!r}")
@@ -484,7 +488,10 @@ class Vault:
              f"feat(ingest): {title} [{data['source']}]", "--", relative],
         ]
         for command in commands:
-            done = subprocess.run(command, capture_output=True, text=True, timeout=120)
+            try:
+                done = subprocess.run(command, capture_output=True, text=True, timeout=120)
+            except (subprocess.SubprocessError, OSError) as error:
+                raise VaultError(f"git gagal: {error}", path=target)
             if done.returncode != 0:
                 raise VaultError(f"git gagal: {(done.stderr or done.stdout).strip()[:200]}",
                                  path=target)
@@ -494,8 +501,12 @@ class Vault:
                 if delay:
                     import time
                     time.sleep(delay)
-                done = subprocess.run(["git", "-C", str(self.path), "push"],
-                                      capture_output=True, text=True, timeout=180)
+                try:
+                    done = subprocess.run(["git", "-C", str(self.path), "push"],
+                                          capture_output=True, text=True, timeout=180)
+                except (subprocess.SubprocessError, OSError) as error:
+                    last = f"push melebihi batas waktu: {error}"
+                    continue
                 if done.returncode == 0:
                     return
                 last = (done.stderr or done.stdout).strip()[:200]

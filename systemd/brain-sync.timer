@@ -1,0 +1,16 @@
+[Unit]
+Description=Keep the brain vault current every 15 minutes
+
+[Timer]
+# OnCalendar, not OnUnitActiveSec: `Persistent=` only has an effect on timers
+# configured with `OnCalendar=` (systemd.timer(5)), so this is the shape that actually
+# catches up after the machine was suspended or switched off.
+OnCalendar=*:0/15
+Persistent=true
+RandomizedDelaySec=60
+AccuracySec=1min
+# One guaranteed run shortly after boot, whatever the calendar says.
+OnBootSec=3min
+
+[Install]
+WantedBy=timers.target

@@ -79,6 +79,101 @@ class WatchTests(unittest.TestCase):
                                 capture_output=True, text=True).stdout
         self.assertIn("tools/", status)  # folder kode tetap belum di-commit
 
+    def test_status_links_a_stale_ticket_by_its_qualified_name(self) -> None:
+        # Ticket notes are `<project> T-0001`; a bare [[T-0001]] would be a broken link
+        # and the watcher refuses to commit a vault that fails the checker.
+        t3 = {"available": True, "counts": {}, "running": []}
+        tickets = {"available": True, "counts": {"in-progress": 1}, "pending": 0,
+                   "limit": 180,
+                   "stale": [{"id": "T-0001", "title": "Slow ticket",
+                              "project": "t3-workflow", "since": "2026-11-28T10:00:00Z"}]}
+        path = self.watch.write_status(self.vault, t3, tickets, {"pi": 0, "opencode": 0}, None)
+        text = path.read_text()
+        self.assertIn("[[t3-workflow T-0001]]", text)
+        self.assertNotIn("[[T-0001]]", text)
+
+    def test_commit_leaves_a_foreign_staged_change_alone(self) -> None:
+        subprocess.run(["git", "init", "-q", "-b", "main", str(self.vault)], check=True)
+        subprocess.run(["git", "-C", str(self.vault), "config", "user.email", "t@example.com"], check=True)
+        subprocess.run(["git", "-C", str(self.vault), "config", "user.name", "T"], check=True)
+        (self.vault / "tools").mkdir()
+        (self.vault / "tools/code.py").write_text("print('v1')\n")
+        self.watch.commit(self.vault, push=False)
+        # Someone stages a code change by hand; the sync must not commit it.
+        (self.vault / "tools/code.py").write_text("print('v2')\n")
+        subprocess.run(["git", "-C", str(self.vault), "add", "tools/code.py"], check=True)
+        note = self.vault / "10 Projects/p/2026-11-28 Fix things (abcd1234).md"
+        note.write_text(note.read_text() + "\nnew transcript line\n")
+        ok, result = self.watch.commit(self.vault, push=False)
+        self.assertTrue(ok)
+        self.assertIn("commit", result)
+        status = subprocess.run(["git", "-C", str(self.vault), "status", "--porcelain"],
+                                capture_output=True, text=True).stdout
+        self.assertIn("A  tools/code.py", status)
+        committed = subprocess.run(
+            ["git", "-C", str(self.vault), "show", "--name-only", "--pretty=format:", "HEAD"],
+            capture_output=True, text=True).stdout
+        self.assertNotIn("tools/code.py", committed)
+
+    def test_commit_includes_the_archive_and_the_generated_home(self) -> None:
+        # Pruned notes and Home.md are generated too; if the watcher never stages them
+        # the "durable" archive stays untracked and a fresh clone loses it.
+        subprocess.run(["git", "init", "-q", "-b", "main", str(self.vault)], check=True)
+        subprocess.run(["git", "-C", str(self.vault), "config", "user.email", "t@example.com"], check=True)
+        subprocess.run(["git", "-C", str(self.vault), "config", "user.name", "T"], check=True)
+        archived = self.vault / "40 Archive/10 Projects/p/vanished note.md"
+        archived.parent.mkdir(parents=True)
+        archived.write_text('---\ntype: "thread"\ngenerated: true\n---\n\ngone\n')
+        (self.vault / "Home.md").write_text(
+            '---\ntype: "index"\nsource: "t3"\ngenerated: true\n---\n\n# Home\n')
+        ok, result = self.watch.commit(self.vault, push=False)
+        self.assertTrue(ok, result)
+        tracked = subprocess.run(["git", "-C", str(self.vault), "ls-files"],
+                                 capture_output=True, text=True).stdout
+        self.assertIn("40 Archive/10 Projects/p/vanished note.md", tracked)
+        self.assertIn("Home.md", tracked)
+
+    def test_a_timed_out_push_is_reported_not_raised(self) -> None:
+        # `git push` on a dead link used to raise TimeoutExpired and kill the unit with a
+        # traceback, before the retry loop ran. It must return a failed result instead.
+        subprocess.run(["git", "init", "-q", "-b", "main", str(self.vault)], check=True)
+        subprocess.run(["git", "-C", str(self.vault), "config", "user.email", "t@example.com"], check=True)
+        subprocess.run(["git", "-C", str(self.vault), "config", "user.name", "T"], check=True)
+        bare = self.tmp / "bare.git"
+        subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+        subprocess.run(["git", "-C", str(self.vault), "remote", "add", "origin", str(bare)], check=True)
+        self.watch.commit(self.vault, push=False)
+        note = self.vault / "10 Projects/p/2026-11-28 Fix things (abcd1234).md"
+        note.write_text(note.read_text() + "\nsecond line\n")
+
+        real_run, real_delays = self.watch.subprocess.run, self.watch.PUSH_RETRY_DELAYS
+        attempts = []
+
+        def fake_run(command, **kwargs):
+            if command[-1] == "push":
+                attempts.append(command)
+                raise self.watch.subprocess.TimeoutExpired(command, 120)
+            return real_run(command, **kwargs)
+
+        self.watch.subprocess.run = fake_run
+        self.watch.PUSH_RETRY_DELAYS = (0, 0, 0)
+        try:
+            ok, message = self.watch.commit(self.vault, push=True)
+        finally:
+            self.watch.subprocess.run = real_run
+            self.watch.PUSH_RETRY_DELAYS = real_delays
+        self.assertFalse(ok)
+        self.assertEqual(len(attempts), 3)
+        self.assertIn("push gagal setelah 3 percobaan", message)
+
+    def test_commit_returns_a_result_pair_when_nothing_is_generated(self) -> None:
+        # `commit` is unpacked as (ok, message); a bare string would crash the unit.
+        empty = self.tmp / "empty"
+        empty.mkdir()
+        ok, message = self.watch.commit(empty, push=False)
+        self.assertTrue(ok)
+        self.assertIn("tidak ada jalur generated", message)
+
     def test_lookup_search_and_thread(self) -> None:
         env = dict(os.environ, BRAIN_VAULT=str(self.vault))
         search = subprocess.run([str(ROOT / "bin/brain"), "search", "Fix things"],

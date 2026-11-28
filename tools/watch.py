@@ -38,6 +38,8 @@ SERVICES = ("t3-bridge", "t3-watcher", "t3-board", "t3-wa-notify", "t3-backup.ti
 PI_SESSIONS = HOME / ".pi/agent/sessions"
 OPENCODE_DB = HOME / ".local/share/opencode/opencode.db"
 WORKFLOW_CONFIG = HOME / ".config/t3-workflow/config.json"
+# Jeda antar percobaan push. Totalnya harus jauh di bawah TimeoutStartSec unit systemd.
+PUSH_RETRY_DELAYS = (0, 5, 15)
 
 
 def service_state(unit: str) -> str:
@@ -67,6 +69,10 @@ def t3_activity() -> dict:
             where t.deleted_at is null
             """
         ).fetchall()
+    except sqlite3.Error:
+        # A locked database is not a reason to fail the whole run: the status feed
+        # says it is unavailable and the sync keeps whatever it already has.
+        return {"counts": {}, "running": [], "available": False}
     finally:
         con.close()
     counts: dict[str, int] = {}
@@ -97,7 +103,8 @@ def ticket_activity() -> dict:
                 pass
         cutoff = datetime.now(timezone.utc) - timedelta(minutes=limit)
         stale = []
-        for row in con.execute("select id, title, claimed_at from tickets where status='in-progress'"):
+        for row in con.execute(
+                "select id, title, project, claimed_at from tickets where status='in-progress'"):
             stamp = row["claimed_at"]
             if not stamp:
                 continue
@@ -106,7 +113,10 @@ def ticket_activity() -> dict:
             except ValueError:
                 continue
             if started < cutoff:
-                stale.append({"id": row["id"], "title": row["title"], "since": stamp})
+                stale.append({"id": row["id"], "title": row["title"],
+                              "project": row["project"], "since": stamp})
+    except sqlite3.Error:
+        return {"counts": {}, "pending": 0, "stale": [], "available": False}
     finally:
         con.close()
     return {"counts": counts, "pending": pending, "stale": stale, "available": True, "limit": limit}
@@ -193,7 +203,10 @@ def write_status(vault: Path, t3: dict, tickets: dict, harness: dict, sync_stats
         if tickets["stale"]:
             lines += ["", f"In progress longer than {tickets['limit']} minutes:", ""]
             for item in tickets["stale"]:
-                lines.append(f"- [[{item['id']}]] — {item['title'][:50]} (since {item['since'][:16]})")
+                # Nama catatan tiket memuat proyek, jadi tautan harus memakai nama itu;
+                # [[T-0001]] tidak menunjuk ke mana pun.
+                note = sync_t3.ticket_note_name(item.get("project") or "", item["id"])[:-3]
+                lines.append(f"- [[{note}]] — {item['title'][:50]} (since {item['since'][:16]})")
     else:
         lines.append("_Ticket database not available on this machine._")
 
@@ -228,24 +241,36 @@ def write_status(vault: Path, t3: dict, tickets: dict, harness: dict, sync_stats
     return target
 
 
-def commit(vault: Path, push: bool) -> str:
+def commit(vault: Path, push: bool) -> tuple[bool, str]:
     def git(*args: str) -> tuple[int, str]:
-        proc = subprocess.run(["git", "-C", str(vault), *args], capture_output=True, text=True, timeout=120)
+        try:
+            proc = subprocess.run(["git", "-C", str(vault), *args],
+                                  capture_output=True, text=True, timeout=120)
+        except subprocess.TimeoutExpired:
+            # A hung fetch or push must become a retryable result, not a traceback:
+            # the caller turns a failed push into a non-zero exit and an alert.
+            return 124, f"git {' '.join(args)} melebihi 120 detik"
+        except OSError as error:
+            return 127, f"git tidak bisa dijalankan: {error}"
         return proc.returncode, (proc.stdout or proc.stderr or "").strip()
 
-    # Hanya jalur generated. Perubahan kode/manual tidak boleh tersapu commit sync.
-    candidates = ["10 Projects", "90 Meta/Status.md", "90 Meta/_sync.json"]
+    # Hanya jalur generated. Perubahan kode/manual tidak boleh tersapu commit sync —
+    # termasuk yang sudah di-`git add` orang lain: pathspec pada `git commit`
+    # membuat index mereka tetap utuh. `40 Archive` dan `Home.md` ikut: keduanya
+    # dihasilkan exporter, dan arsip yang tidak ter-commit bukan arsip.
+    candidates = ["10 Projects", "40 Archive", "Home.md",
+                  "90 Meta/Status.md", "90 Meta/_sync.json"]
     paths = [path for path in candidates if (vault / path).exists()]
     if not paths:
-        return "tidak ada jalur generated"
+        return True, "tidak ada jalur generated"
     git("add", "-A", "--", *paths)
-    code, staged = git("diff", "--cached", "--name-only")
+    code, staged = git("diff", "--cached", "--name-only", "--", *paths)
     if code != 0:
-        return f"git diff gagal: {staged[:120]}"
+        return False, f"git diff gagal: {staged[:120]}"
     if not staged.strip():
         return True, "tidak ada perubahan generated untuk di-commit"
     stamp = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M")
-    code, out = git("commit", "-m", f"chore(sync): {stamp}")
+    code, out = git("commit", "-m", f"chore(sync): {stamp}", "--", *paths)
     if code != 0:
         return False, f"commit gagal: {out[:160]}"
     if not push:
@@ -254,7 +279,7 @@ def commit(vault: Path, push: bool) -> str:
     if code != 0 or not remotes.strip():
         return True, "commit dibuat; tidak ada remote untuk push"
     last = ""
-    for attempt, delay in enumerate((0, 5, 15), start=1):
+    for attempt, delay in enumerate(PUSH_RETRY_DELAYS, start=1):
         if delay:
             time.sleep(delay)
         code, out = git("push")

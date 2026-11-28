@@ -566,15 +566,16 @@ def _sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
         target.parent.mkdir(parents=True, exist_ok=True)
         # Tanpa field yang berubah tiap run: manifest tidak memicu commit kosong.
         payload = {**manifest, "syncedAt": datetime.now(timezone.utc).isoformat()}
+        unchanged_manifest = False
         if target.exists():
             try:
                 old = json.loads(target.read_text())
             except json.JSONDecodeError:
                 old = {}
             old.pop("syncedAt", None)
-            if old == manifest:
-                return stats
-        target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            unchanged_manifest = old == manifest
+        if not unchanged_manifest:
+            target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     if con:
         con.close()
     return stats

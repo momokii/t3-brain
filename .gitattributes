@@ -1,0 +1,21 @@
+# The vault is cloned onto other devices and edited by other Obsidian installs.
+# Normalising line endings keeps a Windows or Android editor from turning a one-line
+# change into a whole-file diff, which would make every `chore(sync)` commit unreadable
+# and every merge conflicted.
+* text=auto eol=lf
+
+*.md   text eol=lf
+*.py   text eol=lf
+*.sh   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+
+# Never diff or re-encode binary payloads.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.pdf  binary
+*.tgz  binary
+*.sqlite binary

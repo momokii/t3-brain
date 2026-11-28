@@ -146,3 +146,59 @@ interface is `docs/contract.md`. Decisions:
     watcher keeps ownership of generated paths, so unrelated work-in-progress is never swept in.
 25. **Map to MCP, do not claim it.** `get/search/put` correspond to MCP tools with JSON-Schema
     input and human-in-the-loop consent, but no MCP server is implemented in this version.
+
+---
+
+## Setup audit (2026-11-28, T-0003)
+
+Question: is the current setup built the way the primary sources say it should be, and where does it
+quietly disagree with them? Each item below was checked against the source, not against intuition, and
+each fix has a regression test.
+
+26. **A link is valid in the forms Obsidian documents.** `Internal links` states explicitly that
+    `[[Three laws of motion]]` and `[[Three laws of motion.md]]` are equivalent, and that a link may carry
+    a folder path (`[[Projects/Three laws of motion]]`); a non-Markdown file is linked by filename,
+    extension included. The checker only accepted bare basenames, so a perfectly valid manual note was
+    reported as a broken link — and because the watcher gates every commit on the checker, one such note
+    would have blocked the whole sync and fired alerts. `check_vault.LinkTargets` now resolves basename,
+    vault-relative path, `.md`-suffixed and filename forms.
+27. **Case-only duplicates are a warning, not a pass.** Obsidian resolves links by name; the vault is
+    meant to be synced to a tablet, which may use a case-insensitive filesystem where `Note.md` and
+    `note.md` are the same file. The checker still fails on exact duplicates and now warns on case-only
+    ones. A warning rather than an error keeps a cosmetic problem from blocking an unattended commit.
+28. **`Persistent=` needs `OnCalendar=`.** `systemd.timer(5)` is explicit: catching up on runs missed
+    while the machine was off "only has an effect on timers configured with `OnCalendar=`". The unit used
+    `OnBootSec=` + `OnUnitActiveSec=`, so the persistence the README claimed never happened. The timer is
+    now `OnCalendar=*:0/15` with `Persistent=true` and a boot-time run, and both units are versioned in
+    `systemd/` so a clone can rebuild the automation (`make install-units`).
+29. **Printing a timeout is not retrying it.** `git push` was called with a 120 s timeout and no
+    `TimeoutExpired` handler, so an unreachable remote killed the unit with a traceback before the retry
+    loop ran. Observed live while testing this change. All git calls now return a result, the push is
+    retried three times with backoff, and the unit has a `TimeoutStartSec` so a stuck run cannot block
+    every later one. `GIT_TERMINAL_PROMPT=0` keeps a credential prompt from hanging the unit.
+30. **Archive and root index belong to the commit.** The watcher staged `10 Projects`, `Status.md` and
+    `_sync.json` only. A pruned note lands in `40 Archive/` and `Home.md` is generated at the root, so
+    both stayed untracked forever: the "durable" archive existed on one disk and a fresh clone silently
+    lost it. The commit now names `40 Archive/` and `Home.md` too, and still uses a pathspec so a code
+    change — or anything a human already staged — is never swept in. Verified live: a newly archived note
+    was committed on the next run.
+31. **Every note is scanned for secrets.** The detector ran only inside the five content folders, so a
+    token in `Home.md` or a root-level note was invisible to a gate that claims to reject secrets. The
+    scan now covers the whole vault, with `90 Meta/Templates` exempt for deliberate placeholders.
+32. **Identity is not a free-text suffix.** `brain get` resolved `ref` against the last word of every
+    basename, so `brain get index` could hit `<project> Index`. The suffix rule exists for
+    `<project> T-0001`, so it now applies only to a `T-<digits>` ref, as `docs/contract.md` says.
+33. **CI on the vault itself.** The three gates (`make lint`, `make test`, `make check`) are cheap, stdlib
+    only and need no database — `.github/workflows/ci.yml` runs them on every push, so a broken note or a
+    duplicate basename is caught by a second machine before it accumulates in history.
+34. **Line endings are configuration, not luck.** `.gitattributes` pins `eol=lf` for text and marks the
+    binary types, so an edit from another device cannot turn into a whole-file diff or a merge conflict.
+
+A note on the archive: the notes archived before this audit keep their pre-rename basenames
+(`T-0004.md`). They are a historical snapshot, their links still resolve inside the archive, and the
+reactivation path removes them by ticket id and project — so they are left untouched rather than
+rewritten.
+
+Verification of this round: `make lint` clean, 52 tests green, `make check` **0 errors** on 355 notes,
+`make export` and `make restore-check` clean, the timer reinstalled and observed firing on `OnCalendar`,
+and a live watcher run committing an archived note.

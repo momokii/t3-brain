@@ -104,7 +104,7 @@ sequenceDiagram
 ```bash
 git clone https://github.com/momokii/t3-brain.git ~/brain   # private repository
 cd ~/brain
-make test          # 43 tests, no network, temp databases
+make test          # exporter, checker, watcher, CLI and API — no network, temp databases
 make sync          # pull T3 state into the vault
 make check         # wikilinks, duplicate basenames, frontmatter
 ```
@@ -130,7 +130,7 @@ no build step.
 90 Meta/             Conventions, Status (generated), _sync.json (generated)
 tools/               sync_t3.py · watch.py · check_vault.py · vault_api.py · frontmatter.py · locking.py
 bin/brain            lookup + ingest CLI
-tests/               43 tests for the exporter, checker, watcher and API
+tests/               exporter, checker, watcher, CLI and API tests (stdlib unittest)
 ```
 
 Conventions that keep navigation sound:
@@ -142,6 +142,8 @@ Conventions that keep navigation sound:
 | **Folders for generated zones, flat for manual ones** | dozens of threads per project would collide in a flat folder; personal notes stay flat and linked by index |
 | **Pruned notes are archived, not deleted** | a memory that mirrors deletions is not durable; `--purge` opts into a true mirror |
 | **Truncation is announced** | last 200 messages per thread, 4 000 characters per message, marked in the note |
+| **Links may use any form Obsidian accepts** | `[[Note]]`, `[[Note.md]]`, `[[Folder/Note]]` and `[[Folder/Note.md]]` are equivalent `[obsidian-links]`; the checker resolves all four instead of reporting a valid link as broken |
+| **Line endings are normalised** | `.gitattributes` pins `eol=lf`, so an edit from a Windows or Android Obsidian install is not a whole-file diff |
 
 ### What happens when a thread settles or is deleted
 
@@ -151,7 +153,7 @@ Conventions that keep navigation sound:
 | **A thread is deleted in T3** | the next full sync stops rendering it; its generated note moves to `40 Archive/10 Projects/<project>/` with `deleted_in_source: true` and `archived_at`. The ticket note stays, and its `[[thread note]]` link still resolves because the basename is unique. Project indexes and `Status` drop it. |
 | **A note comes back** | its archived twin is removed, so the vault never holds a live and an archived copy of the same source. |
 | **A whole project is deleted** | its index and thread notes are archived; ticket notes remain (they come from the ticket database) and their links still resolve. Reports whose ticket row vanished fall back to the `t3-workflow` project. |
-| **The T3 database is missing or locked** | pruning is skipped entirely — a missing source is never read as "everything was deleted". |
+| **The T3 database is missing or locked** | pruning is skipped entirely — a missing source is never read as "everything was deleted"; `Status` says the source is unavailable instead of failing the run |
 | **There are more threads than `--limit`** | the older notes are kept as they are, not refreshed and not archived; the limit controls rendering, not deletion. |
 | **You delete a generated note by hand** | it is recreated on the next sync while its source exists. A manual note at the same path is never overwritten. |
 
@@ -194,10 +196,18 @@ flowchart LR
 systemctl --user list-timers brain-sync.timer
 journalctl --user -u brain-sync -n 30
 systemctl --user stop brain-sync.timer     # pause automation
+make install-units                          # reinstall both units from systemd/ after an edit
 ```
 
-- **Scope of a commit:** only `10 Projects/`, `90 Meta/Status.md` and `90 Meta/_sync.json`. Code changes and
-  manual notes stay uncommitted until you commit them; a test proves it.
+The two unit files live in this repository (`systemd/`) so a clone can rebuild the automation; they
+are installed to `~/.config/systemd/user/`. The timer uses `OnCalendar=*:0/15` rather than
+`OnUnitActiveSec=15min`, because `Persistent=` — the setting that catches up on missed runs after a
+suspend or power-off — is only honoured for `OnCalendar=` timers `[systemd-timer]`.
+
+- **Scope of a commit:** only the generated paths — `10 Projects/`, `40 Archive/`, `Home.md`,
+  `90 Meta/Status.md` and `90 Meta/_sync.json`. The commit names those paths explicitly, so code changes,
+  manual notes and anything a human already staged stay out of it; a test proves it. `40 Archive/` is in
+  the list because an archive that never reaches the remote is not an archive.
 - **Stable output:** `Status.md` and the manifest are rewritten only when their content changes, so a quiet
   machine produces no commits.
 - **Failure:** the unit carries `OnFailure=t3-alert@%N.service`, which sends one Telegram message through the
@@ -287,17 +297,22 @@ code excerpts.
 - The exporter opens both databases with `mode=ro`.
 - The watcher commits only generated paths, so a stray secret in a manual note cannot be swept into an
   automatic commit.
+- The checker scans **every** note for a credential, not only the generated folders, so a token in
+  `Home.md` or a hand-written note at the vault root also blocks the commit.
 - Before publishing anything from this vault, run the same scan the review used:
 
 ```bash
-grep -rIlE '[0-9]{8,}:[A-Za-z0-9_-]{30,}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}' 10\ Projects 20\ Areas 30\ Resources 40\ Archive 90\ Meta
+grep -rIlE '[0-9]{8,}:[A-Za-z0-9_-]{30,}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}' \
+  10\ Projects 20\ Areas 30\ Resources 40\ Archive 90\ Meta Home.md
 ```
 
 ## Verification
 
 ```bash
-make test     # 43 tests: export shape, idempotency, manual-file protection, archive vs purge,
-              # filtered sync, report routing, code-vs-link, status stability, scoped commits,
+make lint     # every Python module compiles
+make test     # exporter, checker, watcher, CLI and API: export shape, idempotency,
+              # manual-file protection, archive vs purge, filtered sync, report routing,
+              # link forms, status stability, scoped commits, retry/timeout behaviour,
               # lookup, JSON contract, secret rejection, rollback, symlink zones, API commits
 make sync
 make check    # must print "0 error"
@@ -305,8 +320,9 @@ make export   # snapshot; extracting it and running check_vault must also be cle
 make restore-check   # clone the remote and validate the clone
 ```
 
-Current state is reported at the end of `90 Meta/Status.md`; run the commands above for the
-authoritative count instead of trusting a stale number here.
+`make lint`, `make test` and `make check` also run on every push in GitHub Actions
+(`.github/workflows/ci.yml`). Current state is reported at the end of `90 Meta/Status.md`; run the
+commands above for the authoritative count instead of trusting a stale number here.
 
 ## Troubleshooting
 
@@ -318,6 +334,8 @@ authoritative count instead of trusting a stale number here.
 | a note appears twice (live + archive) | it was pruned and later reappeared in T3 | the next full sync removes the archived twin automatically; a manual copy outside sync is left alone |
 | timer runs but nothing commits | no generated content changed — by design | check `journalctl --user -u brain-sync` |
 | push does not happen | no remote, or the unit lacks `--push` | add a remote, then run the watcher with `--push` |
+| the unit keeps failing with “push gagal setelah 3 percobaan” | the network cannot reach the remote; the commit is already local | nothing is lost — the next timer run pushes it once the link is back; the retry and the alert are the guard against silent drift |
+| the unit is stuck for minutes | a hung `git` call; every call has a 120 s limit and the unit a 15 min `TimeoutStartSec` | check `journalctl --user -u brain-sync`, then the network |
 | `brain: command not found` | the symlink was not created | `ln -sfn ~/brain/bin/brain ~/.local/bin/brain` |
 
 ## Limitations

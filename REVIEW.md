@@ -239,3 +239,35 @@ practice? Sources and the audit are in `docs/integration-research.md`.
 
 Verification: 43 tests green, 350 notes, `make check` 0 errors, `make restore-check` clean,
 `brain put` create/update smoke-tested in a temporary vault.
+
+---
+
+## Round 7 — setup audit (2026-11-28, T-0003)
+
+Question: does the built system match the primary sources, or has it drifted into conventions of its
+own? Full reasoning and sources in `RESEARCH.md` §Setup audit (decisions 26–34).
+
+| Finding | Severity | Status |
+|---|---|---|
+| The checker called the documented `[[Note.md]]` and `[[Folder/Note]]` link forms "broken". Since the watcher gates every commit on the checker, one valid manual note would have blocked all sync commits and fired alerts | hard | fixed: `LinkTargets` resolves basename, vault-relative path, `.md` form and attachment filename; regression test covers all five forms |
+| A pruned note landed in `40 Archive/` and `Home.md` is generated at the root, but neither was ever staged: the archive stayed untracked, so a fresh clone lost the history the archive exists to keep. Observed live — an archived report was sitting untracked | hard | fixed: both are in the commit's path list, still with a pathspec so foreign staged work is untouched; test asserts the archive and `Home.md` become tracked |
+| `git push` had a 120 s timeout and no `TimeoutExpired` handler, so an unreachable remote crashed the unit with a traceback *before* the retry loop; observed live during this round | hard | fixed: `git()` returns a result for timeout/OSError, the push retries 3× with backoff and fails the unit cleanly; unit test fakes the timeout and asserts 3 attempts |
+| `Persistent=true` was set on a timer without `OnCalendar=`, where systemd documents it as inert — the "catch up after a missed run" claim was false | hard | fixed: `OnCalendar=*:0/15` + `Persistent=true` + `OnBootSec=3min`; both units now live in `systemd/` with `make install-units` |
+| The secret scan only covered the five content folders, so a token in `Home.md` or a root note passed a gate that claims to reject secrets | hard | fixed: every note is scanned, `90 Meta/Templates` exempt; test writes a fake token in `Home.md` |
+| The status feed linked a stale ticket as `[[T-0001]]`, but ticket notes are `<project> T-0001`; the first stale ticket would have been a broken link and blocked commits | hard | fixed: the link uses the qualified basename; `ticket_activity` now selects `project` and the test asserts the link |
+| `watch.commit` declared `-> str` but returned a `(ok, message)` tuple, and returned a bare string when no generated path existed — `ok, message = commit(...)` would raise `ValueError` | hard | fixed: one return type; test calls it on an empty vault |
+| `sync_t3._sync`'s early return (manifest unchanged) skipped `con.close()`, so the read-only connection leaked on the common quiet path | judgement | fixed: the manifest write is a flag instead of an early return |
+| `brain get` matched the last word of every basename, so `brain get index` could resolve to `<project> Index` | judgement | fixed: the suffix rule applies only to a `T-<digits>` ref, matching `docs/contract.md` |
+| `bin/brain` compared `note.path.relative_to(VAULT)` with an unresolved `VAULT`, which raises if `~/brain` is a symlink | judgement | fixed: `VAULT` is resolved once at import |
+| Nothing ran the gates anywhere but this machine, and the automation existed only in `~/.config` | spec | fixed: `.github/workflows/ci.yml` runs `make lint`/`test`/`check`; the units are versioned in `systemd/` |
+| A clone on another device could turn a one-line edit into a whole-file diff | spec | fixed: `.gitattributes` pins LF and marks binary types |
+| `make export` shipped `.brain.lock` and `__pycache__`; `restore-check` was missing from `.PHONY` and failed obscurely with no remote | judgement | fixed: excludes, `.PHONY` and an explicit 2-exit when there is no remote |
+| `90 Meta/Conventions.md` still documented `T-0001.md` and `Report T-0001.md` after names were project-qualified in round 5 | spec | fixed: the note, the link-form rules and `.md`/folder-path forms are documented |
+
+Verification: `make lint` clean, **52 tests** green, `make check` **0 errors** on **355 notes**,
+`make export` + `make restore-check` clean, a clean `git clone` passes `make test` and `make check`
+(the CI path), the timer reinstalled and observed on `OnCalendar`.
+
+Open: the machine could not reach `github.com:443` at the end of this round, so one `chore(sync)` commit
+is local-only. The retry-and-alert path is the guard against silent drift: the timer keeps failing
+cleanly until the link returns, then pushes.

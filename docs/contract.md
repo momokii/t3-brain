@@ -153,7 +153,9 @@ brain recent 10 --json
 Paths are relative to the vault root.
 
 Resolution order for `get`: exact path, exact basename/id/thread id/ticket id (case-insensitive),
-then ticket suffix. More than one match is an error with candidates, never a silent pick.
+then a ticket suffix. The suffix rule is limited to a `T-<digits>` reference, because its only purpose is
+the project-qualified ticket note (`<project> T-0001`); a plain word therefore never resolves by suffix.
+More than one match is an error with candidates, never a silent pick.
 
 ## 5. Versioning
 

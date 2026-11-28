@@ -10,7 +10,8 @@ Rules for agents editing this vault or its tools. Read `README.md` for usage and
 2. **Manual notes win.** `write()` refuses to overwrite a file without `generated: true`. A manual note
    at a generated path survives every sync.
 3. **Basenames must be unique.** Obsidian resolves `[[links]]` by name, so a duplicate silently points at
-   the wrong note. The checker fails on duplicates.
+   the wrong note. The checker fails on duplicates and warns when two names differ only in letter case
+   (the vault may be synced to a case-insensitive filesystem).
 4. **Prune only on a full sync, and archive by default.** Never prune when the source database is
    unavailable or when a note merely falls outside `--limit`. With `--project`, the keep set contains one
    project; pruning there would archive the rest of the vault. A generated note whose source vanished
@@ -18,7 +19,8 @@ Rules for agents editing this vault or its tools. Read `README.md` for usage and
 5. **A failed push is a failure.** The watcher retries three times and exits non-zero, so `OnFailure`
    alerts; never let the local repository drift ahead of the remote silently.
 6. **The watcher verifies before it commits.** Broken links, duplicate basenames, secret patterns or a
-   symlink escaping the vault abort the commit and fail the unit.
+   symlink escaping the vault abort the commit and fail the unit. The secret scan covers every note, not
+   only the generated folders.
 7. **Never write through a symlink.** The exporter skips a symlink target instead of following it.
 8. **No secrets.** This vault is copied and archived; tokens belong in `~/.config/…` at mode 600.
 9. **Read sources read-only.** T3 and ticket databases open with `mode=ro`; never write to them.
@@ -29,13 +31,26 @@ Rules for agents editing this vault or its tools. Read `README.md` for usage and
 12. **Truncation is announced.** Message and proof limits are explicit in the note, never silent.
 13. **The ingest envelope is versioned.** `schema_version: 1` and `docs/contract.md` change
     together; a breaking envelope change bumps the version and the contract tests.
+14. **The commit is scoped by pathspec.** The watcher stages and commits only `10 Projects/`,
+    `40 Archive/`, `Home.md`, `90 Meta/Status.md` and `90 Meta/_sync.json`. Adding a generated path here
+    is deliberate: an archive or index that never reaches the remote is not durable. Never widen it to
+    `-A`.
+15. **A link is valid in any form Obsidian accepts.** `[[Note]]`, `[[Note.md]]`, `[[Folder/Note]]`,
+    `[[Folder/Note.md]]` and `[[file.png]]` all resolve. Do not "fix" a note into one form by hand; run
+    `make check` and let the checker decide.
+16. **Automation lives in the repository.** `systemd/` holds the units; install them with
+    `make install-units` (never hand-edit `~/.config/systemd/user/`). The timer must keep
+    `OnCalendar=` because `Persistent=` is inert without it.
 
 ## Before committing
 
 ```bash
-make test     # 43 tests
+make lint     # every module compiles
+make test     # exporter, checker, watcher, CLI and API
 make sync
 make check    # must be 0 errors
 ```
+
+CI (`.github/workflows/ci.yml`) runs the first three on every push to `main`.
 
 Then commit one logical change. Docs are English; replies to the owner are Indonesian.

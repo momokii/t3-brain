@@ -19,8 +19,9 @@ generated: false
 ## Naming
 
 - Manual notes: **Title Case**, one idea per note, e.g. `Home Lab Decisions.md`.
-- Generated notes: `<date> <title> (<short id>).md` for threads, `T-0001.md` for tickets,
-  `Report T-0001.md` for reports, `<project> Index.md` for project indexes.
+- Generated notes: `<date> <title> (<short id>).md` for threads, `<project> T-0001.md` for tickets,
+  `Report <project> T-0001.md` for reports, `<project> Index.md` for project indexes. Ticket ids repeat
+  across projects, so the project is part of the basename.
 - A generated file starts with `generated: true` in its frontmatter. The exporter never overwrites a
   file without that marker, so a manual note wins over a generated one.
 
@@ -28,6 +29,9 @@ generated: false
 
 - Use `[[wikilinks]]`; **basenames must be unique** across the vault, because Obsidian resolves links
   by name. The exporter appends a short id to thread notes for that reason.
+- `[[Note]]`, `[[Note.md]]`, `[[Folder/Note]]` and `[[Folder/Note.md]]` are equivalent; `make check`
+  accepts all four, and an attachment is linked by its filename (`[[diagram.png]]`).
+- Avoid the characters Obsidian treats as link syntax: `# | ^ : %% [[ ]]` — the exporter replaces them.
 - Link down to details, and back up to the index: every note should be reachable from a project index.
 
 ## Frontmatter
