@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T12:06:50.332Z"
+updated: "2026-11-28T12:25:35.252Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -1668,6 +1668,127 @@ Image public-test berhasil dari clone (1.41 GB). Sekarang `make e2e` dari clone 
 ### 2026-11-28 12:06 · assistant
 
 Uji public-clone berhenti di **download paket kernel Ubuntu** karena error TLS transien (`curl ... unexpected eof`), bukan karena script/repo. Saya ulangi E2E dari clone yang sama; cache kernel artifact sudah ada, download paket akan dicoba lagi.
+
+### 2026-11-28 12:23 · assistant
+
+Public clone E2E **PASS**. Saya simpan evidence-nya, tambahkan catatan lab + troubleshooting untuk error TLS transien, lalu commit. Setelah itu saya bersihkan container/image/volume/VM uji public agar lab utama tetap ringan.
+
+### 2026-11-28 12:24 · assistant
+
+Public-clone evidence sudah dicatat. Saya commit, lalu bersihkan container/image/volume/VM uji public (lab utama tidak disentuh).
+
+### 2026-11-28 12:25 · assistant
+
+## `make e2e` itu jalan di mana?
+
+**`make e2e` berjalan di host, lalu mengorkestrasi Docker.** Perintah Make-nya tidak dieksekusi di dalam container; ia memanggil `scripts/e2e.sh` di host, dan script itu memakai Docker CLI untuk menjalankan pekerjaan di dalam container dan guest.
+
+```text
+Host
+└── make e2e
+    └── scripts/e2e.sh
+        ├── docker run/start container
+        ├── docker exec → build, sign, QEMU, attest
+        └── docker exec → VM SSH → guest target
+```
+
+Lapisan eksekusinya:
+
+| Lapisan | Yang berjalan |
+|---|---|
+| **Host** | `make e2e` → `scripts/e2e.sh`; Docker CLI; tidak ada Shirudo/QEMU/clang di host |
+| **Docker container** | image Ubuntu 26.04: clang 23, OpenSSL 3.5.9, QEMU, swtpm, libguestfs; build/sign upatch; jalankan QEMU |
+| **Guest VM** | kernel bpf-next + TPM software; **ini target Shirudo**; reproducer, load/unload, TPM evidence |
+
+Alurnya:
+
+1. `make e2e` menjalankan `scripts/e2e.sh` di host.
+2. `ensure_container` membuat/menyalakan container `shirudo-poc`.
+3. `vm_boot` menjalankan `docker exec shirudo-poc ... make -C testing vm`; QEMU + swtpm hidup di dalam container.
+4. Build/sign upatch juga lewat `docker exec`.
+5. Proof dijalankan lewat `docker exec ... VM_SSH_COMMAND=... make vm-ssh`; perintahnya masuk ke guest.
+6. Attestation: guest menghasilkan evidence, operator memverifikasi lewat container.
+7. Evidence ditulis ke `results/` di host lewat bind mount.
+
+Jadi kalau kamu masuk dengan:
+
+```bash
+docker exec -it shirudo-poc bash
+```
+
+kamu berada di **container**. Kalau di dalamnya kamu menjalankan:
+
+```bash
+make -C testing vm-ssh VM_NAME=quickstart2
+```
+
+itu membuka **guest VM**. Tapi `make e2e` dari repo adalah perintah **host** yang mengatur semuanya.
+
+## Kenapa desainnya begitu
+
+- Container tidak bisa menjadi target karena container memakai kernel host. Target Shirudo butuh kernel bpf-next + patch, TPM, dan boot terukur `[docs]`.
+- Guest VM menyediakan kernel dan TPM sendiri; container hanya jadi workshop + host QEMU.
+- Host tetap bersih: tidak ada paket Shirudo, QEMU, clang, atau swtpm yang dipasang di host.
+- Container perlu `--privileged` untuk `libguestfs`; guest tetap boundary target yang sebenarnya.
+
+## Public repo: sudah diuji dari clone bersih
+
+Saya clone repo ke `/tmp`, tanpa `src/`, `results/`, container, image, atau volume lokal, lalu jalankan:
+
+```bash
+make lint
+make bootstrap
+SHIRUDO_POC_IMAGE=shirudo-poc:public-test FORCE=1 make image
+SHIRUDO_POC_IMAGE=shirudo-poc:public-test \
+SHIRUDO_POC_CONTAINER=shirudo-poc-public \
+SHIRUDO_POC_BUILD_VOLUME=shirudo-poc-build-public \
+E2E_VM_NAME=poc-e2e-public \
+make e2e
+```
+
+Hasil:
+
+- 41 file tracked; `src/` dan `results/` tidak ada di clone.
+- `make lint`: **PASS**.
+- Bootstrap checkout upstream commit `4973f9b`.
+- Image public-test terbangun (1.41 GB).
+- E2E: **PASS** — `SAFE`/`SPLICE_OK` → load → `BLOCKED`/`SPLICE_BLOCKED` → unload → `SAFE`/`SPLICE_OK`; TPM `verdict: ok`.
+
+Percobaan pertama sempat berhenti karena error TLS transien saat download paket kernel Ubuntu (`curl ... unexpected eof`); retry berhasil. Ini sudah dicatat di:
+
+```text
+lab/2026-11-28-public-clone-verification.md
+docs/troubleshooting.md
+```
+
+Container/image/volume/VM uji public sudah dibersihkan; lab utama tidak disentuh.
+
+## File public yang ditambahkan
+
+- `SECURITY.md` — cara report, scope, aturan riset aman.
+- `CONTRIBUTING.md` — entry point kontribusi.
+- `.github/workflows/lint.yml` — CI `make lint` (E2E tidak di hosted CI karena butuh KVM + privileged container).
+- `.editorconfig`, `.gitattributes`.
+- README: public notes + fresh-clone verification link.
+
+Commit terakhir:
+
+```text
+d316a0b docs: verify the lab from a clean public clone
+2fc457d chore: prepare repository for public use
+```
+
+## Satu catatan privasi
+
+Isi file sudah bersih dari secret/path pribadi, tetapi **commit author** masih:
+
+```text
+Kelana Chandra Helyandika <kelanachandra7@gmail.com>
+```
+
+Kalau repo ini akan dipublikasikan dan kamu tidak ingin email itu terlihat, kita perlu menulis ulang author 
+
+… (dipotong, 4605 karakter)
 
 
 ## Links
