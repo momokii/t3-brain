@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 16:45 WIB by `tools/watch.py`.
+Updated 2026-11-28 17:00 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,16 +23,15 @@ Updated 2026-11-28 16:45 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 248 |
+| `completed` | 249 |
 | `failed` | 22 |
 | `interrupted` | 4 |
-| `running` | 2 |
+| `running` | 1 |
 | `unknown` | 37 |
 
 Running now:
 
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
-- [[2026-11-28 Research per-card live state and tabbed list UI patterns (f5b1f975)]] — Research: per-card live state and tabbed/list UI patterns (t3-workflow)
 
 ## Tickets
 
@@ -46,12 +45,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 153 |
+| Pi | 154 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 15 · unchanged 309 · pruned 0
+- written 13 · unchanged 311 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
