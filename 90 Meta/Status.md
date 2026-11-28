@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 14:28 WIB by `tools/watch.py`.
+Updated 2026-11-28 14:44 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,12 +23,15 @@ Updated 2026-11-28 14:28 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 238 |
-| `failed` | 25 |
+| `completed` | 242 |
+| `failed` | 22 |
 | `interrupted` | 4 |
+| `running` | 1 |
 | `unknown` | 37 |
 
-_No thread is running._
+Running now:
+
+- [[2026-11-14 Overall Personal Public Repo (1a022144)]] — [Overall Personal Public Repo] (kelanach)
 
 ## Tickets
 
@@ -42,12 +45,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 131 |
+| Pi | 136 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 26 · unchanged 297 · pruned 0
+- written 13 · unchanged 310 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

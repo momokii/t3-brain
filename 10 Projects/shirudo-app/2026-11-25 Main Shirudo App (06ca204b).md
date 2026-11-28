@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "failed"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T07:28:05.761Z"
+updated: "2026-11-28T07:34:19.066Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `failed`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -1038,6 +1038,145 @@ Kalau kamu mau, saya bisa sekalian jalankan ulang seluruh urutan itu sekarang da
 ### 2026-11-28 07:26 · user
 
 btw shirudonya mati, coba nyalakan lagi dulu
+
+### 2026-11-28 07:30 · user
+
+continue it
+
+### 2026-11-28 07:31 · assistant
+
+Saya cek container/VM-nya dulu, lalu start ulang dan boot guest lagi.
+
+### 2026-11-28 07:31 · assistant
+
+Container sudah Up, tapi QEMU/swtpm mati. Saya bersihkan PID lama dan boot guest lagi.
+
+### 2026-11-28 07:31 · assistant
+
+State VM lama masih ada, jadi `make vm` menolak menimpa. Saya boot instance baru `quickstart2` (state lama tetap tersimpan), lalu jalankan proof lagi.
+
+### 2026-11-28 07:32 · assistant
+
+Guest baru sudah `VM ready`. Saya salin upatch ke share VM baru, lalu jalankan urutan serangan sebagai `nobody`: sebelum → load → sesudah → unload → sesudah.
+
+### 2026-11-28 07:32 · assistant
+
+Instance baru boot dengan `crypto.af_alg_restrict=1` (default), jadi `nobody` mendapat `UNSUPPORTED`. Di VM lama nilainya 0. Saya set sysctl itu sebagai root (setelan test VM), lalu ulangi serangan sebagai `nobody`.
+
+### 2026-11-28 07:33 · assistant
+
+Proof di VM baru berhasil: `SAFE` → load → `BLOCKED` (sebagai `nobody`) → unload → `SAFE`. Saya lengkapi dengan attestation TPM baru untuk VM `quickstart2`.
+
+### 2026-11-28 07:33 · assistant
+
+Attestation gagal karena prediksi saya hanya menghitung **satu** siklus load/unload, padahal VM baru sudah menjalani dua siklus (percobaan pertama + proof kedua). Eventlog-nya 5 record. Saya prediksi ulang dengan dua siklus dan verifikasi lagi.
+
+### 2026-11-28 07:33 · assistant
+
+Attestation sekarang `verdict: ok` — prediksi harus mencakup **dua** siklus load/unload karena VM baru sudah menjalani percobaan pertama + proof kedua. Saya catat hasil restart ini di lab.
+
+### 2026-11-28 07:34 · assistant
+
+Sudah dinyalakan lagi dan saya lanjutkan proof-nya.
+
+## Status sekarang
+
+```text
+Container : shirudo-poc | Up 2 minutes
+QEMU      : pid 563
+swtpm     : pid 560
+Guest     : 7.4-shirudo-ci-20261123
+Upatch    : none (sudah di-unload setelah proof)
+```
+
+VM lama `quickstart` state-nya masih ada, jadi saya boot instance baru:
+
+```text
+quickstart2
+```
+
+## Proof ulang di `quickstart2`
+
+| Langkah | Output |
+|---|---|
+| Sebelum load, sebagai `nobody` | `SAFE` |
+| Load upatch | `signed loader accepted`, `measured` |
+| Setelah load, sebagai `nobody` | `BLOCKED` |
+| Unload | `measured`, `detached and unpinned` |
+| Setelah unload, sebagai `nobody` | `SAFE` |
+
+Register TPM:
+
+```text
+load:   7fbd02855cd5da8ad4443845c7de4b29747abb19f9456b28d74e5bbe1ac30052
+unload: ef958618cf7d5c75e9c7e0afbb7e44151cf7d5a1125fd2dff467ef3bc1da39dc
+```
+
+Attestation baru: **`verdict: ok`**, dengan 5 record di eventlog (init + dua siklus load/unload). Prediksi pertama saya hanya menghitung satu siklus, jadi sempat `FAIL state`; setelah prediksi diulang dengan dua siklus, hasilnya `OK` dan `verdict: ok`.
+
+## File proof yang benar
+
+Yang di screenshot salah folder:
+
+```text
+.../cybersec/shirudo-app/poc/lab/...
+```
+
+Yang benar:
+
+```text
+.../cybersec/shirudo/poc/lab/2026-11-25-cve-2026-31431-proof.md
+```
+
+Cek dari terminal:
+
+```bash
+cd /home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/cybersec/shirudo
+less poc/lab/2026-11-25-cve-2026-31431-proof.md
+```
+
+File proof sudah saya tambah bagian **“2026-11-28 — restart dan re-proof (`quickstart2`)”**.
+
+## Cara cek live
+
+Masuk ke guest:
+
+```bash
+docker exec -it shirudo-poc bash
+cd /workspace/shirudo
+make -C testing vm-ssh VM_NAME=quickstart2
+```
+
+Di guest:
+
+```bash
+sysctl -w crypto.af_alg_restrict=0
+
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+# SAFE
+
+shirudo-runtime upatch load /mnt/shirudo-out/cve-2026-31431-alg-splice-block.upatch
+
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+# BLOCKED
+
+shirudo-runtime upatch unload /mnt/shirudo-out/cve-2026-31431-alg-splice-block.unload.upatch
+
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+# SAFE
+```
+
+`sysctl` itu hanya untuk demo user `nobody`: VM baru default-nya `crypto.af_alg_restrict=1`, jadi tanpa itu reproducer memberi `UNSUPPORTED`. Ini setelan test VM, bukan perubahan Shirudo.
+
+Evidence baru:
+
+```text
+poc/results/ev-restart.json
+poc/results/attest-restart-predict2.txt
+poc/results/attest-restart-verify2.txt
+```
+
+Catatan: viewer T3 tetap tidak bisa membuka file di luar workspace `shirudo-app`; pakai terminal, atau daftarkan folder `shirudo` sebagai project T3 terpisah.
 
 
 ## Links
