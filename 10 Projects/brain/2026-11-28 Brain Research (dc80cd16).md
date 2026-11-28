@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-11-28T08:59:12.980Z"
-updated: "2026-11-28T09:02:36.318Z"
+updated: "2026-11-28T09:05:52.930Z"
 source: "t3"
 generated: true
 ---
@@ -38,6 +38,10 @@ I'll start by understanding the repo setup, then research best practices.
 ### 2026-11-28 09:02 · assistant
 
 Baseline is green. Now implementing the improvements I found, starting with the checker.
+
+### 2026-11-28 09:04 · assistant
+
+Now adding regression tests for each fix.
 
 
 ## Links
