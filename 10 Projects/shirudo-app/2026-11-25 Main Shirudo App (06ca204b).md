@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T17:00:06.761Z"
+updated: "2026-11-28T17:00:29.372Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -2725,6 +2725,131 @@ Code review menemukan satu regresi nyata: single-VM tidak lagi menulis `results/
 ### 2026-11-28 16:55 · assistant
 
 Single run mengungkap bug permission nyata: `results/e2e-payload.txt` lama dimiliki root, dan host shell tidak bisa menimpanya. Saya pindahkan penulisan ke container, lalu ulangi single + multi.
+
+### 2026-11-28 17:00 · assistant
+
+## Yang dikerjakan
+
+### 1. Penjelasan eBPF/BPF, TPM, dan boot chain
+
+Dokumen baru:
+
+- [`docs/concepts.md`](https://github.com/momokii/shirudo-poc/blob/main/docs/concepts.md)
+
+Isinya:
+
+- **BPF/eBPF**: program, verifier, JIT, maps, helper/kfunc, link, pin di bpffs.
+- **BPF LSM dan fmod_ret**: hook, return value, trampoline, kenapa bisa memblokir satu code path.
+- **TPM 2.0**:
+  - PCR dan operasi `extend`
+  - NV extend index `0x01818E00`
+  - anchor di PCR 9
+  - AK/EK, quote, nonce, credential activation
+  - apa yang TPM buktikan dan apa yang tidak
+- **Boot chain**: Secure Boot → UKI → `systemd-stub` → initrd/dracut → `shirudo init`; PCR 7/9/11.
+- **dm-verity dan OCI registry**.
+- **Diagram**: lifecycle BPF, alur TPM, boot chain, dan alur operator→registry→target→TPM.
+- Tabel istilah dan link ke 10 halaman resmi.
+
+Kasus penggunaan dan batas keamanan tetap di:
+
+- [`docs/use-cases-and-security-boundaries.md`](https://github.com/momokii/shirudo-poc/blob/main/docs/use-cases-and-security-boundaries.md)
+
+### 2. Multi-VM E2E yang benar-benar berjalan
+
+Implementasi:
+
+- [`scripts/proof.sh`](https://github.com/momokii/shirudo-poc/blob/main/scripts/proof.sh) — assertion bersama untuk single-VM dan multi-VM.
+- [`scripts/e2e-multi.sh`](https://github.com/momokii/shirudo-poc/blob/main/scripts/e2e-multi.sh) — boot beberapa VM, copy artifact yang sama, proof per VM, verifikasi TPM per VM.
+- `Makefile` target:
+
+```bash
+make e2e-multi                 # 2 VM: canary + prod-1
+make e2e-multi VM_COUNT=3     # canary + prod-1 + prod-2
+make e2e-multi E2E_VM_NAMES="vm-a vm-b vm-c"
+make e2e-multi KEEP_VMS=0     # bersihkan VM setelah proof
+```
+
+Dokumentasi:
+
+- [`docs/multi-vm-poc.md`](https://github.com/momokii/shirudo-poc/blob/main/docs/multi-vm-poc.md)
+- [`lab/2026-11-28-multi-vm-e2e.md`](https://github.com/momokii/shirudo-poc/blob/main/lab/2026-11-28-multi-vm-e2e.md)
+
+Setiap VM punya QEMU, disk, vTPM, boot, dan `shirudo init` sendiri. Upatch dibangun/ditandatangani **sekali**, lalu diuji di setiap target. Assertion-nya sama dengan `make e2e`, jadi single dan multi tidak bisa drift.
+
+---
+
+## Verification
+
+### Single-VM
+
+```text
+Shirudo PoC E2E: PASS
+date: 2026-11-28T16:56:23Z
+vm: poc-e2e
+upstream: 4973f9b
+payload: 8be0eb0cfa575698c7c2fb85b0722130bc6c29e60d636d026f304de9734dd686
+attestation: verdict ok
+```
+
+### Multi-VM, tiga target
+
+```text
+Shirudo PoC multi-VM E2E: PASS
+date: 2026-11-28T16:58:33Z
+upstream: 4973f9b
+vm_count: 3
+payload: 8be0eb0cfa575698c7c2fb85b0722130bc6c29e60d636d026f304de9734dd686
+vm: poc-fleet-canary attestation=ok
+vm: poc-fleet-prod-1 attestation=ok
+vm: poc-fleet-prod-2 attestation=ok
+```
+
+Ketiga VM punya AK/TPM identity berbeda, dan ketiga file verifikasi berakhir `verdict: ok`.
+
+### Pemeriksaan lain
+
+- `make lint` → **PASS**
+- 48 URL eksternal → **48/48 HTTP 200**
+- Broken internal link/anchor → **none**
+- Unbalanced code fence → **none**
+- Scan kata Indonesia di docs → **none**
+- GitHub Actions lint untuk `3c8ce0f` → **success**  
+  <https://github.com/momokii/shirudo-poc/actions/runs/46168001351>
+- Working tree → **clean**
+- Fleet VM setelah `KEEP_VMS=0` → **tidak ada yang tertinggal**
+
+---
+
+## Code review — dua axis
+
+Fixed point: `70f77ea`. Review mencakup commit `23b15c5` dan `3c8ce0f`.
+
+### Standards
+
+**Tidak ada pelanggaran keras.**
+
+Yang diperiksa:
+
+- `make lint` + shellcheck.
+- Secret-pattern scan.
+- Tidak ada assertion E2E yang dilemahkan.
+- Tidak ada perubahan `--privileged`, test key, atau scope keamanan.
+- Dokumentasi baru masuk daftar required file di `scripts/lint.sh`.
+- Tidak ada broken link/anchor.
+
+Judgement call:
+
+- `scripts/proof.sh` memakai state proses (`VM_NAME`, `PAYLOAD`, `UPATCH_NAME`) alih-alih parameter eksplisit. Untuk shell test harness linear ini masih wajar, dan sudah diberi komentar. Bukan bug.
+- `proof_vm()` panjang karena menjalankan urutan proof yang memang linear; pesan kegagalannya spesifik.
+
+Worst Standards issue: **tidak ada**; satu-satunya catatan adalah shell globals di atas.
+
+### Spec
+
+Spec
+
+… (dipotong, 5494 karakter)
 
 
 ## Links
