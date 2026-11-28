@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 10:30 WIB by `tools/watch.py`.
+Updated 2026-11-28 10:31 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,15 +23,17 @@ Updated 2026-11-28 10:30 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 224 |
+| `completed` | 223 |
 | `failed` | 22 |
 | `interrupted` | 4 |
-| `running` | 1 |
+| `running` | 3 |
 | `unknown` | 37 |
 
 Running now:
 
+- [[2026-11-01 Main kevelry (01a17d25)]] — [Main] kevelry (cve-injector)
 - [[2026-11-14 Overall Personal Public Repo (1a022144)]] — [Overall Personal Public Repo] (kelanach)
+- `thread:delegated…` — Gap #1: number verification (cve-injector)
 
 ## Tickets
 
@@ -46,5 +48,5 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 93 |
+| Pi | 94 |
 | OpenCode | 0 |
