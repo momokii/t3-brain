@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 10:31 WIB by `tools/watch.py`.
+Updated 2026-11-28 10:33 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,17 +23,18 @@ Updated 2026-11-28 10:31 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 223 |
+| `completed` | 222 |
 | `failed` | 22 |
 | `interrupted` | 4 |
-| `running` | 3 |
+| `running` | 4 |
 | `unknown` | 37 |
 
 Running now:
 
 - [[2026-11-01 Main kevelry (01a17d25)]] — [Main] kevelry (cve-injector)
 - [[2026-11-14 Overall Personal Public Repo (1a022144)]] — [Overall Personal Public Repo] (kelanach)
-- `thread:delegated…` — Gap #1: number verification (cve-injector)
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
+- [[2026-11-28 Gap 1 number verification (d589ddc8)]] — Gap #1: number verification (cve-injector)
 
 ## Tickets
 
