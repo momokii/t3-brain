@@ -44,9 +44,13 @@ class Fixture:
             """
         )
         con.execute("insert into projection_projects values ('p1','t3-workflow','/work/t3','2026-11-27T09:00:00Z',null)")
+        con.execute("insert into projection_projects values ('p2','other-project','/work/other','2026-11-27T09:00:00Z',null)")
         con.execute("insert into orchestration_v2_projection_threads values "
                     "('thread-1','p1','Fix the board','2026-11-27T10:00:00Z','2026-11-27T11:00:00Z','pi',null,null)")
         con.execute("insert into orchestration_v2_projection_runs values ('r1','thread-1',1,'completed')")
+        con.execute("insert into orchestration_v2_projection_threads values "
+                    "('thread-2','p2','Other work','2026-11-26T10:00:00Z','2026-11-26T11:00:00Z','pi',null,null)")
+        con.execute("insert into orchestration_v2_projection_runs values ('r2','thread-2',1,'completed')")
         con.execute("insert into orchestration_v2_projection_messages values "
                     "('m1','thread-1','user','2026-11-27T10:00:01Z',?)",
                     (json.dumps({"text": "please fix it"}),))
@@ -77,6 +81,13 @@ class Fixture:
         self.reports = self.tmp / "reports"
         self.reports.mkdir()
         (self.reports / "T-0001.md").write_text("# T-0001 · Fix the board\n\n- **Status**: `done`\n")
+        con = sqlite3.connect(self.tickets)
+        con.execute("insert into tickets values "
+                    "('T-0002','Other ticket','','done',3,'other-project','fast','true',"
+                    "null,'','',null,null,'2026-11-26T09:00:00Z','2026-11-26T12:00:00Z',"
+                    "'','','','',0,'','pi','')")
+        con.commit(); con.close()
+        (self.reports / "T-0002.md").write_text("# T-0002 · Other ticket\n")
 
         os.environ["T3_DB"] = str(self.t3)
         os.environ["T3_TICKETS_DB"] = str(self.tickets)
@@ -104,6 +115,25 @@ class ExportTests(unittest.TestCase):
         self.assertIn("fixed, tests pass", text)
         self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Tickets/T-0001.md").exists())
         self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Reports/Report T-0001.md").exists())
+
+    def test_project_filter_matches_projects_and_threads(self) -> None:
+        con = self.sync_mod.t3_connection()
+        try:
+            self.assertEqual(len(self.sync_mod.t3_threads(con, 50, "other")), 1)
+            self.assertEqual(len(self.sync_mod.t3_threads(con, 50, "t3-workflow")), 1)
+        finally:
+            con.close()
+
+    def test_filtered_sync_keeps_threads_of_that_project(self) -> None:
+        stats = self.sync_mod.sync(self.fx.vault, "other", 50, dry_run=False)
+        self.assertEqual(stats["projects"], 1)
+        self.assertEqual(stats["threads"], 1)
+        self.assertTrue(list((self.fx.vault / "10 Projects/other-project").glob("2026-11-26*.md")))
+
+    def test_report_follows_its_ticket_project(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        self.assertTrue((self.fx.vault / "10 Projects/t3-workflow/Reports/Report T-0001.md").exists())
+        self.assertTrue((self.fx.vault / "10 Projects/other-project/Reports/Report T-0002.md").exists())
 
     def test_second_run_is_idempotent(self) -> None:
         self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)

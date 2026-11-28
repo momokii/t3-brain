@@ -108,7 +108,9 @@ def t3_projects(con: sqlite3.Connection) -> list[dict]:
     return [dict(r) for r in rows]
 
 
-def t3_threads(con: sqlite3.Connection, limit: int) -> list[dict]:
+def t3_threads(con: sqlite3.Connection, limit: int, project: str | None = None) -> list[dict]:
+    """Threads newest first. `project` filters by substring before LIMIT, so a
+    filtered sync is not truncated by unrelated projects."""
     rows = con.execute(
         """
         select t.thread_id, t.title, t.project_id, t.created_at, t.updated_at,
@@ -121,10 +123,11 @@ def t3_threads(con: sqlite3.Connection, limit: int) -> list[dict]:
         from orchestration_v2_projection_threads t
         left join projection_projects p on p.project_id = t.project_id
         where t.deleted_at is null
+          and (? is null or lower(coalesce(p.title, '')) like '%' || lower(?) || '%')
         order by t.updated_at desc
         limit ?
         """,
-        (limit,),
+        (project, project, limit),
     ).fetchall()
     return [dict(r) for r in rows]
 
@@ -297,10 +300,9 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> 
     stats = {"written": 0, "unchanged": 0, "skipped_manual": [], "projects": 0, "threads": 0, "tickets": 0, "reports": 0}
     con = t3_connection()
     projects = t3_projects(con) if con else []
-    threads = t3_threads(con, limit) if con else []
+    threads = t3_threads(con, limit, project_filter) if con else []
     if project_filter:
         projects = [p for p in projects if project_filter.lower() in p["title"].lower()]
-        threads = [t for t in threads if (t.get("project") or "").lower() == project_filter.lower()]
     stats["projects"] = len(projects)
 
     tickets = ticket_rows()
@@ -364,9 +366,14 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> 
         ]
         write(vault / "Home.md", "\n".join(home), dry_run, stats)
 
+    report_project = {t["id"]: (t.get("project") or "t3-workflow") for t in tickets}
     for report in reports:
         # "Report T-0001.md", bukan "T-0001.md": basename unik agar wikilink tidak ambigu.
-        write(projects_dir / "t3-workflow" / "Reports" / f"Report {report.stem}.md", report_note(report), dry_run, stats)
+        project_title = report_project.get(report.stem, "t3-workflow")
+        write(
+            projects_dir / slug(project_title, 50) / "Reports" / f"Report {report.stem}.md",
+            report_note(report), dry_run, stats,
+        )
         stats["reports"] += 1
 
     keep_paths = {str(p) for p in stats.get("keep_paths", set())}

@@ -36,7 +36,8 @@ make check     # broken wikilinks, duplicate names, missing frontmatter
 # open ~/brain as a vault in Obsidian
 ```
 
-`make sync` is idempotent: a second run writes nothing if nothing changed. It writes
+`make sync` is idempotent for unchanged data: a second run writes nothing if nothing changed. A thread
+that T3 is still writing to is rewritten, because its content actually changed. It writes
 `90 Meta/_sync.json` with counts and the source paths.
 
 ## What the exporter reads

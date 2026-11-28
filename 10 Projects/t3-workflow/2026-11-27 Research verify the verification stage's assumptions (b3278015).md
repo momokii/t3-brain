@@ -2,10 +2,10 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A06f3fbf2-9eee-4c53-b361-2904dabc87f9%3Adelegate-task%3Ab3278015-b53b-494f-8ca9-429b294a9f62"
 project: "t3-workflow"
-status: "running"
+status: "completed"
 provider: "pi"
 created: "2026-11-27T16:40:42.762Z"
-updated: "2026-11-27T16:53:25.259Z"
+updated: "2026-11-27T17:23:59.964Z"
 source: "t3"
 generated: true
 ---
@@ -13,7 +13,7 @@ generated: true
 # Research: verify the verification stage's assumptions
 
 - Project: [[t3-workflow Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -42,6 +42,25 @@ I'll start by reading the relevant code, then measure against the real CLI and d
 ### 2026-11-27 16:53 · assistant
 
 Now fixing the four citation inaccuracies I found while re-checking:
+
+### 2026-11-27 16:53 · assistant
+
+Verified the command I put in the doc reproduces exactly (1, 3, 5), and only the new file is added.
+
+**Summary (10 lines)**
+
+1. `start --json` prints exactly `{threadId, projectId, runId}` (`ThreadLaunchResult`, strings:1129051) — no `status`, and `runId` is `NullOr(RunId)`, null when the launch made no run. Watcher already tolerates it (`watcher.py:484`), but nothing should compare against `""`.
+2. Exit codes: 0 ok, 1 any error, 2 only `--wait`+needs-input, 130 interrupt. Measured rc=1 with empty stdout on both failure paths.
+3. `show --json` is exactly `{thread, messages}`; message items carry only `role`, `runId`, `text`. `role` is derived from item type, both values reliable.
+4. `--messages N` counts *messages*, not turns, not `itemCount` (N=1/3/5 → 1/3/5 on a thread whose `itemCount` is 94). Default is 10, not 6.
+5. One run can hold 5+ assistant messages; the payload has no "final" marker, and the last element's `runId` equals `latestRunId` on 14/14 multi-run threads.
+6. Status domain is `idle` + 10 run statuses; `rolled_back` is the value your brief omitted — the code already handles it. Unknown stored value → `failed`; unknown *literal* falls through to the verdict path (never a silent accept, but a misleading note).
+7. Newlines and whitespace survive untouched (0/300 messages with `\r` or trailing whitespace; `readFullText` never truncates). The transformation risk is model-side.
+8. Measured: 3% of assistant messages append a `Skills:` line after the intended last line, 17% end with `**` emphasis — both break today's anchored, last-line-only regex.
+9. Prose is safe to relax against: 15 messages mention "VERDICT", 0 contain a line that *is* the token.
+10. Real gap: `thread show` exposes `latestRunId`, `activeRunId`, `runCount`, and `verification_step` reads none before parsing — `verifier_reply` also ignores `role`. Fix is 6 lines; documented with the exact code.
+
+File: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/t3-workflow/docs/verification-assumptions.md`
 
 
 ## Links
