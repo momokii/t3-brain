@@ -92,3 +92,77 @@ Two-axis review of the whole repository (fixed point: the initial commit, so the
 
 Verification at review time: 9 tests green, 304 notes, `make check` 0 errors, export extracts and checks
 clean on a copy.
+
+---
+
+## Round 2 — watcher, lookup and archive (fixed point `2380de3`)
+
+Diff: `git diff 2380de3..HEAD` — `tools/watch.py`, `bin/brain`, sync archive/limits, timer units, docs.
+Spec sources: `RESEARCH.md` decisions 9–12, `README.md` automation section.
+
+### Standards
+
+Hard violations, all fixed in this round:
+
+1. **`Status.md` carried an update timestamp**, so the 15-minute timer rewrote it and committed every run
+   (~96 empty commits/day). The body is now compared without the timestamp.
+2. **The watcher staged the whole tree** (`git add -A`), so uncommitted code and manual notes were swept
+   into `chore(sync)` commits. It now stages only `10 Projects/`, `90 Meta/Status.md`, `90 Meta/_sync.json`.
+   A test proves an unrelated code change stays uncommitted.
+3. **`_sync.json` stored per-run counters and a timestamp**, which produced a commit even on a quiet run.
+   It now stores source paths, counts and archive numbers, and is rewritten only when those change.
+4. **Quoted frontmatter (`type: "thread"`) broke link extraction**, so running threads appeared unlinked.
+   The parser now accepts quoted and unquoted values.
+
+Judgement calls (open):
+
+5. **Duplicated Code — frontmatter is parsed in three places** (`tools/watch.py`, `tools/check_vault.py`,
+   `bin/brain`) and written in a fourth (`tools/sync_t3.py`). One small `frontmatter` module would make the
+   format single-sourced.
+6. **Divergent Change — `sync()` still reads, renders, writes and prunes** (`tools/sync_t3.py:299`).
+7. **Primitive Obsession — `stats` is an ad-hoc dict** passed through every writer.
+8. **Duplicated naming — project slug and index name are computed in several loops**; they must agree
+   because basename uniqueness is load-bearing.
+9. **`bin/brain` re-implements frontmatter parsing** rather than sharing the reader.
+
+### Spec
+
+Implemented and verified:
+
+- **Archive instead of delete** (decision 10): pruned notes move to `40 Archive/` with `deleted_in_source`
+  and `archived_at`; `--purge` deletes. Two tests cover both paths.
+- **Separate repository + T3 project** (decision 11): `~/brain`, registered as project `brain`.
+- **One external watcher** (decision 9): `brain-sync.timer` every 15 minutes, `Persistent=true`, commits
+  only generated paths, `OnFailure` to the existing Telegram alert.
+- **Status feed**: services, T3 counts and running threads with links, tickets, approvals, stale tickets,
+  Pi/OpenCode sessions; verified with 320 notes and `make check` 0 errors.
+
+Missing or partial:
+
+1. **No remote and no push.** The vault is backed up only on this disk; a disk failure loses both the vault
+   and its history. This is the one blocker to calling it production-ready.
+2. **No device sync.** Obsidian has not been opened against the vault on a tablet/phone; Syncthing or a
+   clone is still to be set up.
+3. **No restore drill from a clone.** Export/extract is verified; `git clone` restore is not.
+4. **Attachments remain out of scope** (T3 text-only), as declared.
+5. **Commit cadence follows T3 activity.** When threads are active, notes change and the timer commits —
+   correct, but the history grows quickly; a periodic squash policy may be wanted later.
+
+### Architecture candidates (deepening opportunities)
+
+| Candidate | Files | Why it matters | Strength |
+|---|---|---|---|
+| `frontmatter` module (`read`, `write`) | watch, check, brain, sync | removes four implementations of one format; the interface becomes the test surface | **Strong** |
+| `ProjectRef` value type (`title → folder`, `index name`) | sync | one place owns the naming rule that keeps wikilinks unambiguous | **Strong** |
+| Split `sync()` into reader / renderer / writer / pruner | sync | each part becomes testable without a temp DB and a vault | Worth exploring |
+| `SyncStats` dataclass | sync, watch | removes string-keyed counters and makes the manifest contract explicit | Worth exploring |
+| `StatusReport` builder separated from collection | watch | rendering becomes testable without calling systemd or SQLite | Speculative |
+
+## Summary (round 2)
+
+- **Standards**: 9 findings — 4 fixed (timestamp commits, over-broad staging, volatile manifest, quoted
+  frontmatter), 5 judgement calls with a clear first refactor (`frontmatter` module).
+- **Spec**: 5 gaps — the load-bearing one is the missing remote/push; the rest are device sync, a clone
+  restore drill, attachments, and commit-history growth.
+- Verification at review time: **18 tests** green (five consecutive runs), **320 notes**, `make check`
+  **0 errors**, timer active, export extracts and checks clean.
