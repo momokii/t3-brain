@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 12:09 WIB by `tools/watch.py`.
+Updated 2026-11-28 12:24 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,7 +23,7 @@ Updated 2026-11-28 12:09 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 229 |
+| `completed` | 231 |
 | `failed` | 22 |
 | `interrupted` | 4 |
 | `running` | 2 |
@@ -31,8 +31,8 @@ Updated 2026-11-28 12:09 WIB by `tools/watch.py`.
 
 Running now:
 
-- [[2026-11-14 Overall Personal Public Repo (1a022144)]] — [Overall Personal Public Repo] (kelanach)
-- [[2026-11-28 Release 4.1.0 + deploy (354510b6)]] — Release 4.1.0 + deploy (cve-injector)
+- [[2026-11-01 Main kevelry (01a17d25)]] — [Main] kevelry (cve-injector)
+- [[2026-11-28 Fix numbers false positive (7a5cb0e3)]] — Fix: numbers false positive (cve-injector)
 
 ## Tickets
 
@@ -47,12 +47,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 109 |
+| Pi | 112 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 13 · unchanged 309 · pruned 0
+- written 15 · unchanged 309 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
