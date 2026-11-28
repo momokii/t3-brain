@@ -211,7 +211,9 @@ class ExportTests(unittest.TestCase):
     def test_checker_flags_secrets_and_symlink_escape(self) -> None:
         secret = self.fx.vault / "10 Projects/leak.md"
         secret.parent.mkdir(parents=True, exist_ok=True)
-        secret.write_text("token REDACTED_FAKE_TOKEN\n")
+        # Token palsu dirakit saat runtime: literal di sumber akan ditandai secret scanning.
+        fake_token = "123456789:" + "A" * 30
+        secret.write_text(f"token {fake_token}\n")
         outside = self.fx.tmp / "outside.md"
         outside.write_text("outside\n")
         (self.fx.vault / "10 Projects/link.md").symlink_to(outside)

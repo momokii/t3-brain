@@ -6,3 +6,6 @@
 # exports and OS noise
 exports/
 .DS_Store
+# python build artefacts (must never be committed)
+__pycache__/
+*.pyc
