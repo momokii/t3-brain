@@ -47,12 +47,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 95 |
+| Pi | 96 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 14 · unchanged 300 · pruned 0
+- written 10 · unchanged 304 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
