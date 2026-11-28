@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "failed"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T14:41:21.647Z"
+updated: "2026-11-28T14:59:45.978Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `failed`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -2123,6 +2123,205 @@ Saya akan menambahkan panduan setup + skema multi-VM/target, dengan angka dan at
 ### 2026-11-28 14:39 · assistant
 
 Saya sudah punya data resmi untuk scalability, overhead per target, upgrade/backup, dan staged rollout. Sekarang saya tulis satu panduan baru khusus **setup, pola penggunaan, dan multi-VM/target**.
+
+### 2026-11-28 14:50 · user
+
+continue it
+
+### 2026-11-28 14:51 · assistant
+
+Saya lanjutkan dengan dokumen baru **setup, pola penggunaan, dan multi-VM/multi-target**. Isinya akan menjawab apa yang disetup (global/per-VM/per-perubahan), fungsi tiap bagian, pola ideal, cloning VM/golden image, label/selector, canary, kapasitas N target, dan attestation per VM — dengan sitasi resmi dan tanda `[inference]` untuk rekomendasi operasional.
+
+### 2026-11-28 14:52 · assistant
+
+Dokumen setup/multi-target sudah ditulis. Saya tautkan dari README, using-shirudo, components, explained-simply, FAQ, dan daftar file wajib lint.
+
+### 2026-11-28 14:54 · assistant
+
+Sudah ditambahkan dan di-push. Dokumen barunya:
+
+**`docs/setup-and-scaling.md`**  
+<https://github.com/momokii/shirudo-poc/blob/main/docs/setup-and-scaling.md>
+
+Dokumen ini menjawab langsung pertanyaan-pertanyaanmu dengan bahasa yang lebih mudah, tabel, dan contoh.
+
+## 1. Setup apa saja
+
+| Kategori | Yang disetup | Fungsi |
+|---|---|---|
+| **Shared / sekali** | Operator host + private key, OCI registry, runtime image, config image template, upatch tree, collector/backend opsional, inventory eksternal | Membangun, menandatangani, mempublikasikan, memantau |
+| **Per VM / target** | TPM 2.0/vTPM, kernel bpf-next + patch, UKI/initrd, target package + dracut, runtime/config image, drop-in unit, label, enrollment/attestation, backup/monitoring | Satu VM menjadi target yang bisa verify, enforce, dan diukur |
+| **Per perubahan** | Upatch baru, unload directive, config image baru, runtime/kernel baru | Upatch/config: tanpa reboot; runtime/kernel: butuh UKI/initrd baru + reboot |
+
+## 2. Fungsi tiap bagian
+
+Ringkasnya:
+
+- **Operator** = role/host dengan private key; build/sign/publish/verify. Bukan daemon, bukan fleet manager, tidak menyimpan inventory.
+- **Target** = Linux machine/VM dengan kernel bpf-next, TPM, measured boot; agentless, tanpa daemon.
+- **Registry/index/tree** = tempat target pull paket dan operasi bertanda tangan.
+- **Runtime image** = binary + bootstrap trust; **config image** = repositori, sertifikat, tree subscription, label.
+- **TPM** = merekam load/unload dan menandatangani evidence.
+- **Aplikasi** = deployment terpisah; Shirudo bukan library atau sidecar di dalam app.
+
+Detail komponen ada di `docs/components.md`.
+
+## 3. Skema penggunaan ideal
+
+Dokumen menjelaskan tiga pola:
+
+1. **Satu VM disposable** — untuk lab, belajar, dan proof satu CVE.
+2. **Tim/staging** — satu operator + registry + beberapa VM, dikelompokkan lewat label/config image.
+3. **Fleet dengan canary** — publish ke registry/tree canary dulu, verifikasi evidence, lalu registry/tree fleet.
+
+Untuk rollback:
+
+- upatch → publish signed unload directive; tanpa reboot;
+- config → signed config baru + `shirudo image update`; tanpa reboot;
+- runtime/kernel → runtime image/initrd/UKI baru + reboot; simpan UKI sebelumnya.
+
+## 4. Multiple VM
+
+Inti bagian multi-VM:
+
+| Dibagi bersama | Per VM |
+|---|---|
+| Operator host/key | TPM/vTPM dan attestation key |
+| Registry/index/tree | `/var/lib/shirudo` (eventlog, archive, state) |
+| Runtime image (biasanya) | UKI/initrd yang sesuai boot VM |
+| Config image **per group** | Label/node identity group |
+| Monitoring/inventory | Backup, health, attestation evidence |
+
+Poin penting:
+
+- **Tidak perlu satu operator per VM.** Satu operator bisa menandatangani banyak target; ini inference dari desain operator yang stateless dan tidak punya inventory.
+- **Setiap VM harus punya TPM/vTPM sendiri.** Jangan menyalin TPM state dari satu VM ke VM lain; itu menduplikasi identitas attestation `[inference]`.
+- **Golden image boleh**, tetapi setiap VM tetap harus di-boot, di-enroll, dan di-attest sendiri.
+- **Label menentukan operasi tree mana yang berlaku.** Operasi yang tidak match akan di-skip permanen; mengubah label nanti tidak akan menerapkan operasi yang sudah di-skip `[docs]`.
+- **Shirudo tidak punya inventory fleet atau vulnerability scanner.** Kamu perlu CMDB/image scanning/advisory matching sendiri; backend exposure opsional bisa membantu `[docs]`.
+
+## 5. Kapasitas
+
+Angka dari dokumentasi resmi:
+
+- Registry: sekitar `N × (3R + 3)` request/menit untuk N target dan R repository; ×3 jika pakai bearer token.
+- Collector: sekitar `N × (12M + 1)` request/menit untuk N target dan M exported map per target.
+- Per target: runtime image ~15 MiB, config image ~1 MiB, `/var/lib/shirudo` ~22 KiB, eventlog 1.9 KiB/boot + 350 B/load/unload, batas reader eventlog 8 MiB.
+- Attach point kernel terbatas; banyak shield bisa menghabiskan slot trampoline dan gagal `E2BIG`/`EBUSY`.
+- Timer tidak memberi random delay; VM yang boot bersamaan akan pol
+
+… (dipotong, 5036 karakter)
+
+### 2026-11-28 14:54 · user
+
+$research $verification-before-completion 
+
+ini termasuk pada penjelasan ya semuanya, termasuk pada rekomendasi deployment didasarkan pada environment aslinya tuh gimana didasarkan pada rekomendsai best practices dari dokumentasi resmi yang ada gitu ya, nah properly setup itu juga pastikan
+
+### 2026-11-28 14:55 · assistant
+
+Saya akan menambahkan panduan **environment deployment**: bare metal, VM/cloud, Kubernetes node, container (bukan target), edge, dev/staging/prod — dengan checklist kesiapan dan rekomendasi yang bersumber dari dokumentasi resmi. Saya riset dulu halaman hardening, arch support, interoperability, dan boot.
+
+### 2026-11-28 14:56 · assistant
+
+Saya lanjutkan dengan dokumen **environment deployment**: matriks bare metal/VM/cloud/Kubernetes/container/edge, checklist kesiapan target, dan setup yang direkomendasikan per environment. Saya pakai persyaratan resmi (systemd 256+, TPM, UKI, arsitektur, container/K8s) dan menandai rekomendasi operasional sebagai `[inference]`.
+
+### 2026-11-28 14:57 · assistant
+
+Dokumen environment sudah ditulis. Saya tautkan dari README, using-shirudo, setup-and-scaling, components, FAQ, explained-simply, dan daftar file wajib lint.
+
+### 2026-11-28 14:58 · assistant
+
+Environment guidance sudah lolos lint, link, fence, dan bahasa. Saya jalankan E2E sekali lagi, lalu commit + push.
+
+### 2026-11-28 14:59 · assistant
+
+Sudah ditambahkan dan di-push: **`docs/environments.md`**  
+<https://github.com/momokii/shirudo-poc/blob/main/docs/environments.md>
+
+Dokumen ini melengkapi setup/multi-target dengan pertanyaan utama: **“environment aslinya harus seperti apa, dan apa yang perlu disiapkan di sana?”**
+
+## Isi utamanya
+
+### 1. Matriks environment
+
+| Environment | Bisa jadi target? | Catatan |
+|---|---|---|
+| Laptop/desktop Linux + QEMU | Lab saja | Untuk belajar/proof, bukan production |
+| Bare metal Linux | Ya | Kontrol penuh TPM, UKI, Secure Boot, boot order |
+| Private cloud / VM on-prem | Ya, jika vTPM + measured boot | Golden image, vTPM unik per VM |
+| Public cloud VM | **Conditional** | Harus punya vTPM, custom kernel/UKI, measured boot yang bisa dikontrol |
+| Kubernetes **node** | Node bisa; **pod tidak** | Target adalah host/node, bukan container aplikasi |
+| Container/pod sebagai target | **Tidak** | Container memakai kernel host |
+| Edge device | Ya, jika TPM + boot terukur + recovery | Perlu rencana update/rollback |
+| macOS/Windows host | Bukan target | Jalankan Linux VM |
+
+### 2. Readiness checklist
+
+Mencakup:
+
+- arsitektur: x86-64 paling teruji; arm64 validasi lokal; riscv64 belum ada target yang boot `[docs]`;
+- kernel: bpf-next + signed-loader ABI + patch Shirudo;
+- config: BPF LSM, JIT, BTF, keys, dm-verity;
+- TPM 2.0 `/dev/tpmrm0`, PCR 9/11, NV index `0x01818E00`, RSA-3072/ECC P-256;
+- boot: systemd 256+, dracut systemd initrd, UKI `systemd-stub`, Secure Boot, measured boot;
+- command line `bpf.keyring_unsealed=1` dan `dm_verity.keyring_unsealed=1`;
+- target userspace: root, `CAP_IPC_LOCK`, keyring bersih, target commands **di host bukan container**;
+- network: TLS 1.3 hybrid ML-KEM, outbound ke registry/collector, tanpa listener;
+- operations: attestation, backup, upgrade dengan UKI lama, incident `tampered`.
+
+### 3. Rekomendasi per environment
+
+- **Bare metal**: kontrol firmware/TPM/Secure Boot; operator host terpisah; canary + fleet; attestation/backup per host.
+- **Private VM**: golden image; vTPM unik per VM; jangan copy TPM state; hypervisor adalah bagian trust.
+- **Public cloud**: verifikasi dulu apakah provider mendukung vTPM, custom kernel, UKI, Secure Boot, dan PCR yang Anda butuhkan. Kalau tidak, jangan paksa/fake.
+- **Kubernetes**: target = node, bukan pod. Jalankan command Shirudo di host; CNI berbasis BPF tidak bisa load programnya; runtime device-BPF juga bermasalah `[docs]`.
+- **Container**: bukan target. Lab memakai container sebagai operator/QEMU host; target tetap guest VM.
+- **Edge**: TPM, boot terukur, recovery/UKI lama, canary, dan rencana jika perangkat hilang.
+- **Dev/staging/prod**: key/config/registry terpisah; artifact sama; canary dan attestation sebelum fleet.
+
+### 4. Anti-pattern
+
+Dokumen juga menandai hal yang harus dihindari:
+
+- container/pod sebagai target;
+- kernel distro biasa tanpa patch;
+- tanpa TPM atau TPM palsu;
+- tanpa measured UKI/Secure Boot;
+- menyalin TPM state antar VM;
+- BPF-based CNI di Kubernetes target;
+- menjalankan target command di container/pod;
+- production key di lab;
+- mengandalkan Shirudo untuk inventory;
+- mengubah label untuk mengulang operasi tree yang sudah di-skip.
+
+## Sumber dan kejujuran
+
+Klaim produk memakai `[docs]` dan link resmi:
+
+- System requirements
+- Hardening checklist
+- Interoperability
+- Arch support
+- Boot integration
+- Deployment checklist
+- Scalability/Overhead
+
+Rekomendasi operasional seperti bare metal sebagai pilihan terbaik, public cloud conditional, golden image/vTPM unik, Kubernetes node-level, edge, dan pemisahan key/registry ditandai `[inference]`.
+
+## Verifikasi
+
+- `make lint`: **PASS**
+- Link check: **no broken links**
+- Fence check: **balanced**
+- Scan bahasa Indonesia di docs: **none**
+- `make e2e`: **PASS** — `SAFE` → load → `BLOCKED` → unload → `SAFE`; `verdict: ok`
+- GitHub Actions `lint`: **success** untuk commit `9306189`  
+  <https://github.com/momokii/shirudo-poc/actions/runs/46157433908>
+- Push: `11012df..9306189` ke `origin/main`
+
+
+… (dipotong, 4157 karakter)
 
 
 ## Links
