@@ -230,13 +230,18 @@ def commit(vault: Path, push: bool) -> str:
         proc = subprocess.run(["git", "-C", str(vault), *args], capture_output=True, text=True, timeout=120)
         return proc.returncode, (proc.stdout or proc.stderr or "").strip()
 
-    code, status = git("status", "--porcelain")
+    # Hanya jalur generated. Perubahan kode/manual tidak boleh tersapu commit sync.
+    candidates = ["10 Projects", "90 Meta/Status.md", "90 Meta/_sync.json"]
+    paths = [path for path in candidates if (vault / path).exists()]
+    if not paths:
+        return "tidak ada jalur generated"
+    git("add", "-A", "--", *paths)
+    code, staged = git("diff", "--cached", "--name-only")
     if code != 0:
-        return f"git status gagal: {status[:120]}"
-    if not status:
-        return "tidak ada perubahan untuk di-commit"
+        return f"git diff gagal: {staged[:120]}"
+    if not staged.strip():
+        return "tidak ada perubahan generated untuk di-commit"
     stamp = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M")
-    git("add", "-A")
     code, out = git("commit", "-m", f"chore(sync): {stamp}")
     if code != 0:
         return f"commit gagal: {out[:160]}"

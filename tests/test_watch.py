@@ -63,6 +63,21 @@ class WatchTests(unittest.TestCase):
         self.watch.write_status(self.vault, t3, tickets, harness, None)
         self.assertEqual(first, path.read_text())
 
+    def test_commit_touches_only_generated_paths(self) -> None:
+        subprocess.run(["git", "init", "-q", "-b", "main", str(self.vault)], check=True)
+        subprocess.run(["git", "-C", str(self.vault), "config", "user.email", "t@example.com"], check=True)
+        subprocess.run(["git", "-C", str(self.vault), "config", "user.name", "T"], check=True)
+        (self.vault / "tools").mkdir()
+        (self.vault / "tools/code.py").write_text("print('changed')\n")
+        self.watch.commit(self.vault, push=False)  # komit pertama: generated + code?
+        # Setelah komit pertama, ubah hanya kode lalu jalankan commit lagi.
+        (self.vault / "tools/code.py").write_text("print('changed again')\n")
+        result = self.watch.commit(self.vault, push=False)
+        self.assertIn("tidak ada perubahan generated", result)
+        status = subprocess.run(["git", "-C", str(self.vault), "status", "--porcelain"],
+                                capture_output=True, text=True).stdout
+        self.assertIn("tools/", status)  # folder kode tetap belum di-commit
+
     def test_lookup_search_and_thread(self) -> None:
         env = dict(os.environ, BRAIN_VAULT=str(self.vault))
         search = subprocess.run([str(ROOT / "bin/brain"), "search", "Fix things"],
