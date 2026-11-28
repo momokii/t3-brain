@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T13:14:59.484Z"
+updated: "2026-11-28T13:21:41.227Z"
 source: "t3"
 generated: true
 ---
@@ -1863,6 +1863,158 @@ shirudo-poc-lab
 Nama ini langsung menjelaskan bahwa isinya **lab PoC**, bukan implementasi produksi Shirudo.
 
 **Catatan:** untuk field “Website” di GitHub, sebaiknya kosongkan atau arahkan ke dokumentasi upstream `https://docs.shirudo.dev/` sebagai referensi—bukan ke repo ini, karena repo ini bukan situs resmi Shirudo.
+
+### 2026-11-28 13:16 · user
+
+pastikan kamu kedepannya kan commit per progress itu ya dan khsusu untuk yangg poc, push ke sini reponya ya
+
+git remote add origin https://github.com/momokii/shirudo-poc.git
+git branch -M main
+git push -u origin main
+
+### 2026-11-28 13:16 · assistant
+
+Baik. Saya tambahkan aturan commit-per-progress + push POC ke `origin` di `AGENTS.md`, update README dengan URL repo public, commit, lalu push ke `https://github.com/momokii/shirudo-poc.git`.
+
+### 2026-11-28 13:16 · assistant
+
+Repo public exists (HTTP 200), credential helper `store` tersedia. Saya cek apakah remote masih kosong, lalu tambahkan origin dan push.
+
+### 2026-11-28 13:17 · assistant
+
+Push berhasil ke `origin/main`. Saya verifikasi remote SHA, status, dan `make lint` terakhir setelah dokumentasi git workflow.
+
+### 2026-11-28 13:18 · assistant
+
+Ya — betul. **`make e2e` adalah perintah di host yang menjalankan Docker**, bukan perintah yang dieksekusi di dalam Docker:
+
+```text
+make e2e (host)
+  → scripts/e2e.sh
+  → docker run/start + docker exec
+  → container (clang, OpenSSL, QEMU, swtpm)
+  → guest VM bpf-next (target Shirudo)
+```
+
+Jadi kalau Docker daemon mati atau `/dev/kvm` tidak tersedia, `make e2e` gagal. Build, QEMU, proof, dan attestation berjalan di container/guest.
+
+## Push berhasil
+
+Remote sudah ditambahkan dan branch `main` sudah ter-push:
+
+```text
+origin  https://github.com/momokii/shirudo-poc.git
+HEAD    c486f83 docs: record public POC repository and git workflow
+remote  c486f83 refs/heads/main
+status  main...origin/main (clean)
+```
+
+Repo public: <https://github.com/momokii/shirudo-poc>
+
+## Commit per progress + push POC
+
+Aturan ini sudah saya tulis di `poc/AGENTS.md`:
+
+- commit setiap progress yang sudah diverifikasi sebagai commit fokus;
+- push repo POC ke `origin` setelah commit;
+- jangan force-push;
+- `src/` dan `results/` tidak boleh ikut ter-push.
+
+Jadi untuk POC ke depan saya akan mengikuti alur **commit → push ke `origin/main`**. Repo app (`shirudo-app`) tetap mengikuti aturan commit-per-progress-nya sendiri dan tidak ikut di-push ke sini.
+
+## Verifikasi
+
+- `make lint` lokal: **PASS**.
+- GitHub Actions `lint`: **success** untuk commit `c486f83`  
+  <https://github.com/momokii/shirudo-poc/actions/runs/46148854168>
+- Fresh clone E2E: **PASS** — 41 file, tanpa `src/`/`results/`, `make lint` PASS, bootstrap commit `4973f9b`, image build, lalu `E2E PASS` dengan `verdict: ok`.
+- `src/` dan `results/` tidak tracked.
+- Tidak ada secret/machine path di file yang di-push.
+
+Fresh-clone E2E dijalankan pada commit `2fc457d`; commit setelahnya hanya dokumentasi/aturan git, dan `make lint` di HEAD `c486f83` sudah PASS.
+
+## Rekomendasi GitHub description
+
+Pakai yang ini untuk field **About**:
+
+> Reproducible Docker + QEMU lab for Shirudo: boot a bpf-next target, load a signed upatch, demonstrate the CVE-2026-31431 shield, and verify TPM evidence.
+
+Topics:
+
+```text
+shirudo ebpf bpf bpf-lsm linux-kernel live-patching linux-security
+security tpm attestation docker qemu poc reproducible-labs cve-2026-31431
+```
+
+## Satu catatan privasi
+
+Commit yang sudah di-push memakai author:
+
+```text
+Kelana Chandra Helyandika <kelanachandra7@gmail.com>
+```
+
+Email itu sekarang terlihat di metadata commit publik. Kalau ingin diganti ke identity project/GitHub noreply, itu perlu rewrite history + force-push; saya tidak melakukannya tanpa persetujuanmu. Untuk commit berikutnya, saya bisa memakai identity repo-local yang kamu tentukan.
+
+### 2026-11-28 13:20 · user
+
+ya bisa saya setuju untuk dibuat repo publik ya
+
+### 2026-11-28 13:21 · assistant
+
+Siap — repo sudah public. Saya cek status akhirnya dulu.
+
+### 2026-11-28 13:21 · assistant
+
+Siap — repo **sudah public** dan aktif:
+
+| Item | Status |
+|---|---|
+| URL | <https://github.com/momokii/shirudo-poc> |
+| Branch | `main` |
+| HEAD / remote | `c486f83` (sama) |
+| Working tree | clean |
+| GitHub Actions `lint` | **success** untuk `c486f83` |
+| Remote | `origin` → `https://github.com/momokii/shirudo-poc.git` |
+
+Tidak ada aksi tambahan yang diperlukan untuk membuatnya public.
+
+## Soal author email
+
+Saya artikan persetujuanmu sebagai **setuju repo ini public**, bukan izin menulis ulang history. Jadi commit yang sudah ada tetap memakai:
+
+```text
+Kelana Chandra Helyandika <kelanachandra7@gmail.com>
+```
+
+Email itu terlihat di halaman commit publik. Ada dua pilihan kalau nanti kamu ingin mengubahnya:
+
+1. **Hanya commit berikutnya** — set identity repo-local, misalnya `momokii <momokii@users.noreply.github.com>`. History lama tetap.
+2. **Semua commit** — rewrite history + force-push. Ini destruktif; saya butuh instruksi eksplisit, misalnya “rewrite author email lalu force-push”.
+
+## Aturan ke depan
+
+Sudah tercatat di `poc/AGENTS.md`:
+
+- commit setiap progress yang sudah diverifikasi;
+- push repo POC ke `origin/main` setelah commit;
+- jangan force-push;
+- `src/` dan `results/` tidak ikut di-push.
+
+## GitHub About
+
+Tinggal tempel di **Settings → About**:
+
+> Reproducible Docker + QEMU lab for Shirudo: boot a bpf-next target, load a signed upatch, demonstrate the CVE-2026-31431 shield, and verify TPM evidence.
+
+Topics yang disarankan:
+
+```text
+shirudo ebpf bpf bpf-lsm linux-kernel live-patching linux-security
+security tpm attestation docker qemu poc reproducible-labs cve-2026-31431
+```
+
+Repo-nya sudah bisa dipakai: clone, `make lint`, dan `make e2e` sudah terbukti PASS dari clone bersih.
 
 
 ## Links
