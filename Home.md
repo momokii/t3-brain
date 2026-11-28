@@ -14,6 +14,7 @@ Start here. Generated indexes point at the T3 projects; manual zones are below.
 - [[boxbox-replay Index]] — boxbox-replay
 - [[buktirilis Index]] — buktirilis
 - [[cve-injector Index]] — cve-injector
+- [[e2e-loop-1795834852 Index]] — e2e-loop-1795834852
 - [[idmr-alarm-sender Index]] — idmr-alarm-sender
 - [[kelanach Index]] — kelanach
 - [[opencode-dashboard Index]] — opencode-dashboard

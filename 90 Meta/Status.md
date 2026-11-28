@@ -6,14 +6,14 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 09:49 WIB by `tools/watch.py`.
+Updated 2026-11-28 10:05 WIB by `tools/watch.py`.
 
 ## Services
 
 | Unit | State |
 |---|---|
 | `t3-bridge` | active |
-| `t3-watcher` | active |
+| `t3-watcher` | activating |
 | `t3-board` | active |
 | `t3-wa-notify` | active |
 | `t3-backup.timer` | active |
@@ -23,18 +23,17 @@ Updated 2026-11-28 09:49 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 218 |
+| `completed` | 221 |
 | `failed` | 22 |
 | `interrupted` | 4 |
-| `running` | 4 |
+| `running` | 3 |
 | `unknown` | 37 |
 
 Running now:
 
-- [[2026-11-14 Overall Personal Public Repo (1a022144)]] — [Overall Personal Public Repo] (kelanach)
-- [[2026-11-19 Main Video (2f5fd263)]] — [Main] [Video] (petarasa)
+- [[2026-11-01 Main kevelry (01a17d25)]] — [Main] kevelry (cve-injector)
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
-- [[2026-11-28 Batch B caps + standards cleanups (65619381)]] — Batch B: caps + standards cleanups (cve-injector)
+- [[2026-11-28 Release 4.0.9 + verify (59a8ee0d)]] — Release 4.0.9 + verify (cve-injector)
 
 ## Tickets
 
@@ -42,6 +41,7 @@ Running now:
 |---|---|
 | `backlog` | 1 |
 | `done` | 2 |
+| `in-progress` | 1 |
 
 Pending approvals: **0**
 
@@ -49,12 +49,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 79 |
+| Pi | 87 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 10 · unchanged 294 · pruned 0
+- written 24 · unchanged 284 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
