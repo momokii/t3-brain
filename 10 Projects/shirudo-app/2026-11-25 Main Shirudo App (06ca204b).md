@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "completed"
-settled: true
+status: "failed"
+settled: false
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T14:10:49.411Z"
+updated: "2026-11-28T14:41:21.647Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `completed`
+- Status: `failed`
 - Harness: `pi`
 
 ## Transcript
@@ -2109,6 +2109,20 @@ Agent bekerja di sisi operator, bukan target. Upstream menyediakan `AGENTS.md` d
   <https://github.com/momokii
 
 … (dipotong, 4351 karakter)
+
+### 2026-11-28 14:35 · user
+
+$research $verification-before-completion 
+
+sebenernya termasuk pada penjelasan ini si, misal setup tuh apa aja yang kita setup, fungsinya itu untuk apa aja, gimana skema penggunaan yang ideal, termasuk  pada bagaimana skema misal VM yang coba dilindungi tuh multiple VM gitu, nah hal hal gituan termasuk kepada kita orang tech tapi tidak terlalu into ginian, saya ingin utnuk properly diberikan penjelasan yang proper dan komprehensif gitu si, namun tetap pada bahasa yang mudah dipahami gitu ya. Termasuk dengan memastikan segalanya tuh dari sumber legit dan buka halusinasi
+
+### 2026-11-28 14:37 · assistant
+
+Saya akan menambahkan panduan setup + skema multi-VM/target, dengan angka dan aturan dari halaman resmi scalability/overhead/deployment. Saya riset dulu sumbernya, lalu tulis dalam bahasa yang mudah dipahami.
+
+### 2026-11-28 14:39 · assistant
+
+Saya sudah punya data resmi untuk scalability, overhead per target, upgrade/backup, dan staged rollout. Sekarang saya tulis satu panduan baru khusus **setup, pola penggunaan, dan multi-VM/target**.
 
 
 ## Links
