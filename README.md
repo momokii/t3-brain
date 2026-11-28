@@ -104,7 +104,7 @@ sequenceDiagram
 ```bash
 git clone https://github.com/momokii/t3-brain.git ~/brain   # private repository
 cd ~/brain
-make test          # 22 tests, no network, temp databases
+make test          # 43 tests, no network, temp databases
 make sync          # pull T3 state into the vault
 make check         # wikilinks, duplicate basenames, frontmatter
 ```
@@ -128,9 +128,9 @@ no build step.
 30 Resources/        your reference material
 40 Archive/          finished work + notes pruned from T3
 90 Meta/             Conventions, Status (generated), _sync.json (generated)
-tools/               sync_t3.py · watch.py · check_vault.py
-bin/brain            lookup CLI
-tests/               18 tests for the tools
+tools/               sync_t3.py · watch.py · check_vault.py · vault_api.py · frontmatter.py · locking.py
+bin/brain            lookup + ingest CLI
+tests/               43 tests for the exporter, checker, watcher and API
 ```
 
 Conventions that keep navigation sound:
@@ -231,7 +231,27 @@ ln -sfn ~/brain/bin/brain ~/.local/bin/brain
 ```
 
 It reads Markdown only — no database, no network — so lookup works when T3 is down and on any machine with a
-clone. `BRAIN_VAULT` overrides the vault location.
+clone. `BRAIN_VAULT` overrides the vault location. Machine callers add `--json` to `get`, `search` and
+`recent`.
+
+## Integration contract
+
+A tool that wants to **GET** data reads the Markdown or calls `brain get/search/recent --json`.
+A tool that wants to **PUSH** data calls `brain put` with a JSON envelope; it never writes Markdown by
+hand. The API owns naming, frontmatter, idempotency (`source` + `source_id`), the writer lock, atomic
+replace and the checker gate:
+
+```bash
+printf '%s' '{"title":"Build cache notes","source":"ci-tool",
+  "source_id":"run-1","body":"cache cleared\n"}' | brain put
+brain get <id> --json
+brain search "build cache" --json
+brain put --commit --push < payload.json
+```
+
+Writable zones are `00 Inbox`, `20 Areas`, `30 Resources`; generated and archive zones are closed.
+`--commit` commits only that note; `--push` also pushes. The full envelope, error codes and guarantees
+are in `docs/contract.md`; the sources and audit are in `docs/integration-research.md`.
 
 ## Portability and backup
 

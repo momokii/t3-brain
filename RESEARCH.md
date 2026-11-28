@@ -119,3 +119,30 @@ All reads use `mode=ro`; the exporter never writes to T3.
 - `[obsidian-links]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Linking%20notes%20and%20files/Internal%20links.md>
 - `[obsidian-config]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Files%20and%20folders/Configuration%20folder.md>
 - `[obsidian-headless]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Obsidian%20Sync/Headless%20Sync.md>
+
+---
+
+## Integration contract (2026-11-28)
+
+The full audit, quotes and source URLs are in `docs/integration-research.md`; the operational
+interface is `docs/contract.md`. Decisions:
+
+19. **One deep module, one thin CLI.** `tools/vault_api.py` owns scanning, parsing, naming,
+    validation, the writer lock, atomic replace, checker rollback and optional Git commit;
+    `bin/brain` only adapts arguments. Tests call the module directly, so the interface is the
+    test surface.
+20. **JSON envelope in, Markdown out.** External tools send validated JSON; the vault still
+    receives ordinary Markdown with YAML frontmatter that Obsidian understands. No binary or
+    nested YAML in v1.
+21. **`source` + `source_id` is the idempotency key.** A retried webhook updates the same note
+    instead of creating a duplicate; `id` and `created` stay stable.
+22. **Writable zones only.** `00 Inbox`, `20 Areas`, `30 Resources`; `10 Projects` (generated),
+    `40 Archive` and `90 Meta` are closed. A generated note is never an update target.
+23. **A shared advisory lock plus atomic replace.** The watcher and the API both hold
+    `.brain.lock` for the whole write/commit run; `write → fsync → rename → fsync(dir)` means a
+    reader never sees a partial note. `flock` cannot stop a writer that bypasses the API, so the
+    contract explicitly says not to.
+24. **Explicit commit.** `brain put --commit` commits only that path; `--push` pushes. The
+    watcher keeps ownership of generated paths, so unrelated work-in-progress is never swept in.
+25. **Map to MCP, do not claim it.** `get/search/put` correspond to MCP tools with JSON-Schema
+    input and human-in-the-loop consent, but no MCP server is implemented in this version.

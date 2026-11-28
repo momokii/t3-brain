@@ -216,3 +216,26 @@ threads deleted in T3 before this vault existed have no notes, so `40 Archive/` 
 | Pruning treated an unreadable ticket database as "all tickets deleted" | hard | fixed: prune requires T3, ticket DB and reports directory to be readable |
 
 Verification: 22 tests green, 328 notes, `make check` 0 errors, `make restore-check` clean, timer pushes.
+
+---
+
+## Round 6 — integration surface (2026-11-28)
+
+Question: can another tool GET or PUSH safely, and does the structure match documented best
+practice? Sources and the audit are in `docs/integration-research.md`.
+
+| Finding | Severity | Status |
+|---|---|---|
+| PUSH had no interface: a tool had to invent a filename, frontmatter and links, then hope the checker passed; retries created duplicates | hard | fixed: `brain put` / `tools/vault_api.py`, with `source` + `source_id` as the idempotency key |
+| GET was human text only; machine callers scraped `brain search` output | spec | fixed: `get`, `search` and `recent` accept `--json` with a stable shape |
+| The timer and an external writer could interleave; Git index races were possible | hard | fixed: both take `.brain.lock` for the whole write/commit run (`flock` is advisory, so the watcher and API share it) |
+| A tool could not own a note: manual notes had no id or provenance, so updates were guesswork | hard | fixed: `id`, `type`, `title`, `source`, `source_id`, `schema_version`, `created`, `updated` in the envelope |
+| Frontmatter was convention-only and `Conventions.md` still documented bare `T-0001.md` | spec | fixed: `docs/contract.md`, updated Conventions/Inbox Guide/README/AGENTS |
+| Symlink check ran after `resolve()`, so a symlinked zone could pass | hard | fixed: the lexical path is checked before resolving; regression test `test_symlinked_zone_is_rejected` |
+| `extra` could shadow `id`/`title`/`source`, letting a payload rewrite identity fields | hard | fixed: reserved names rejected |
+| A post-write checker error could leave a note on disk | hard | fixed: new errors restore the previous bytes (update) or remove the new file (create); tested |
+| Writing Markdown directly still bypasses the lock | judgement | documented as unsupported; advisory locks cannot stop a writer that ignores them |
+| No remote transport (HTTP/MCP) exists | judgement | out of scope; the CLI is the transport-neutral contract, MCP mapping documented but not claimed |
+
+Verification: 43 tests green, 350 notes, `make check` 0 errors, `make restore-check` clean,
+`brain put` create/update smoke-tested in a temporary vault.

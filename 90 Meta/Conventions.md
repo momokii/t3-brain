@@ -35,6 +35,10 @@ generated: false
 Manual notes: `type`, plus anything useful (`status`, `project`, `tags`). Keep values atomic.
 Generated notes: do not add fields — the exporter rewrites the file.
 
+Notes written by another tool go through `brain put` and carry `id` (UUID), `type`, `title`,
+`source`, `source_id`, `schema_version: 1`, `created` and `updated`. The pair `source` +
+`source_id` is the idempotency key. Do not hand-write those files; see `docs/contract.md`.
+
 ## Secrets
 
 Never store tokens, API keys, passwords or private keys here. This vault is meant to be synced and
