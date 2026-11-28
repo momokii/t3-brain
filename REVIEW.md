@@ -166,3 +166,20 @@ Missing or partial:
   restore drill, attachments, and commit-history growth.
 - Verification at review time: **18 tests** green (five consecutive runs), **320 notes**, `make check`
   **0 errors**, timer active, export extracts and checks clean.
+
+---
+
+## Round 3 — publication (2026-11-28)
+
+| Item | Result |
+|---|---|
+| Repository | private `https://github.com/momokii/t3-brain.git`, branch `main`, tracking `origin/main` |
+| First push | `9e8ca56…`, local and remote identical |
+| Restore drill from the remote | `git clone` → 320 notes → `check_vault` **0 errors**; `bin/brain recent` works without any database |
+| Watcher push | `brain-sync.service` now runs `--push`; a manual trigger logged `git: commit + push` and the remote head matched local (`714a2b0…`) |
+| README | rewritten as an end-to-end guide with three Mermaid diagrams (architecture, sync sequence, automation); all three render through mermaid-cli without errors |
+| Privacy | repository is private; no secrets in the vault (scan returns 0 files) |
+
+Remaining, unchanged from round 2: device sync (tablet/phone via Syncthing or Obsidian Sync), attachment
+export (out of scope by design), and periodic squash of the automatic sync commits if the history grows
+uncomfortably.
