@@ -22,6 +22,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -241,18 +242,25 @@ def commit(vault: Path, push: bool) -> str:
     if code != 0:
         return f"git diff gagal: {staged[:120]}"
     if not staged.strip():
-        return "tidak ada perubahan generated untuk di-commit"
+        return True, "tidak ada perubahan generated untuk di-commit"
     stamp = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M")
     code, out = git("commit", "-m", f"chore(sync): {stamp}")
     if code != 0:
-        return f"commit gagal: {out[:160]}"
+        return False, f"commit gagal: {out[:160]}"
     if not push:
-        return "commit dibuat (push tidak diminta)"
+        return True, "commit dibuat (push tidak diminta)"
     code, remotes = git("remote")
     if code != 0 or not remotes.strip():
-        return "commit dibuat; tidak ada remote untuk push"
-    code, out = git("push")
-    return "commit + push" if code == 0 else f"commit dibuat, push gagal: {out[:160]}"
+        return True, "commit dibuat; tidak ada remote untuk push"
+    last = ""
+    for attempt, delay in enumerate((0, 5, 15), start=1):
+        if delay:
+            time.sleep(delay)
+        code, out = git("push")
+        if code == 0:
+            return True, f"commit + push (percobaan {attempt})"
+        last = out
+    return False, f"commit dibuat, push gagal setelah 3 percobaan: {last[:160]}"
 
 
 def verify_vault(vault: Path) -> list[str]:
@@ -286,7 +294,10 @@ def main() -> int:
         print(f"{len(problems)} masalah; commit dilewati")
         return 1
     if args.commit:
-        print(f"git: {commit(vault, args.push)}")
+        ok, message = commit(vault, args.push)
+        print(f"git: {message}")
+        if not ok:
+            return 1
     return 0
 
 

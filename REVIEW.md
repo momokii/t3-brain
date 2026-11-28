@@ -209,5 +209,6 @@ threads deleted in T3 before this vault existed have no notes, so `40 Archive/` 
 | `write()` followed symlinks, so a link inside the vault could redirect a write outside it | hard | fixed: symlink targets are skipped and reported; the checker also fails on a symlink escaping the vault |
 | Settled threads carried no property, so filtering them in Obsidian required knowing T3 statuses | spec | fixed: `settled` + `settled_at` on thread notes, derived from `settledAt` with a `completed`/`idle` fallback |
 | Restore drill lived only in the README | spec | fixed: `make restore-check` clones the remote and validates the clone |
+| A failed push was logged but the unit exited 0, so the local repository could drift ahead of the remote with no alert | hard | fixed: three attempts with backoff, then exit non-zero so `OnFailure` fires; observed live during review (port 443 unreachable) |
 
 Verification: 22 tests green, 328 notes, `make check` 0 errors, `make restore-check` clean, timer pushes.

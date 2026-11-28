@@ -69,10 +69,11 @@ class WatchTests(unittest.TestCase):
         subprocess.run(["git", "-C", str(self.vault), "config", "user.name", "T"], check=True)
         (self.vault / "tools").mkdir()
         (self.vault / "tools/code.py").write_text("print('changed')\n")
-        self.watch.commit(self.vault, push=False)  # komit pertama: generated + code?
+        self.watch.commit(self.vault, push=False)  # komit pertama
         # Setelah komit pertama, ubah hanya kode lalu jalankan commit lagi.
         (self.vault / "tools/code.py").write_text("print('changed again')\n")
-        result = self.watch.commit(self.vault, push=False)
+        ok, result = self.watch.commit(self.vault, push=False)
+        self.assertTrue(ok)
         self.assertIn("tidak ada perubahan generated", result)
         status = subprocess.run(["git", "-C", str(self.vault), "status", "--porcelain"],
                                 capture_output=True, text=True).stdout

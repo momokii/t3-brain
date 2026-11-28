@@ -76,7 +76,10 @@ All reads use `mode=ro`; the exporter never writes to T3.
 13. **Settled is a property, not a status.** The note carries `settled` and `settled_at`, taken from T3's
     `settledAt` payload with a fallback to `completed`/`idle`, so Obsidian can filter settled threads without
     knowing T3's status vocabulary.
-14. **Nothing unverified is committed.** The watcher runs the vault checker (links, duplicates, secrets,
+14. **A failed push fails the unit.** Pushing over a flaky link is normal on a laptop; retrying three times
+    with backoff and then exiting non-zero turns a silent divergence into an alert. Local commits remain, so
+    the next run pushes them.
+15. **Nothing unverified is committed.** The watcher runs the vault checker (links, duplicates, secrets,
     symlink escapes) before staging; a failure aborts the commit and alerts, so the remote only receives
     content that passed the same rules as `make check`.
 

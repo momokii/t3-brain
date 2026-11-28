@@ -204,7 +204,7 @@ systemctl --user stop brain-sync.timer     # pause automation
 - **Verification gate:** before staging anything, the watcher runs the same checks as `make check` —
   broken wikilinks, duplicate basenames, secrets in notes, symlinks escaping the vault. Any error aborts the
   commit and fails the unit (so the alert fires); bad content never reaches the remote.
-- **Push:** the unit runs with `--push`; it pushes only after a commit, so the remote mirrors the local history. Remove `--push` if you want local-only commits.
+- **Push:** the unit runs with `--push`; it pushes only after a commit and retries three times with backoff. A push that still fails makes the unit fail, so the Telegram alert fires instead of the local repository silently drifting ahead of the remote. Remove `--push` for local-only commits.
 
 `90 Meta/Status.md` is the state feed: service states, T3 thread counts, running threads with links, ticket
 counts, pending approvals, tickets idle beyond the budget, and Pi/OpenCode sessions active in the last 24
