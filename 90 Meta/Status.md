@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 11:03 WIB by `tools/watch.py`.
+Updated 2026-11-28 11:09 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -31,7 +31,7 @@ Updated 2026-11-28 11:03 WIB by `tools/watch.py`.
 
 Running now:
 
-- [[2026-11-01 Main kevelry (01a17d25)]] — [Main] kevelry (cve-injector)
+- [[2026-11-14 Overall Personal Public Repo (1a022144)]] — [Overall Personal Public Repo] (kelanach)
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
 - [[2026-11-28 Gap 2 extract evidence module (a118291b)]] — Gap #2: extract evidence module (cve-injector)
 
@@ -40,8 +40,7 @@ Running now:
 | Status | Tickets |
 |---|---|
 | `backlog` | 1 |
-| `done` | 3 |
-| `review` | 1 |
+| `done` | 4 |
 
 Pending approvals: **0**
 
@@ -49,12 +48,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 104 |
+| Pi | 105 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 20 · unchanged 299 · pruned 0
+- written 10 · unchanged 311 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
