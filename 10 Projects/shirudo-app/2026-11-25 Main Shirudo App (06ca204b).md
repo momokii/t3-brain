@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T08:16:26.585Z"
+updated: "2026-11-28T08:23:33.595Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -1222,6 +1222,170 @@ Capture sudah diperbaiki. Saya ulangi `make e2e` dari awal (VM `poc-e2e` di-rese
 ### 2026-11-28 08:16 · assistant
 
 Shellcheck hanya komplain karena tidak mengikuti `source lib.sh` (SC1091). Saya jalankan dengan `-x -P`; sekaligus perbaiki `make lint` agar tidak false-fail kalau shellcheck terpasang.
+
+### 2026-11-28 08:17 · assistant
+
+Ada satu bug penting yang saya temukan saat review: `ensure_checkout` hanya clone `main` lalu membandingkan short SHA. Kalau upstream `main` bergerak, fresh clone akan gagal, bukan checkout ke commit yang dipin. Saya perbaiki agar benar-benar checkout ke `SHIRUDO_REF`.
+
+### 2026-11-28 08:18 · assistant
+
+Pinned-checkout logic sudah benar (fetch full SHA, checkout detached). Saya jalankan ulang `make lint` + `make e2e` untuk bukti segar setelah perubahan.
+
+### 2026-11-28 08:19 · assistant
+
+`make e2e` PASS lagi setelah perubahan. Terakhir, saya verifikasi Dockerfile dengan base digest yang dipin (build terpisah, tidak mengganggu container yang sedang jalan).
+
+### 2026-11-28 08:19 · assistant
+
+Satu perbaikan review lagi: upstream `t3115` menerima `SAFE` **atau** `BROKEN` sebelum shield. Script E2E saya sebelumnya hanya menerima `SAFE`. Saya buat sesuai kontrak upstream, sambil tetap memastikan state setelah unload sama dengan sebelum load.
+
+### 2026-11-28 08:20 · assistant
+
+E2E PASS dengan kontrak `SAFE`/`BROKEN` yang lebih tepat. Sekarang saya inisialisasi `poc/` sebagai repo git, cek file yang di-ignore, lalu commit.
+
+### 2026-11-28 08:21 · assistant
+
+Satu penyederhanaan portability: `make bootstrap` tidak perlu mengunduh kernel artifact di host (butuh `dpkg-deb`/`bpftool`). Cukup clone upstream; container punya semua tools dan akan fetch kernel saat `make vm`. Saya pindahkan tanggung jawab itu ke container.
+
+### 2026-11-28 08:22 · assistant
+
+Repo sudah lolos `make lint` + `make e2e` setelah semua perbaikan. Saya commit sekarang (lokal, tanpa push).
+
+### 2026-11-28 08:22 · assistant
+
+Repo sudah di-commit. Saya lakukan audit akhir: `make vm-list`, evidence E2E, dan status git.
+
+### 2026-11-28 08:23 · assistant
+
+## Kenapa error di screenshot
+
+Perintahnya meminta VM **`quickstart`**, sedangkan yang sedang hidup adalah **`quickstart2`** (dan sekarang juga `poc-e2e`). Jadi ini murni salah nama VM, bukan Shirudo-nya mati.
+
+Sekarang bisa dicek dengan:
+
+```bash
+cd /home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/cybersec/shirudo/poc
+make vm-list
+```
+
+Output aktual:
+
+```text
+poc-e2e      running
+quickstart2  running
+quickstart   stopped
+```
+
+Jadi gunakan:
+
+```bash
+make shell VM_NAME=poc-e2e
+# atau
+make shell VM_NAME=quickstart2
+```
+
+Kalau tetap ingin `quickstart`, ia harus dibuat ulang:
+
+```bash
+make vm-reset VM_NAME=quickstart
+```
+
+## Repo POC sekarang
+
+`poc/` sudah dijadikan repo git sendiri:
+
+```text
+commit: b29423a feat: package reproducible Shirudo PoC lab
+branch: main
+working tree: clean
+```
+
+Isinya 33 file, semuanya English docs/scripts, dengan struktur:
+
+```text
+poc/
+├── README.md                 # overview, architecture, quickstart
+├── AGENTS.md                 # rules for coding agents
+├── Makefile                  # bootstrap/image/up/vm/shell/e2e/lint/clean
+├── docker/Dockerfile         # Ubuntu 26.04 + clang 23 + OpenSSL 3.5 + QEMU/swtpm
+├── docs/
+│   ├── architecture.md       # system, trust chain, lifecycle diagrams
+│   ├── shirudo-context.md    # what Shirudo is / is not
+│   ├── agent-workflow.md     # where AI agents fit, human approval
+│   ├── verification.md       # exact E2E contract
+│   ├── operations.md         # lifecycle, VM names, restart
+│   ├── host-baseline.md      # measured host capabilities
+│   ├── security.md           # scope, privileged container, keys
+│   ├── troubleshooting.md    # every error we actually hit
+│   └── contributing.md
+├── scripts/                  # idempotent Makefile entry points
+├── examples/expected-output.md
+├── lab/                      # raw experiment record
+└── upatches/                 # prototype area
+```
+
+`src/` dan `results/` sengaja di-ignore: upstream checkout dibuat oleh `make bootstrap`, evidence dibuat oleh `make e2e`.
+
+## E2E sudah proper dan PASS
+
+`make e2e` sekarang:
+
+1. clone/checkout upstream commit yang dipin;
+2. pakai image yang sudah ada;
+3. reset VM `poc-e2e`;
+4. boot guest bpf-next + swtpm;
+5. build/sign upatch;
+6. jalankan reproducer dan probe sebagai `nobody`;
+7. assert `SAFE`/`BROKEN` → load → `BLOCKED`/`SPLICE_BLOCKED` → unload → state semula;
+8. ambil evidence TPM, `attest predict` + `attest verify`;
+9. gagal dengan exit non-zero kalau ada assertion yang tidak cocok.
+
+Hasil aktual:
+
+```text
+[poc] ok: reproducer reaches the path before load (SAFE)
+[poc] ok: signed loader accepted
+[poc] ok: load is measured into the TPM
+[poc] ok: reproducer is blocked after load
+[poc] ok: zero-copy splice is blocked after load
+[poc] ok: unload is measured into the TPM
+[poc] ok: reproducer returns to SAFE after unload
+[poc] ok: TPM attestation verdict
+Shirudo PoC E2E: PASS
+attestation: verdict ok
+```
+
+Evidence:
+
+```text
+results/e2e-summary.txt
+results/e2e-ev.json
+results/e2e-verify.txt
+results/e2e-predict.txt
+```
+
+`e2e-verify.txt` berisi 3 record eventlog, `state: register equals the expected value`, dan `verdict: ok`.
+
+## Code review
+
+**Standards**
+- `make lint` PASS.
+- `bash -n` semua script PASS.
+- Shellcheck PASS (`-x -P`) tanpa temuan.
+- Tidak ada secret/path pribadi di file yang di-commit.
+- Tidak ada broken link relatif.
+- Tidak ada dokumentasi berbahasa Indonesia yang tersisa di `poc/`.
+- Catatan judgement call: `make vm-list` menjalankan dependency `up` sehingga menampilkan log bootstrap/image/container sebelum daftar VM. Ini noisy tapi tidak salah; script tetap menampilkan state VM dengan benar.
+
+**Spec**
+- Repo proper dengan README, Makefile, scripts, Dockerfile, license, AGENTS, docs, examples, lab: ✅
+- Semua dokumentasi English: ✅
+- Diagram arsitektur, trust chain, lifecycle, dan agent workflow: ✅
+- Konteks Shirudo dijelaskan terpisah: ✅
+- E2E dengan assertion dan attestation: ✅ PASS
+- Error `quickstart` vs `quickstart2` dijela
+
+… (dipotong, 4791 karakter)
 
 
 ## Links
