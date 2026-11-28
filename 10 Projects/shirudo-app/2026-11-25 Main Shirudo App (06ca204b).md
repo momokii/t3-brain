@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T16:44:32.827Z"
+updated: "2026-11-28T17:00:06.761Z"
 source: "t3"
 generated: true
 ---
@@ -2713,6 +2713,18 @@ Multi-VM PASS: 2 VM independen, masing-masing `verdict: ok`. Berikutnya dokumen 
 ### 2026-11-28 16:44 · assistant
 
 Multi-VM 2 target PASS dan bukti TPM berbeda. Saya uji juga `VM_COUNT=3` untuk memastikan jalur tiga target benar-benar berjalan, lalu bersihkan VM agar resource tidak tertinggal.
+
+### 2026-11-28 16:48 · assistant
+
+Dokumen konsep + multi-VM selesai. URL bersih 48/48 (satu GitHub 503 transien, retry 200). Saya jalankan verifikasi akhir: single-VM lalu tiga-VM, dengan kode final.
+
+### 2026-11-28 16:52 · assistant
+
+Code review menemukan satu regresi nyata: single-VM tidak lagi menulis `results/e2e-payload.txt` yang masih didokumentasikan. Saya perbaiki, tambahkan validasi nama VM duplikat, dan rapikan fungsi proof.
+
+### 2026-11-28 16:55 · assistant
+
+Single run mengungkap bug permission nyata: `results/e2e-payload.txt` lama dimiliki root, dan host shell tidak bisa menimpanya. Saya pindahkan penulisan ke container, lalu ulangi single + multi.
 
 
 ## Links
