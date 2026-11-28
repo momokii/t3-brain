@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 12:40 WIB by `tools/watch.py`.
+Updated 2026-11-28 12:55 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,15 +23,14 @@ Updated 2026-11-28 12:40 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 232 |
+| `completed` | 233 |
 | `failed` | 22 |
 | `interrupted` | 4 |
-| `running` | 2 |
+| `running` | 1 |
 | `unknown` | 37 |
 
 Running now:
 
-- [[2026-11-01 Main kevelry (01a17d25)]] — [Main] kevelry (cve-injector)
 - [[2026-11-28 Release 4.1.1 + verify numbers (93fa0412)]] — Release 4.1.1 + verify numbers (cve-injector)
 
 ## Tickets
@@ -47,7 +46,7 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 114 |
+| Pi | 115 |
 | OpenCode | 0 |
 
 ## Last sync
