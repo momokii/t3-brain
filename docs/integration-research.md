@@ -84,7 +84,7 @@ validation.
 - **Flat frontmatter.** Nested YAML maps are rejected; v1 uses scalars and string lists.
 - **Last writer wins per idempotency key.** The lock serialises writes, but a later `put` with
   the same `source_id` replaces the earlier body by design.
-- **Checker cost.** Every write runs a full-vault check (350 notes today); acceptable locally,
+- **Checker cost.** Every write runs a full-vault check (361 notes today); acceptable locally,
   would need an index at much larger scale.
 - **Obsidian's own metadata cache** can lag external writes; its documentation provides a
   rebuild action. The files remain correct.
@@ -92,8 +92,8 @@ validation.
 ## 6. Verification performed with this change
 
 ```text
-make test                    43 tests OK
-make check                   350 notes, 0 errors
+make test                    52 tests OK
+make check                   361 notes, 0 errors
 brain put (temp vault)       create + JSON result
 brain put same source_id     updated same path, created=false
 brain get <id> --json        structured note
