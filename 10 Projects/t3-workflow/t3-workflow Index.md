@@ -12,13 +12,13 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-11-28 Review spec for the HTML report and attempt badge (e5b831ad)]] — `completed`
+- [[2026-11-28 Review standards for the HTML report (14b1c3b4)]] — `completed`
 - [[2026-11-28 Review spec for the project dialog layout and context help (c3acc5e2)]] — `completed`
 - [[2026-11-28 Review standards for the project dialog layout (4b3b4195)]] — `completed`
 - [[2026-11-28 Review standards for the board reading features (8ab2a085)]] — `completed`
 - [[2026-11-28 Review spec for the board reading features (a0f0772a)]] — `completed`
-- [[2026-11-28 Review spec for the HTML report and attempt badge (e5b831ad)]] — `completed`
-- [[2026-11-28 Review standards for the HTML report (14b1c3b4)]] — `completed`
 - [[2026-11-28 Research transient vs permanent failures for retry policy (ea03805e)]] — `completed`
 - [[2026-11-27 Research verify the verification stage's assumptions (b3278015)]] — `completed`
 - [[2026-11-27 Research read-only verifier launch options (3ef3c6d4)]] — `completed`
