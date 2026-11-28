@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T15:15:09.683Z"
+updated: "2026-11-28T15:17:46.643Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -2340,6 +2340,120 @@ Saya tambahkan satu dokumen “payung” yang menjelaskan proses umum Shirudo da
 ### 2026-11-28 15:15 · assistant
 
 Dokumen proses E2E/ownership/sumber sudah ditulis. Saya tautkan dari README, using, setup, environments, components, explained-simply, FAQ, dan lint.
+
+### 2026-11-28 15:17 · assistant
+
+Sudah ditambahkan dan di-push: **`docs/end-to-end-process.md`**  
+<https://github.com/momokii/shirudo-poc/blob/main/docs/end-to-end-process.md>
+
+Dokumen ini memang **umum tentang Shirudo**, bukan hanya setup PoC yang sekarang. Isinya menjawab hal-hal yang kamu sebut:
+
+## 1. Siapa yang memiliki apa
+
+Diagram ownership:
+
+- **Upstream project** — kode, dokumentasi, threat model, kernel ABI/patches, format artifact, lisensi.
+- **Operator host milikmu** — private key, build/sign/publish, verifikasi offline.
+- **Registry** — penyimpanan; tidak dipercaya untuk integritas.
+- **Target milikmu** — kernel, UKI, TPM, unit, aplikasi.
+- **Kernel + TPM** — menegakkan dan mengukur, bukan menentukan policy.
+- **Aplikasi** — deployment terpisah `[inference]`.
+
+## 2. “Open source dan rules dari atas”
+
+Ini dibedakan dengan jelas:
+
+| Layer | Siapa yang menentukan |
+|---|---|
+| **Technical contract** | Upstream: kernel ABI/patches, signed loader, TPM register, format, unit |
+| **Deployment policy** | Kamu/operator: key custody, apa yang ditandatangani, registry/tree/label, rollout, monitoring |
+| **Enforcement** | Kernel + TPM: verifikasi signature, LSM, pengukuran |
+
+Jadi:
+
+- Open source **bukan** berarti kamu bebas mengubah protokolnya; kode dan `Documentation/` upstream yang authoritative.
+- Kamu **memang** menentukan policy deployment: key, target, registry, tree, label, rollout.
+- Upstream tidak menjalankan control plane untuk fleet-mu, tidak memegang key-mu, dan tidak push ke target `[docs]`.
+
+Lisensi: **BSD-2-Clause**; BPF program dual BSD/GPL `[repo]`. Proyek masih pre-release `[docs]`.
+
+## 3. Operator host itu milikmu
+
+Dijelaskan dengan diagram + tabel:
+
+- private key + certificate;
+- `shirudo` CLI;
+- `shirudo-build` helper (signer, clang, veritysetup) — tidak ada di target;
+- image generators;
+- registry client;
+- offline verifier (`attest predict/verify/challenge`);
+- artifacts yang kamu sebutkan.
+
+Fakta penting:
+
+- Operator host tidak load BPF dan tidak memakai TPM `[docs]`.
+- Operator stateless: tidak menyimpan inventory atau cache `[docs]`.
+- Key compromise = attacker bisa menandatangani kode yang diterima semua target; operator adalah trust anchor `[docs]`.
+- Target hanya memegang sertifikat publik `[docs]`.
+
+## 4. E2E process dengan diagram
+
+Ada sequence diagram dan tabel 10 fase:
+
+1. Upstream source.
+2. Operator setup.
+3. Build image/artifact.
+4. Publish ke registry.
+5. Target setup.
+6. Boot/init.
+7. Pull/load.
+8. Measure/attest.
+9. Operate/rollback.
+10. (termasuk incident/upgrade)
+
+Checkpoint yang dijelaskan:
+
+- `shirudo init --check-only`;
+- `Status: ok`, `Bound in: initrd`, `Pending: no`;
+- `verdict: ok` untuk attestation;
+- signature = provenance, bukan correctness.
+
+## 5. Sumber dan anti-halusinasi
+
+Dokumen punya tabel hierarki sumber:
+
+| Pertanyaan | Sumber authoritative |
+|---|---|
+| Perilaku command/format | Kode + `Documentation/` upstream `[repo]` |
+| Security design/residual risk | `Documentation/security/threat-model.rst` `[repo]` |
+| Deployment requirements | Docs operate/plan/deploy `[docs]` |
+| Lisensi | `LICENSE` upstream `[repo]` |
+| Klaim announcement | Konteks, bukan kontrak teknis `[docs:openai]` |
+| Perbedaan lab | Dokumen repo ini dengan `[inference]` |
+
+Aturannya: klaim tanpa marker/link dianggap belum terverifikasi; `[inference]` adalah rekomendasi/opini, bukan jaminan produk.
+
+## 6. Diagram
+
+Dokumen ini punya empat diagram Mermaid:
+
+1. ownership: upstream vs operator vs target vs app;
+2. isi operator host;
+3. sequence end-to-end dari source sampai attestation;
+4. lapisan rules: upstream → code → kernel/TPM, dengan policy operator.
+
+## Verifikasi
+
+- `make lint`: **PASS**
+- Link checker: **no broken links**
+- Code fence: **balanced**
+- Scan bahasa Indonesia di docs: **none**
+- `make e2e`: **PASS** — `SAFE` → load → `BLOCKED` → unload → `SAFE`; `verdict: ok`
+- GitHub Actions `lint`: **success** untuk commit `78a5949`  
+  <https://github.com/momokii/shirudo-poc/actions/runs/46159018074>
+- Push: `9306189..78a5949
+
+… (dipotong, 4194 karakter)
 
 
 ## Links
