@@ -242,6 +242,8 @@ def validate_payload(payload: Any) -> dict[str, Any]:
         raise VaultError("body harus string Markdown")
     if len(body.encode("utf-8")) > MAX_BODY:
         raise VaultError(f"body lebih dari {MAX_BODY} byte")
+    if "\x00" in body:
+        raise VaultError("body memuat NUL")
     if body.lstrip().startswith("---"):
         raise VaultError("body tidak boleh membuka frontmatter kedua")
     body = body.rstrip() + "\n" if body.strip() else ""
@@ -252,7 +254,8 @@ def validate_payload(payload: Any) -> dict[str, Any]:
     if not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
         raise VaultError("tags harus daftar string")
     tags = [t.strip() for t in tags if t.strip()]
-    if len(tags) > 20 or any(len(t) > 40 for t in tags) or any("\n" in t for t in tags):
+    if len(tags) > 20 or any(len(t) > 40 for t in tags) or any(
+            "\n" in t or "\x00" in t for t in tags):
         raise VaultError("tags maksimal 20 item, masing-masing 40 karakter")
 
     try:
@@ -286,6 +289,8 @@ def validate_payload(payload: Any) -> dict[str, Any]:
             raise VaultError(f"extra.{key} harus skalar")
         if value is not None and not isinstance(value, (str, int, float, bool)):
             raise VaultError(f"extra.{key} harus skalar")
+        if isinstance(value, str) and "\x00" in value:
+            raise VaultError(f"extra.{key} memuat NUL")
         clean_extra[key] = value
 
     for name, value in [("title", title), ("source", source), ("source_id", source_id),

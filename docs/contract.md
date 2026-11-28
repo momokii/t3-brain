@@ -51,7 +51,8 @@ url: "https://ci.example/run/1"
 - `source` + `source_id` is the idempotency key. A second `put` with the same pair updates the
   same file and preserves `id` and `created`. An identical repeat is a no-op: no write, no
   `updated` bump, no commit. An update keeps the original filename even if the title changes, so
-  existing links stay valid.
+  existing links stay valid. A `put` is a full replacement of the metadata and body: send every
+  field you want to keep, except `id`/`created` (preserved) and the path (stable).
 - `id` may be supplied by the caller (must be a UUID) or is generated as UUIDv4.
 - `extra` is an optional object of scalar fields; it may not shadow contract fields.
 - Timestamps are ISO 8601 UTC. `updated` is written by the API, not by the caller.
