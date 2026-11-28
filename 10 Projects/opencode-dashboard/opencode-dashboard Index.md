@@ -45,10 +45,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-10-24 system-reminder (ce3a1328)]] — `unknown`
 - [[2026-10-24 system-reminder (50110ba4)]] — `unknown`
 - [[2026-10-24 system-reminder (3e93bd05)]] — `unknown`
-- [[2026-10-24 system-reminder (4642fb7e)]] — `unknown`
-- [[2026-10-24 system-reminder (2ad9ac4c)]] — `unknown`
-- [[2026-10-24 system-reminder (9d30d57b)]] — `unknown`
-- [[2026-10-24 system-reminder (0ed9dfb9)]] — `unknown`
 
 ## Tickets
 
