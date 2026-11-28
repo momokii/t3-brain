@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 15:47 WIB by `tools/watch.py`.
+Updated 2026-11-28 16:02 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,7 +23,7 @@ Updated 2026-11-28 15:47 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 243 |
+| `completed` | 244 |
 | `failed` | 22 |
 | `interrupted` | 4 |
 | `running` | 1 |
@@ -31,13 +31,14 @@ Updated 2026-11-28 15:47 WIB by `tools/watch.py`.
 
 Running now:
 
-- [[2026-11-28 Research deriving a project's test command (3427ab25)]] — Research: deriving a project's test command (t3-workflow)
+- [[2026-11-28 Brain Research (dc80cd16)]] — Brain Research (brain)
 
 ## Tickets
 
 | Status | Tickets |
 |---|---|
 | `done` | 2 |
+| `in-progress` | 1 |
 
 Pending approvals: **0**
 
@@ -45,12 +46,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 141 |
+| Pi | 145 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 12 · unchanged 311 · pruned 0
+- written 16 · unchanged 308 · pruned 1
 
 Back to [[Home]] · conventions: [[Conventions]]

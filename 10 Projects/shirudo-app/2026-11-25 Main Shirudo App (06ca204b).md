@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T08:23:33.595Z"
+updated: "2026-11-28T08:59:51.637Z"
 source: "t3"
 generated: true
 ---
@@ -1386,6 +1386,136 @@ results/e2e-predict.txt
 - Error `quickstart` vs `quickstart2` dijela
 
 … (dipotong, 4791 karakter)
+
+### 2026-11-28 08:57 · user
+
+btw gimana cara repoduce the POC, karena ![image.png](t3-context://v1/image/image_a596aa4f-b3ca-460a-8e70-c4cf3df3eafd) tidak jadi  gitu
+
+### 2026-11-28 08:57 · assistant
+
+`UNSUPPORTED` di screenshot itu karena reproducer dijalankan sebagai `nobody` **sebelum** `crypto.af_alg_restrict` diset ke `0`. E2E script melakukan langkah itu; sesi manual belum. Saya cek state `quickstart2` dan file upatch-nya.
+
+### 2026-11-28 08:58 · assistant
+
+Sekarang `quickstart2` sudah `restrict=0` dan reproducer sebagai `nobody` mengembalikan `SAFE`. Saya jalankan urutan manual lengkap di `quickstart2` (load → BLOCKED → unload) supaya bisa kamu tiru persis.
+
+### 2026-11-28 08:58 · assistant
+
+Urutan manual sudah terbukti di `quickstart2`: `SAFE` → load → `BLOCKED` → unload → `SAFE`. Saya perjelas bagian “Manual reproduction” di docs karena sebelumnya belum menunjukkan langkah load/unload dan sysctl secara lengkap.
+
+### 2026-11-28 08:59 · assistant
+
+Manual reproduction sekarang terdokumentasi lengkap. Saya commit update docs-nya.
+
+### 2026-11-28 08:59 · assistant
+
+`UNSUPPORTED` itu bukan Shirudo-nya gagal. Penyebabnya: VM baru boot dengan
+
+```text
+crypto.af_alg_restrict = 1
+```
+
+Reproducer dijalankan sebagai `nobody`, dan `nobody` tidak boleh mengubah sysctl itu. E2E script otomatis menjalankan ini sebagai root sebelum reproducer:
+
+```bash
+sysctl -w crypto.af_alg_restrict=0
+```
+
+Di screenshot, langkah itu belum dijalankan. Selain itu, reproducer sebelum shield memang akan menghasilkan `SAFE`; `BLOCKED` baru muncul setelah upatch di-load.
+
+## Cara paling mudah
+
+Dari repo POC:
+
+```bash
+cd /home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/cybersec/shirudo/poc
+make e2e
+```
+
+`make e2e` melakukan semuanya: reset VM `poc-e2e`, build/sign upatch, set sysctl, jalankan reproducer sebagai `nobody`, load, cek `BLOCKED`, unload, dan verifikasi TPM. Setelah selesai, VM `poc-e2e` tetap hidup dan artefaknya ada di `/mnt/shirudo-out`.
+
+## Cara manual
+
+Pakai VM yang sedang hidup (`poc-e2e` atau `quickstart2`):
+
+```bash
+make shell VM_NAME=quickstart2
+```
+
+Di dalam guest, sebagai root:
+
+```bash
+sysctl -w crypto.af_alg_restrict=0
+```
+
+Lalu urutannya:
+
+```bash
+# 1. Sebelum shield
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+# SAFE
+
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-splice-probe.py'
+# SPLICE_OK
+
+# 2. Load shield
+shirudo-runtime upatch load /mnt/shirudo-out/cve-2026-31431-alg-splice-block.upatch
+
+# 3. Sesudah shield
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+# BLOCKED
+
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-splice-probe.py'
+# SPLICE_BLOCKED
+
+# 4. Unload
+shirudo-runtime upatch unload /mnt/shirudo-out/cve-2026-31431-alg-splice-block.unload.upatch
+
+# 5. Kembali normal
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+# SAFE
+
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-splice-probe.py'
+# SPLICE_OK
+```
+
+Saya barusan menjalankan urutan ini di `quickstart2` dan hasilnya:
+
+```text
+restrict=0
+BEFORE_REPRO:        SAFE
+BEFORE_PROBE:        SPLICE_OK
+LOAD:                signed loader accepted, measured
+AFTER_REPRO:         BLOCKED
+AFTER_PROBE:         SPLICE_BLOCKED
+UNLOAD:              measured, detached and unpinned
+AFTER_UNLOAD_REPRO:  SAFE
+AFTER_UNLOAD_PROBE:  SPLICE_OK
+```
+
+## Kalau upatch belum ada di VM
+
+Artefak upatch harus ada di `/mnt/shirudo-out` VM tersebut. `make e2e` menyiapkannya untuk `poc-e2e`. Untuk VM lain, salin dulu:
+
+```bash
+docker exec shirudo-poc cp \
+  /workspace/shirudo/build/tutorial/cve-2026-31431-alg-splice-block.upatch \
+  /workspace/shirudo/build/tutorial/cve-2026-31431-alg-splice-block.unload.upatch \
+  /workspace/shirudo/build/test-vm/vms/quickstart2/result/
+```
+
+## Catatan VM
+
+- `quickstart2` dan `poc-e2e` sedang running.
+- `quickstart` stopped — itu penyebab error screenshot sebelumnya.
+- Cek dengan `make vm-list`.
+- `shirudo-runtime` dipakai untuk perintah target non-interaktif. Di shell interaktif, alias `shirudo` juga tersedia.
+
+Dokumentasi manual sudah saya perjelas di `docs/verification.md` dan di-commit:
+
+```text
+b42a4ab docs: clarify manual POC reproduction
+```
 
 
 ## Links

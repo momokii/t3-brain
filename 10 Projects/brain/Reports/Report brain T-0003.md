@@ -1,6 +1,7 @@
 ---
 type: "report"
 ticket: "T-0003"
+project: "brain"
 source: "t3-workflow"
 generated: true
 ---
@@ -28,4 +29,5 @@ _no evidence note yet_
 
 ## Links
 
-- Project: [[t3-workflow Index]]
+- Ticket: [[brain T-0003]]
+- Project: [[brain Index]]

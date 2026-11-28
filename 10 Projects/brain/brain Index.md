@@ -12,8 +12,8 @@ Workspace: `/home/kelanach/brain`
 
 ## Threads
 
-_None exported yet._
+- [[2026-11-28 Brain Research (dc80cd16)]] — `running`
 
 ## Tickets
 
-_None exported yet._
+- [[brain T-0003]] — `in-progress` · Brain Research
