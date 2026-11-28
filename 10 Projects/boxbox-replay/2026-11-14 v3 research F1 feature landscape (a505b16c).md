@@ -3,6 +3,8 @@ type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A11fd6e34-90b5-4787-bc53-988b8c9fcf48%3Adelegate-task%3Aa505b16c-e37f-4532-8f94-214236a3a830"
 project: "boxbox-replay"
 status: "interrupted"
+settled: true
+settled_at: "2026-11-14T08:39:31.371Z"
 provider: "opencode"
 created: "2026-11-14T08:22:01.811Z"
 updated: "2026-11-21T08:40:30.678Z"

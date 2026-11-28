@@ -3,6 +3,8 @@ type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A23256411-8ef0-4032-9f85-6997f9e285a1%3Adelegate-task%3Aec8e3e31-7633-4d3f-a026-db2e82f61e5e"
 project: "kelanach"
 status: "completed"
+settled: true
+settled_at: "2026-11-14T12:48:15.221Z"
 provider: "pi"
 created: "2026-11-14T12:48:05.544Z"
 updated: "2026-11-21T12:48:35.846Z"

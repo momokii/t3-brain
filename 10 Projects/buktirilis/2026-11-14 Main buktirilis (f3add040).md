@@ -3,6 +3,7 @@ type: "thread"
 thread_id: "f3add040-2385-4f36-b457-4d73d5c0cf16"
 project: "buktirilis"
 status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-14T13:46:37.487Z"
 updated: "2026-11-26T16:18:23.351Z"

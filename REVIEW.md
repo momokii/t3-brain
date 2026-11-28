@@ -197,3 +197,17 @@ uncomfortably.
 Two tests cover the guards (`test_missing_database_never_archives`, `test_limit_does_not_archive_threads_outside_it`).
 The deleted-thread path was already covered. 20 tests green; 321 notes; `make check` 0 errors. The nine
 threads deleted in T3 before this vault existed have no notes, so `40 Archive/` is legitimately empty.
+
+---
+
+## Round 5 — security and lifecycle gaps (2026-11-28)
+
+| Finding | Severity | Status |
+|---|---|---|
+| The watcher committed without running the checker, so a broken link or a duplicate basename could reach the remote unattended | hard | fixed: `verify_vault()` runs before staging; any error aborts the commit and fails the unit (alert) |
+| A token pasted into a T3 message would be exported, committed and pushed | hard | fixed: the checker flags bot tokens, PATs, API keys and private-key headers inside the vault's content zones |
+| `write()` followed symlinks, so a link inside the vault could redirect a write outside it | hard | fixed: symlink targets are skipped and reported; the checker also fails on a symlink escaping the vault |
+| Settled threads carried no property, so filtering them in Obsidian required knowing T3 statuses | spec | fixed: `settled` + `settled_at` on thread notes, derived from `settledAt` with a `completed`/`idle` fallback |
+| Restore drill lived only in the README | spec | fixed: `make restore-check` clones the remote and validates the clone |
+
+Verification: 22 tests green, 328 notes, `make check` 0 errors, `make restore-check` clean, timer pushes.

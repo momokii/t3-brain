@@ -36,7 +36,7 @@ class Fixture:
             create table projection_projects (project_id text, title text, workspace_root text, updated_at text, deleted_at text);
             create table orchestration_v2_projection_threads
               (thread_id text, project_id text, title text, created_at text, updated_at text,
-               default_provider text, archived_at text, deleted_at text);
+               default_provider text, archived_at text, deleted_at text, payload_json text);
             create table orchestration_v2_projection_runs
               (run_id text, thread_id text, ordinal integer, status text);
             create table orchestration_v2_projection_messages
@@ -46,10 +46,12 @@ class Fixture:
         con.execute("insert into projection_projects values ('p1','t3-workflow','/work/t3','2026-11-27T09:00:00Z',null)")
         con.execute("insert into projection_projects values ('p2','other-project','/work/other','2026-11-27T09:00:00Z',null)")
         con.execute("insert into orchestration_v2_projection_threads values "
-                    "('thread-1','p1','Fix the board','2026-11-27T10:00:00Z','2026-11-27T11:00:00Z','pi',null,null)")
+                    "('thread-1','p1','Fix the board','2026-11-27T10:00:00Z','2026-11-27T11:00:00Z','pi',null,null,?)",
+                    (json.dumps({"settledAt": "2026-11-27T12:00:00Z"}),))
         con.execute("insert into orchestration_v2_projection_runs values ('r1','thread-1',1,'completed')")
         con.execute("insert into orchestration_v2_projection_threads values "
-                    "('thread-2','p2','Other work','2026-11-26T10:00:00Z','2026-11-26T11:00:00Z','pi',null,null)")
+                    "('thread-2','p2','Other work','2026-11-26T10:00:00Z','2026-11-26T11:00:00Z','pi',null,null,?)",
+                    (json.dumps({"settledAt": None}),))
         con.execute("insert into orchestration_v2_projection_runs values ('r2','thread-2',1,'completed')")
         con.execute("insert into orchestration_v2_projection_messages values "
                     "('m1','thread-1','user','2026-11-27T10:00:01Z',?)",
@@ -198,6 +200,24 @@ class ExportTests(unittest.TestCase):
         self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
         errors, _ = self.check_mod.check(self.fx.vault)
         self.assertEqual(errors, [])
+
+    def test_settled_thread_carries_the_property(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        notes = list((self.fx.vault / "10 Projects/t3-workflow").glob("2026-11-27*.md"))
+        text = notes[0].read_text()
+        self.assertIn("settled: true", text)
+        self.assertIn('settled_at: "2026-11-27T12:00:00Z"', text)
+
+    def test_checker_flags_secrets_and_symlink_escape(self) -> None:
+        secret = self.fx.vault / "10 Projects/leak.md"
+        secret.parent.mkdir(parents=True, exist_ok=True)
+        secret.write_text("token REDACTED_FAKE_TOKEN\n")
+        outside = self.fx.tmp / "outside.md"
+        outside.write_text("outside\n")
+        (self.fx.vault / "10 Projects/link.md").symlink_to(outside)
+        errors, _ = self.check_mod.check(self.fx.vault)
+        self.assertTrue(any("kemungkinan rahasia" in e for e in errors))
+        self.assertTrue(any("symlink menunjuk keluar vault" in e for e in errors))
 
     def test_checker_ignores_code_that_looks_like_links(self) -> None:
         (self.fx.vault / "Code Note.md").write_text(

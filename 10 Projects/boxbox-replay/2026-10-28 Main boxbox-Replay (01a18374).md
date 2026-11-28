@@ -3,6 +3,7 @@ type: "thread"
 thread_id: "import:pi:01a18374-538b-7513-88aa-c7f4ed25e881"
 project: "boxbox-replay"
 status: "completed"
+settled: true
 provider: "pi"
 created: "2026-10-28T17:00:43.471Z"
 updated: "2026-11-28T03:17:30.776Z"

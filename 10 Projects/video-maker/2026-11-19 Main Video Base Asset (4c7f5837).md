@@ -3,6 +3,7 @@ type: "thread"
 thread_id: "4c7f5837-a097-4552-8e43-6712c62ae104"
 project: "video-maker"
 status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-19T13:35:43.427Z"
 updated: "2026-11-23T14:58:02.189Z"

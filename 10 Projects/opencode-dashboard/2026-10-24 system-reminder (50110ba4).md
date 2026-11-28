@@ -2,6 +2,8 @@
 type: "thread"
 thread_id: "import:claudeAgent:50110ba4-fbc4-4494-9331-2c77e8863849"
 project: "opencode-dashboard"
+settled: true
+settled_at: "2026-10-24T09:56:50.674Z"
 provider: "claudeAgent"
 created: "2026-10-24T09:56:50.624Z"
 updated: "2026-10-24T09:56:50.674Z"

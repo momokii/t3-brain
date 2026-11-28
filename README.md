@@ -104,7 +104,7 @@ sequenceDiagram
 ```bash
 git clone https://github.com/momokii/t3-brain.git ~/brain   # private repository
 cd ~/brain
-make test          # 20 tests, no network, temp databases
+make test          # 22 tests, no network, temp databases
 make sync          # pull T3 state into the vault
 make check         # wikilinks, duplicate basenames, frontmatter
 ```
@@ -164,6 +164,8 @@ type: thread          # project | thread | ticket | report | status | index
 thread_id: "mcp:…"
 project: "t3-workflow"
 status: "completed"
+settled: true         # from settledAt, or completed/idle as a fallback
+settled_at: "2026-11-27T12:00:00Z"
 provider: "pi"
 created: "2026-11-27T…"
 updated: "2026-11-27T…"
@@ -199,6 +201,9 @@ systemctl --user stop brain-sync.timer     # pause automation
   machine produces no commits.
 - **Failure:** the unit carries `OnFailure=t3-alert@%N.service`, which sends one Telegram message through the
   existing notifier credentials.
+- **Verification gate:** before staging anything, the watcher runs the same checks as `make check` —
+  broken wikilinks, duplicate basenames, secrets in notes, symlinks escaping the vault. Any error aborts the
+  commit and fails the unit (so the alert fires); bad content never reaches the remote.
 - **Push:** the unit runs with `--push`; it pushes only after a commit, so the remote mirrors the local history. Remove `--push` if you want local-only commits.
 
 `90 Meta/Status.md` is the state feed: service states, T3 thread counts, running threads with links, ticket
@@ -254,6 +259,10 @@ This repository is **private** because it contains transcripts, machine paths, i
 code excerpts.
 
 - No token, key or `.env` ever enters the vault; configuration lives in `~/.config/…` at mode 600.
+- The watcher and `make check` scan notes for token and key patterns and fail on a hit, so a secret pasted
+  into a T3 message cannot be committed automatically.
+- The exporter refuses to write through a symlink, so a link inside the vault cannot redirect a write
+  outside it.
 - The exporter opens both databases with `mode=ro`.
 - The watcher commits only generated paths, so a stray secret in a manual note cannot be swept into an
   automatic commit.
@@ -266,14 +275,15 @@ grep -rIlE '[0-9]{8,}:[A-Za-z0-9_-]{30,}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9
 ## Verification
 
 ```bash
-make test     # 20 tests: export shape, idempotency, manual-file protection, archive vs purge,
+make test     # 22 tests: export shape, idempotency, manual-file protection, archive vs purge,
               # filtered sync, report routing, code-vs-link, status stability, scoped commits, lookup
 make sync
 make check    # must print "0 error"
 make export   # snapshot; extracting it and running check_vault must also be clean
+make restore-check   # clone the remote and validate the clone
 ```
 
-Current state at the last review: 321 notes, 0 checker errors, 20 tests green, timer active, export
+Current state at the last review: 328 notes, 0 checker errors, 22 tests green, timer active, export
 verifies clean from a copy.
 
 ## Troubleshooting

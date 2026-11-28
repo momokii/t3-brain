@@ -3,6 +3,7 @@ type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A73642a44-66d5-437d-ab41-af587fbc2d03%3Adelegate-task%3A9612f724-491d-4d0a-b2aa-2e660a884c7d"
 project: "idmr-alarm-sender"
 status: "completed"
+settled: true
 provider: "opencode"
 created: "2026-11-24T09:35:28.007Z"
 updated: "2026-11-26T04:30:39.874Z"

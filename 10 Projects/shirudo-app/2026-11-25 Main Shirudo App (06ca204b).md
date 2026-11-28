@@ -3,6 +3,7 @@ type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
 status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
 updated: "2026-11-28T03:18:03.032Z"

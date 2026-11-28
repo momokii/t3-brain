@@ -20,6 +20,14 @@ from pathlib import Path
 
 LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 SKIP_DIRS = {".git", ".obsidian", ".trash", "exports", "node_modules", "__pycache__"}
+SCAN_DIRS = {"10 Projects", "00 Inbox", "20 Areas", "30 Resources", "40 Archive", "90 Meta"}
+SECRET = re.compile(
+    r"[0-9]{8,}:[A-Za-z0-9_-]{30,}"          # bot token
+    r"|ghp_[A-Za-z0-9]{20,}"                  # GitHub PAT
+    r"|sk-[A-Za-z0-9]{20,}"                   # API key style
+    r"|AKIA[0-9A-Z]{16}"                      # AWS key id
+    r"|BEGIN [A-Z ]*PRIVATE KEY"              # key material
+)
 
 
 def notes(vault: Path) -> list[Path]:
@@ -86,6 +94,8 @@ def check(vault: Path) -> tuple[list[str], list[str]]:
     for path in files:
         text = path.read_text(errors="replace")
         rel = str(path.relative_to(vault))
+        if set(path.relative_to(vault).parts) & SCAN_DIRS and SECRET.search(text):
+            errors.append(f"{rel}: kemungkinan rahasia (token/kunci) di dalam catatan")
         data = parse_frontmatter(text)
         if data.get("generated") == "true" and not data.get("type"):
             errors.append(f"{rel}: generated tanpa 'type'")
@@ -103,6 +113,17 @@ def check(vault: Path) -> tuple[list[str], list[str]]:
                 continue
             if target not in known:
                 errors.append(f"{rel}: tautan rusak [[{target}]]")
+
+    for link in vault.rglob("*"):
+        if not link.is_symlink() or set(link.relative_to(vault).parts) & SKIP_DIRS:
+            continue
+        try:
+            resolved = link.resolve(strict=True)
+        except (OSError, RuntimeError):
+            errors.append(f"{link.relative_to(vault)}: symlink rusak")
+            continue
+        if vault.resolve() not in resolved.parents and resolved != vault.resolve():
+            errors.append(f"{link.relative_to(vault)}: symlink menunjuk keluar vault")
 
     return errors, warnings
 

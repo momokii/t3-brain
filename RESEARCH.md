@@ -73,6 +73,13 @@ All reads use `mode=ro`; the exporter never writes to T3.
 12. **Lookup is a CLI over Markdown.** `bin/brain` answers `status`, `search`, `thread`, `ticket` from
     files, so a harness can read the knowledge base when T3 or its database is unavailable.
 
+13. **Settled is a property, not a status.** The note carries `settled` and `settled_at`, taken from T3's
+    `settledAt` payload with a fallback to `completed`/`idle`, so Obsidian can filter settled threads without
+    knowing T3's status vocabulary.
+14. **Nothing unverified is committed.** The watcher runs the vault checker (links, duplicates, secrets,
+    symlink escapes) before staging; a failure aborts the commit and alerts, so the remote only receives
+    content that passed the same rules as `make check`.
+
 ## Rejected
 
 | Option | Why |

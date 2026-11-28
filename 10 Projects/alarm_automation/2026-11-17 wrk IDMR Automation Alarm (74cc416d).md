@@ -3,6 +3,7 @@ type: "thread"
 thread_id: "74cc416d-b721-4734-b490-4893cabb0ff5"
 project: "alarm_automation"
 status: "completed"
+settled: true
 provider: "opencode"
 created: "2026-11-17T04:06:29.157Z"
 updated: "2026-11-23T12:07:38.903Z"

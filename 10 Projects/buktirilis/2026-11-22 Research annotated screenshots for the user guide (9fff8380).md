@@ -3,6 +3,7 @@ type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A6bfd55d7-1ca7-4768-aae3-6a337499402c%3Adelegate-task%3A9fff8380-ab35-4193-9541-2078bfbb8996"
 project: "buktirilis"
 status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-22T02:12:47.542Z"
 updated: "2026-11-22T03:53:57.588Z"

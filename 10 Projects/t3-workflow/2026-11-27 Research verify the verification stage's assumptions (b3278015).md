@@ -3,6 +3,7 @@ type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A06f3fbf2-9eee-4c53-b361-2904dabc87f9%3Adelegate-task%3Ab3278015-b53b-494f-8ca9-429b294a9f62"
 project: "t3-workflow"
 status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-27T16:40:42.762Z"
 updated: "2026-11-27T17:23:59.964Z"

@@ -75,6 +75,9 @@ def is_generated(path: Path) -> bool:
 
 
 def write(path: Path, content: str, dry_run: bool, stats: dict) -> None:
+    if path.is_symlink():
+        stats.setdefault("skipped_symlink", []).append(str(path))
+        return
     if path.exists() and not is_generated(path):
         stats["skipped_manual"].append(str(path))
         return
@@ -114,7 +117,7 @@ def t3_threads(con: sqlite3.Connection, limit: int, project: str | None = None) 
     rows = con.execute(
         """
         select t.thread_id, t.title, t.project_id, t.created_at, t.updated_at,
-               t.default_provider, t.archived_at, p.title as project,
+               t.default_provider, t.archived_at, t.payload_json, p.title as project,
                (select r.status from orchestration_v2_projection_runs r
                  where r.thread_id = t.thread_id order by r.ordinal desc limit 1) as status,
                (select m.payload_json from orchestration_v2_projection_messages m
@@ -187,6 +190,19 @@ def report_files() -> list[Path]:
 # ---------------------------------------------------------------- render
 
 
+def settled_state(thread: dict) -> tuple[bool, str]:
+    """T3 stores settledAt in the thread payload; the projection can lag, so derive it
+    from the latest run status as a fallback."""
+    settled_at = ""
+    try:
+        payload = json.loads(thread.get("payload_json") or "{}")
+        settled_at = str(payload.get("settledAt") or "")
+    except (json.JSONDecodeError, TypeError):
+        settled_at = ""
+    settled = bool(settled_at) or (thread.get("status") in ("completed", "idle"))
+    return settled, settled_at
+
+
 def thread_note_name(thread: dict) -> str:
     day = (thread.get("created_at") or "")[:10]
     title = slug(thread.get("title") or "untitled", 70)
@@ -196,12 +212,15 @@ def thread_note_name(thread: dict) -> str:
 def thread_note(thread: dict, messages: list[dict], project_index: str,
                 linked_tickets: list[dict] | None = None) -> tuple[str, str]:
     name = thread_note_name(thread)
+    settled, settled_at = settled_state(thread)
     fm = frontmatter(
         {
             "type": "thread",
             "thread_id": thread["thread_id"],
             "project": thread.get("project") or "",
             "status": thread.get("status") or "",
+            "settled": settled,
+            "settled_at": settled_at,
             "provider": thread.get("default_provider") or "",
             "created": thread.get("created_at") or "",
             "updated": thread.get("updated_at") or "",
@@ -434,6 +453,9 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
                 continue
             if 'source: "t3' not in head and 'source: "t3-workflow' not in head:
                 continue
+            if stale.is_symlink():
+                stats.setdefault("skipped_symlink", []).append(str(stale))
+                continue
             relative = stale.relative_to(vault)
             target = vault / "40 Archive" / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -496,7 +518,8 @@ def main() -> int:
         f"{'DRYRUN ' if args.dry_run else ''}projects={stats['projects']} threads={stats['threads']} "
         f"tickets={stats['tickets']} reports={stats['reports']} written={stats['written']} "
         f"unchanged={stats['unchanged']} pruned={stats.get('pruned', 0)} "
-        f"skipped_manual={len(stats['skipped_manual'])}"
+        f"skipped_manual={len(stats['skipped_manual'])} "
+        f"skipped_symlink={len(stats.get('skipped_symlink', []))}"
     )
     for path in stats["skipped_manual"][:5]:
         log(f"  dilewati (bukan generated): {path}")

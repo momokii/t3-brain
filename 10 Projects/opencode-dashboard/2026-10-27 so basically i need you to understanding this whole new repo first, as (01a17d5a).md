@@ -2,6 +2,8 @@
 type: "thread"
 thread_id: "import:pi:01a17d5a-da21-766c-8ad6-65d7b91d9479"
 project: "opencode-dashboard"
+settled: true
+settled_at: "2026-11-05T16:29:07.574Z"
 provider: "pi"
 created: "2026-10-27T12:34:40.332Z"
 updated: "2026-11-05T16:29:07.574Z"

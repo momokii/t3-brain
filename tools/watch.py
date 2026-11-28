@@ -28,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+import check_vault  # noqa: E402
 import sync_t3  # noqa: E402
 
 HOME = Path.home()
@@ -254,6 +255,12 @@ def commit(vault: Path, push: bool) -> str:
     return "commit + push" if code == 0 else f"commit dibuat, push gagal: {out[:160]}"
 
 
+def verify_vault(vault: Path) -> list[str]:
+    """Vault tidak boleh di-commit saat ada tautan rusak, nama ganda, atau rahasia."""
+    errors, _ = check_vault.check(vault)
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--vault", default=str(HOME / "brain"))
@@ -272,6 +279,12 @@ def main() -> int:
         stats = sync_t3.sync(vault, None, args.limit, dry_run=False)
     status_path = write_status(vault, t3_activity(), ticket_activity(), harness_activity(), stats)
     print(f"status: {status_path}")
+    problems = verify_vault(vault)
+    if problems:
+        for problem in problems[:20]:
+            print(f"ERROR {problem}")
+        print(f"{len(problems)} masalah; commit dilewati")
+        return 1
     if args.commit:
         print(f"git: {commit(vault, args.push)}")
     return 0

@@ -3,6 +3,7 @@ type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3Ad2d57ed3-1194-48b0-93c5-b51019184d5f%3Adelegate-task%3A4340eb04-c36f-411a-a2af-4549305ab153"
 project: "petarasa"
 status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-22T17:27:10.173Z"
 updated: "2026-11-22T18:08:03.368Z"

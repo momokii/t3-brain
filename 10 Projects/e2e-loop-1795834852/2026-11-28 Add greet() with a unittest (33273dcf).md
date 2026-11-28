@@ -3,6 +3,7 @@ type: "thread"
 thread_id: "mcp:33273dcf-290d-4dcc-b8ce-4ddf16d383d6"
 project: "e2e-loop-1795834852"
 status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-28T03:01:51.503Z"
 updated: "2026-11-28T03:32:01.910Z"
