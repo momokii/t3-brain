@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T13:21:41.227Z"
+updated: "2026-11-28T13:40:48.408Z"
 source: "t3"
 generated: true
 ---
@@ -2015,6 +2015,100 @@ security tpm attestation docker qemu poc reproducible-labs cve-2026-31431
 ```
 
 Repo-nya sudah bisa dipakai: clone, `make lint`, dan `make e2e` sudah terbukti PASS dari clone bersih.
+
+### 2026-11-28 13:33 · user
+
+$research $code-review $verification-before-completion 
+
+saya ingin juga kamu memastikan bahwa betul dijelaskan kan arsitektur terkait setup ini ya dan penjelasan juga sudah ada terkait hal ini pada https://github.com/momokii/shirudo-poc/blob/main/docs/explained-simply.md untuk terkait shirudo itu sendiri, tapi, saya ingin jugha pastikan bahwa kamu jelaskan juag nih nanti setupnya KETIKA MAU GUNAKAN SI SHIRUDO INI itu secara jelas komprehensif dan lengkap didasarkan pada dokumentasi resmi yang aada itu
+- nanti kita sendiri sebagai pengguna itu control berapa deployment si, maksudnya yangg di maksud operastor itu berupa apa, apakah app kita deploy terpisah aja atau gimana, termasuk pada hal  lainnya
+- kemudian, dijelaskan masing masing component yang ada di shirudo itu gimana dan apa, serta fungsinya gimana
+- kemudian sebenernya intinya diberikan konteks penuh dan nanti misal deploy itu apa aja yang perlu dilakuin, mekanisme "penulisan by agent"-nya itu gimana juga perlu dijelaskan
+
+nah hal hal seperti di atas si seharusnya b isa dijelaskan lebih proper lagi untuk semua kalangan sehinggag bisa memahami dari shiruod ini lebih mudah via repo ini
+
+### 2026-11-28 13:33 · assistant
+
+Saya akan menambahkan dokumen baru yang menjawab: siapa operator, apa saja komponen Shirudo, bagaimana deployment production (bukan lab), dan bagaimana mekanisme penulisan oleh agent. Saya verifikasi ulang ke dokumentasi resmi dulu.
+
+### 2026-11-28 13:35 · assistant
+
+Saya sudah punya sumber resmi untuk peran operator/target, checklist deployment, package delivery, komponen upatch, dan unit systemd. Saya cek detail kontrol operator (config image/tree/selector) dan mekanisme agent di upstream sebelum menulis.
+
+### 2026-11-28 13:36 · assistant
+
+Saya akan menambahkan tiga dokumen baru: **components**, **using Shirudo for real** (operator/target/app/deployment), dan **agent authoring**. Semuanya bahasa Inggris, dengan sitasi resmi dan penjelasan awam.
+
+### 2026-11-28 13:38 · assistant
+
+Tiga dokumen utama sudah ditulis. Saya perbaiki typo, tautkan dari README/agent-workflow/architecture/context, update daftar file wajib di lint, lalu verifikasi.
+
+### 2026-11-28 13:39 · assistant
+
+Dokumen baru sudah lolos lint, link, fence, dan scan bahasa. Saya jalankan E2E sekali lagi sebelum commit/push.
+
+### 2026-11-28 13:40 · assistant
+
+Dokumen deployment/components/agent-authoring sudah di-push. Saya cek hasil GitHub Actions untuk commit ini.
+
+### 2026-11-28 13:40 · assistant
+
+Sudah ditambahkan dan di-push. Fokusnya sekarang bukan hanya “cara menjalankan lab”, tetapi juga **cara memahami dan menyiapkan Shirudo untuk deployment nyata**, termasuk peran operator, komponen, kontrol deployment, dan authoring oleh agent.
+
+## Dokumen baru
+
+| File | Isi |
+|---|---|
+| `docs/using-shirudo.md` | Model deployment nyata: operator vs target vs aplikasi, siapa mengontrol apa, jumlah deployment, ringkasan 26-item deployment checklist, lab vs production, keputusan yang harus diambil. |
+| `docs/components.md` | Peta semua komponen: operator host, `shirudo-build`, signing key, target, runtime/config image, UKI/initrd, upatch, `.bee` package, OCI registry/index/tree, `.bpf` keyring, bpffs, TPM register/eventlog, systemd units, collector/backend, kernel, workload. |
+| `docs/agent-authoring.md` | Mekanisme penulisan oleh agent: `AGENTS.md` upstream, 10 skill (`upatch`, `coding`, `testing`, dll.), loop authoring, contoh command, guardrail, dan titik persetujuan manusia. |
+| `docs/explained-simply.md` | Ditambah link ke tiga dokumen di atas. |
+| `docs/agent-workflow.md` / `architecture.md` / `shirudo-context.md` | Ditautkan ke components/using/agent-authoring. |
+| `README.md` | Reading path baru: deployment nyata, components, agent authoring. |
+
+## Jawaban inti
+
+**Operator itu apa?**
+Operator adalah **role/host**, bukan daemon atau control plane. Biasanya berupa host/VM/lingkungan build-signing yang memegang private key, package operator, CLI `shirudo`, dan helper `shirudo-build` `[docs]`. Operator:
+
+- membuat key;
+- build/sign upatch, index, tree, config image;
+- publish ke OCI registry;
+- verify TPM evidence offline.
+
+Operator **tidak** menyimpan inventory target, tidak push ke target, dan tidak berjalan di target `[docs]`.
+
+**Aplikasi kita deploy terpisah?**
+Ya. Aplikasi tetap deployment terpisah `[inference]`:
+
+- target adalah Linux machine/VM dengan kernel bpf-next + TPM + measured boot;
+- aplikasi berjalan di target seperti biasa;
+- Shirudo berjalan dari initrd/runtime image sebelum workload, enforce di kernel, dan pull paket lewat timer;
+- Shirudo bukan library yang di-import aplikasi, bukan sidecar per-app, dan bukan agent yang berjalan di dalam aplikasi.
+
+**Berapa deployment?**
+Unit deployment-nya adalah **target**. Tidak ada angka tetap “operator per aplikasi”. Satu operator/team/key dapat menandatangani untuk banyak target; target menarik dari registry/tree yang dikonfigurasi, dan selector/label menentukan operasi mana yang berlaku `[docs]`. Yang kamu tentukan: jumlah target, registry, operator host, tree/label, dan kebijakan attestation. Tidak ada fleet manager pusat.
+
+**Bagaimana kontrolnya?**
+Lewat signature, signed config image, repository/tree subscription, node labels/selectors, dan attestation expectation. Target pull, bukan operator push `[docs]`.
+
+**Bagaimana deployment nyatanya?**
+Official checklist punya 26 item dalam 5 fase: plan, build on operator, prepare target, boot/enroll, run `[docs]`. Ringkasannya ada di `docs/using-shirudo.md`; link ke checklist resmi ada di sana. Ini **bukan** deployment produksi yang sudah diuji di repo ini — yang diuji E2E adalah lab-nya.
+
+**Bagaimana penulisan oleh agent?**
+Agent bekerja di sisi operator, bukan target. Upstream menyediakan `AGENTS.md` dan 10 skill (`upatch`, `coding`, `testing`, `security-audit`, dll.) yang model-agnostic `[repo]`. Alurnya: agent membaca CVE/kernel fix → menulis BPF C + README → build/test di test VM → manusia review dan validasi exploit/workload → operator menandatangani → publish → target pull → TPM evidence. Agent tidak memegang production key dan tidak menandatangani sendiri.
+
+## Verifikasi
+
+- `make lint`: **PASS**.
+- Link check: **no broken links**.
+- Fence check: **balanced**.
+- Scan bahasa Indonesia di docs: **none**.
+- `make e2e`: **PASS** — `SAFE`/`SPLICE_OK` → load → `BLOCKED`/`SPLICE_BLOCKED` → unload → `SAFE`/`SPLICE_OK`; `verdict: ok`.
+- GitHub Actions `lint`: **success** untuk commit `5f6ce9b`  
+  <https://github.com/momokii
+
+… (dipotong, 4351 karakter)
 
 
 ## Links
