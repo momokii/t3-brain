@@ -8,8 +8,10 @@
     "tickets": 3,
     "reports": 9
   },
-  "skippedManual": [],
+  "skippedManual": [
+    "/home/kelanach/brain/10 Projects/brain/Tickets/brain T-0003.md"
+  ],
   "pruned": 0,
   "archived": 0,
-  "syncedAt": "2026-11-28T09:30:48.229344+00:00"
+  "syncedAt": "2026-11-28T09:45:51.028381+00:00"
 }
