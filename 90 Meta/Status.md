@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 11:54 WIB by `tools/watch.py`.
+Updated 2026-11-28 12:09 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,7 +23,7 @@ Updated 2026-11-28 11:54 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 228 |
+| `completed` | 229 |
 | `failed` | 22 |
 | `interrupted` | 4 |
 | `running` | 2 |
@@ -32,7 +32,7 @@ Updated 2026-11-28 11:54 WIB by `tools/watch.py`.
 Running now:
 
 - [[2026-11-14 Overall Personal Public Repo (1a022144)]] — [Overall Personal Public Repo] (kelanach)
-- [[2026-11-28 Gap 2 extract evidence module (a118291b)]] — Gap #2: extract evidence module (cve-injector)
+- [[2026-11-28 Release 4.1.0 + deploy (354510b6)]] — Release 4.1.0 + deploy (cve-injector)
 
 ## Tickets
 
@@ -47,12 +47,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 107 |
+| Pi | 109 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 11 · unchanged 310 · pruned 0
+- written 13 · unchanged 309 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
