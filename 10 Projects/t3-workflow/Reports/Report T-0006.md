@@ -5,19 +5,19 @@ source: "t3-workflow"
 generated: true
 ---
 
-# T-0006 · Document the release branch rules
+# T-0006 · delete probe
 
 - **Status**: `backlog`
-- **Project**: docs-site
-- **Model profile**: cheap
-- **Priority**: 5
-- **Created**: 2026-11-27T16:42:27.315176+00:00
-- **Updated**: 2026-11-27T16:42:27.315176+00:00
+- **Project**: e2e-loop-1795834852
+- **Model profile**: fast
+- **Priority**: 3
+- **Created**: 2026-11-28T03:56:19.209537+00:00
+- **Updated**: 2026-11-28T03:56:19.209537+00:00
 
 ## Test command
 
 ```bash
-make docs
+true
 ```
 
 ## Evidence and notes
@@ -28,7 +28,7 @@ _no evidence note yet_
 
 | Time | Event | Detail |
 |---|---|---|
-| 2026-11-27T16:42:27 | created | status=backlog profile=cheap |
+| 2026-11-28T03:56:19 | created | status=backlog profile=fast |
 
 ## Links
 
