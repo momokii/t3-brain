@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T09:29:52.644Z"
+updated: "2026-11-28T11:45:24.723Z"
 source: "t3"
 generated: true
 ---
@@ -1516,6 +1516,122 @@ Dokumentasi manual sudah saya perjelas di `docs/verification.md` dan di-commit:
 ```text
 b42a4ab docs: clarify manual POC reproduction
 ```
+
+### 2026-11-28 11:38 · user
+
+$research $implement $verification-before-completion  $code-review  $codebase-design 
+
+sebenernya saya masih akan mencoba untuk implement proofing PoC ini ya, saya ingin memastikan saja pada repo yang sudah dibuatt tersebut untuk semua dokumentasi yang dibuat itu selain best practicecs secara dokumentasi dan lengkap e2e terkait repo poc ini, termasuk diagram, flow, penjelasan konsep shirudo dan juga termasuk apa yang ditawarkan kemudahan di dalam repo ini terkait PoC yang disediakan dan lain sebagainya
+
+nah utamanya adalah saya ingin penjelasan yang doiberikan juga merupakan penjelasan versi awam e2e terkait konsep shirudo ini, jadi lebih ke utamanya adalah saya ingin memberikan repo ini kepada mereka yang merupakan orang tech tapi bukan terlalu dibibdang cybersec dan konsep konsep giniannya gitu, dimana saya pun masih kurang paham juga sebenernya kanm nah didasarkan hal ini saya ingin kamu memastikan terkait dokumentasi  yang dibuat itu sangat proper. Pastikan hal itu ya
+
+no rush no mistakes dan saya akan sambi dengan mencoba PoC secara mandirri
+
+### 2026-11-28 11:40 · assistant
+
+Saya akan menambahkan lapisan dokumentasi “awam” untuk engineer non-security: penjelasan konsep Shirudo, glossary, FAQ, reading paths, dan penjelasan arti output E2E. Fokusnya bukan menambah fitur, tetapi membuat repo ini bisa dipahami dan dijalankan tanpa latar belakang cybersec.
+
+### 2026-11-28 11:41 · assistant
+
+Sekarang saya perbarui README dengan “Who this is for”, “What this repo gives you”, reading paths, desain interface Makefile, dan link ke panduan awam/glossary/FAQ.
+
+### 2026-11-28 11:41 · assistant
+
+Sekarang saya update dokumen teknis supaya menunjuk ke panduan awam, dan menambahkan aturan dokumentasi “general engineer” ke contributing/AGENTS/lint.
+
+### 2026-11-28 11:42 · assistant
+
+Panduan awam, glossary, FAQ, reading paths, dan aturan dokumentasi sudah ditambahkan. Saya cek lint, link, dan apakah masih ada sisa bahasa Indonesia di docs.
+
+### 2026-11-28 11:44 · assistant
+
+E2E PASS lagi setelah penambahan dokumentasi. Saya cek whitespace/staged diff lalu commit.
+
+### 2026-11-28 11:44 · assistant
+
+Dokumentasi awam sudah di-commit. Saya jalankan `make lint` terakhir setelah perubahan kecil dan cek status repo.
+
+### 2026-11-28 11:45 · assistant
+
+## Yang ditambahkan
+
+Saya menambahkan lapisan dokumentasi khusus untuk **engineer tech yang bukan security specialist**:
+
+| File | Isi |
+|---|---|
+| `docs/explained-simply.md` | Penjelasan Shirudo dengan analogi: signed parcel, bouncer, notary, TPM receipt. Menjelaskan problem, cast, flow, arti output, kenapa target harus VM, apa yang dibuktikan/tidak, dan kenapa aman dicoba. |
+| `docs/glossary.md` | Semua istilah: eBPF, LSM, CVE, upatch, operator, target, TPM, attestation, provenance, `SAFE`, `BLOCKED`, `SPLICE_OK`, dll. |
+| `docs/faq.md` | Pertanyaan umum: perlu background security? kenapa Docker + VM? kenapa `UNSUPPORTED`? kenapa `SAFE` sebelum shield? apa arti `verdict: ok`? kenapa `quickstart` error? |
+| `README.md` | Ditambah **Who this is for**, **What this repo gives you**, **Reading paths**, dan **Repository design**. |
+| `docs/architecture.md` | Ditambah arahan “baca versi awam dulu” dan cara membaca ketiga diagram. |
+| `docs/shirudo-context.md` | Ditambah “In one sentence” dan link ke versi awam. |
+| `docs/verification.md` | Ditambah “What you are watching” dalam bahasa sederhana, plus panduan manual lengkap. |
+| `docs/contributing.md` + `AGENTS.md` | Aturan baru: tulis untuk general engineer, definisikan jargon, link glossary, update README + daftar file di `lint.sh`. |
+
+`README` sekarang punya reading path:
+
+- baru kenal Shirudo → `explained-simply` → `glossary` → `verification`
+- siap menjalankan → Quick start → `operations`
+- review security → `security` → `architecture`
+- bikin agent → `agent-workflow` → `contributing`
+- debugging → `troubleshooting` → `operations`
+
+## Yang ditawarkan repo ini
+
+Saya juga menambahkan bagian **What this repo gives you** dan **Repository design**:
+
+- **One-command proof**: `make e2e`.
+- **Reproducible environment**: image Ubuntu 26.04, upstream commit dipin, kernel artifact dipin.
+- **Plain-language guide + glossary + FAQ**.
+- **Diagram**: topologi, trust chain, lifecycle, agent workflow.
+- **Troubleshooting nyata** dari error yang benar-benar kami temui.
+- **Evidence**: `results/e2e-*`.
+- **Small interface, deep implementation**: user hanya perlu beberapa target Makefile; script menyembunyikan Docker/QEMU/Shirudo plumbing. E2E memakai interface yang sama dengan user, jadi test-nya nyata.
+
+## Verifikasi
+
+- `make lint` → **PASS**.
+- `make e2e` → **PASS**:
+  - `SAFE` → `SPLICE_OK`
+  - load → `signed loader accepted`, `measured`
+  - `BLOCKED` → `SPLICE_BLOCKED`
+  - unload → `SAFE` / `SPLICE_OK`
+  - attestation → `verdict: ok`
+- Link checker → **no broken links**.
+- Code fence checker → **balanced**.
+- Scan kata Indonesia di `README`, `docs`, `examples`, `lab` → **none**.
+- `git diff --check` → clean.
+- Commit:
+  - `b29423a` — repo POC
+  - `b42a4ab` — manual reproduction clarification
+  - `98a2345` — plain-language guide + glossary
+- Working tree clean, belum push.
+
+## Code review
+
+### Standards
+
+- Tidak ada hard violation.
+- `make lint` mencakup `bash -n`, shellcheck via Docker, keberadaan file dokumentasi wajib, dan secret scan.
+- Tidak ada broken link, fence tidak seimbang, atau sisa bahasa Indonesia.
+- Judgement call:
+  - README sekarang ~230 baris; masih wajar untuk repo lab karena berfungsi sebagai index, detail ada di `docs/`.
+  - Ada duplikasi ringan antara README, `explained-simply`, `architecture`, dan `verification`; ini disengaja karena audiensnya berbeda.
+  - Tidak ada CI workflow; E2E butuh KVM dan privileged Docker, jadi jalur yang benar adalah `make e2e` lokal. Ini didokumentasikan.
+
+### Spec
+
+- Penjelasan awam end-to-end: ✅
+- Diagram dan flow: ✅
+- Konsep Shirudo: ✅
+- Kemudahan repo/PoC: ✅
+- E2E proper: ✅ PASS
+- Dokumentasi English: ✅
+- Error `UNSUPPORTED` dan `quickstart` vs `quickstart2`: ✅ dijelaskan di FAQ, verification, troubleshooting.
+
+Tidak ada requirement yang hilang, tidak ada scope creep, tidak ada implementasi yang salah. **Worst issue:** tidak ada blocker; satu-satunya gap material adalah panduan manual yang belum menjelaskan sysctl/load, dan itu sudah dip
+
+… (dipotong, 4690 karakter)
 
 
 ## Links

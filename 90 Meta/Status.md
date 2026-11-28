@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 18:30 WIB by `tools/watch.py`.
+Updated 2026-11-28 18:45 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -24,15 +24,14 @@ Updated 2026-11-28 18:30 WIB by `tools/watch.py`.
 |---|---|
 | `cancelled` | 2 |
 | `completed` | 249 |
-| `failed` | 22 |
+| `failed` | 23 |
 | `interrupted` | 4 |
-| `running` | 2 |
+| `running` | 1 |
 | `unknown` | 37 |
 
 Running now:
 
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
-- [[2026-11-28 Research answering a waiting thread and timezone display (4169f151)]] — Research: answering a waiting thread and timezone display (t3-workflow)
 
 ## Tickets
 
@@ -52,6 +51,6 @@ Pending approvals: **0**
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 12 · unchanged 312 · pruned 0
+- written 11 · unchanged 313 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
