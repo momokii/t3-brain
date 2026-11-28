@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T15:35:11.197Z"
+updated: "2026-11-28T15:59:36.187Z"
 source: "t3"
 generated: true
 ---
@@ -2542,6 +2542,150 @@ Saya juga menambahkan dua diagram terakhir:
 Jadi: **dokumentasi sudah lengkap; repo public siap dipakai; satu-satunya “belum” adalah multi-VM E2E yang d
 
 … (dipotong, 4033 karakter)
+
+### 2026-11-28 15:52 · user
+
+$code-review semuanya sudah didasarkan pada data source yang valid bukan?
+
+### 2026-11-28 15:53 · assistant
+
+Saya audit sitasi: semua URL eksternal, marker sumber, dan klaim yang sebenarnya inference. Saya juga akan perbaiki marker yang terlalu percaya diri.
+
+### 2026-11-28 15:53 · user
+
+sebenernya termasuk use case peenggunaannya juga ya didasarkan pada data validnya apa, maksudnya kira kira ini bergugna untuk apa dan ttermasuk jika ada batasan surface pengamannya itu gimana juga bisa dijelaskan dedngan proper pastikan hal itu
+
+### 2026-11-28 15:54 · assistant
+
+Saya akan menambahkan satu dokumen khusus **use cases + security boundaries/limits**: untuk apa Shirudo berguna menurut dokumentasi resmi, kapan tidak cocok, dan apa yang bisa menembus/membatasinya. Saya verifikasi ke halaman “Who is Shirudo for”, security model, threat model, contoh paket, dan interoperability.
+
+### 2026-11-28 15:55 · assistant
+
+Saya akan menambahkan dokumen **use cases + security boundaries** yang menjawab: Shirudo berguna untuk apa (berdasarkan “Who is Shirudo for”), contoh nyata, kapan tidak cocok, apa yang dilindungi, apa yang bisa menembusnya, dan di mana batas permukaan keamanannya.
+
+### 2026-11-28 15:56 · assistant
+
+Dokumen use cases/security boundaries sudah ditulis. Saya tautkan dari README, explained-simply, using, security, end-to-end, FAQ, dan lint. Saya juga rapikan satu baris agar tidak mengklaim hypervisor tanpa sumber eksplisit.
+
+### 2026-11-28 15:57 · assistant
+
+Sumber eksternal di dokumen baru semuanya HTTP 200, anchor dan link internal bersih. Saya jalankan lint + E2E terakhir, lalu commit/push.
+
+### 2026-11-28 15:59 · assistant
+
+Ya — **untuk klaim produk, semua sudah diarahkan ke sumber resmi**. Tapi ada nuansa penting: tidak semua kalimat adalah “fakta produk”; sebagian adalah rekomendasi operasional dan sengaja ditandai `[inference]`.
+
+Saya juga menambahkan dokumen baru: **`docs/use-cases-and-security-boundaries.md`**  
+<https://github.com/momokii/shirudo-poc/blob/main/docs/use-cases-and-security-boundaries.md>
+
+## Source audit
+
+Yang saya verifikasi:
+
+- **34 URL eksternal** di README/docs/lab dicek: **semua HTTP 200**.
+- Klaim produk memakai:
+  - `[docs]` — dokumentasi resmi `docs.shirudo.dev`
+  - `[repo]` — source code, `AGENTS.md`, skill, LICENSE upstream
+  - `[docs:openai]` — pengumuman OpenAI, hanya sebagai konteks
+  - `[inference]` — rekomendasi/kesimpulan, bukan jaminan produk
+- Halaman resmi yang dipakai antara lain:
+  - Who is Shirudo for
+  - Security model
+  - Threat model
+  - System requirements
+  - Hardening checklist
+  - Interoperability
+  - Deployment checklist
+  - Scalability / Overhead
+  - Install / Operator and target
+  - Upatch concepts / examples
+- Lisensi dicek langsung: **BSD-2-Clause**, BPF dual BSD/GPL `[repo]`.
+- Hierarki sumber dijelaskan: **kode + `Documentation/` upstream authoritative**; announcement bukan kontrak teknis; `[inference]` bukan klaim produk.
+
+Jadi:
+
+- **Klaim produk:** berbasis sumber resmi.
+- **Rekomendasi environment/public cloud/Kubernetes/edge, golden image, vTPM unik, multi-VM:** sebagian `[inference]` dan sudah ditandai.
+- **Multi-VM E2E:** dokumentasi bersumber, tetapi lab E2E masih satu VM; belum ada eksekusi multi-VM.
+
+## Isi dokumen baru
+
+### Use cases resmi
+
+| Pengguna | Kegunaan |
+|---|---|
+| Fleet/platform | CVE stopgap, hardening, sandbox container/Pod, observability |
+| Security team | Visibilitas kernel/userspace, mitigasi, telemetry, TPM evidence |
+| Embedded/edge | Device jarang reboot, static binary, ML-DSA-87 |
+| Upatch author | BPF C, CO-RE, hook, agent-assisted authoring |
+| Workload containment | Batasi program/file/host untuk container, Pod, LLM agent |
+| Security reviewer | Security/threat model, attestation offline |
+
+### Batasan / “not a fit”
+
+- Belum ada release/compatibility promise.
+- Butuh kernel bpf-next + patch, TPM 2.0, UKI `systemd-stub`, dracut.
+- BPF agent/CNI/tracing tidak bisa jalan di target enforcing.
+- Tidak ada fleet inventory, push channel, remote management.
+- Satu instance per host.
+- Bukan attack detector, signature DB, vulnerability scanner, kernel update replacement, fleet manager, atau sidecar aplikasi.
+
+### Security boundary
+
+Diagram baru menunjukkan:
+
+```text
+Upstream code/docs → operator host/key → registry → target boot/kernel/TPM → app
+```
+
+Tabel “protect vs limit” dari security model resmi:
+
+- hanya signed BPF yang masuk;
+- enforcement tetap terpasang;
+- hanya Shirudo yang mengubah state;
+- setiap perubahan diukur TPM;
+- verifier bisa memeriksa evidence;
+- upaya pelanggaran tercatat;
+- konten yang dikirim terautentikasi.
+
+Dan limitnya:
+
+- artifact yang pernah ditandatangani key bisa dimuat;
+- in-kernel/classic BPF di luar gate;
+- offline write bisa melewati seal;
+- initial enrollment percaya initrd; config PCR tidak dijaga;
+- registry bisa withhold/replay;
+- telemetry adalah pengakuan target sendiri;
+- verifier harus pin key/binding/expected state.
+
+### Yang bisa menembus
+
+- kernel exploit atau module bertanda tangan trusted key;
+- signing key/operator host compromise;
+- boot chain/firmware compromise;
+- registry replay/withhold;
+- root command interface — root bisa menjalankan runtime binary, semua perubahan tetap diukur;
+- aplikasi tetap bisa diserang sesuai aturan yang diizinkan;
+- signature bukan bukti correctness.
+
+### Attack surface
+
+Dijelaskan apa yang **berkurang**:
+
+- tanpa daemon/listening socket;
+- pull-based, tanpa push/SSH;
+- tanpa fleet control plane;
+- signed admission;
+- runtime/config image immutable.
+
+Dan apa yang **tetap ada**:
+
+- custom kernel + patches (TCB lebih besar);
+- BPF LSM guards;
+- root command interface;
+- operator key/host
+
+… (dipotong, 5121 karakter)
 
 
 ## Links
