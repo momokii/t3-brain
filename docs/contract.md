@@ -138,6 +138,8 @@ brain get <thread-id> --json           # T3 thread
 brain get T-0001 --json                # ticket; ambiguous -> exit 2 + candidates
 brain search "build cache" --json --limit 20
 brain recent 10 --json
+brain list --json                      # all notes, no bodies
+brain graph --json                     # nodes, edges, unresolved links
 ```
 
 `get --json` returns:
@@ -150,7 +152,20 @@ brain recent 10 --json
 
 `search --json` returns an array of `{path, basename, line, snippet, frontmatter}`.
 `recent --json` returns an array of the same note objects as `get`.
-Paths are relative to the vault root.
+`list --json` returns `{path, basename, type, title, project, zone, generated, updated,
+modified, size}` rows. `graph --json` returns:
+
+```json
+{"version": 1,
+ "nodes": [{"id": "10 Projects/x/…", "label": "…", "type": "thread",
+            "project": "x", "zone": "10 Projects", "generated": true, "degree": 3}],
+ "edges": [{"source": "…", "target": "…"}],
+ "unresolved": [{"target": "missing", "count": 1}],
+ "stats": {"nodes": 361, "edges": 373, "unresolved": 0}}
+```
+
+Paths are relative to the vault root. The graph is undirected for display: an edge is one
+resolvable wikilink, and `degree` counts both directions.
 
 Resolution order for `get`: exact path, exact basename/id/thread id/ticket id (case-insensitive),
 then a ticket suffix. The suffix rule is limited to a `T-<digits>` reference, because its only purpose is

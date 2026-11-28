@@ -92,7 +92,7 @@ validation.
 ## 6. Verification performed with this change
 
 ```text
-make test                    52 tests OK
+make test                    54 tests OK
 make check                   361 notes, 0 errors
 brain put (temp vault)       create + JSON result
 brain put same source_id     updated same path, created=false

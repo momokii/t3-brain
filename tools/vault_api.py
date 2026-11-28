@@ -34,7 +34,7 @@ TOOLS = Path(__file__).resolve().parent
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
-from check_vault import SECRET, check as check_vault  # noqa: E402
+from check_vault import LINK, SECRET, check as check_vault, looks_like_link, prose_only  # noqa: E402
 from frontmatter import parse_note, render_frontmatter  # noqa: E402
 from locking import locked  # noqa: E402
 
@@ -380,6 +380,88 @@ class Vault:
             if len(hits) >= limit:
                 break
         return hits
+
+    def summaries(self) -> list[dict[str, Any]]:
+        """Cheap list rows for a notes index: no body, one stat per file."""
+        rows = []
+        for note in self.notes():
+            data = note.frontmatter
+            stat = note.path.stat()
+            parts = note.path.relative_to(self.path).parts
+            rows.append({
+                "path": note.path.relative_to(self.path).as_posix(),
+                "basename": note.basename,
+                "type": str(data.get("type") or "note"),
+                "title": str(data.get("title") or note.basename),
+                "project": str(data.get("project") or ""),
+                "zone": parts[0] if len(parts) > 1 else "root",
+                "generated": str(data.get("generated")).lower() == "true",
+                "updated": str(data.get("updated") or ""),
+                "modified": datetime.fromtimestamp(stat.st_mtime, timezone.utc)
+                .replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+                "size": stat.st_size,
+            })
+        return rows
+
+    def graph(self) -> dict[str, Any]:
+        """Nodes are notes; edges are resolvable wikilinks. Code examples are not links."""
+        notes = self.notes()
+        by_stem: dict[str, Note] = {}
+        by_path: dict[str, Note] = {}
+        for note in notes:
+            by_stem[note.basename.casefold()] = note
+            relative = note.path.relative_to(self.path).with_suffix("").as_posix()
+            by_path[relative.casefold()] = note
+
+        edges: set[tuple[str, str]] = set()
+        unresolved: dict[str, int] = {}
+        for note in notes:
+            source = note.path.relative_to(self.path).as_posix()
+            for target in LINK.findall(prose_only(note.body)):
+                target = target.strip()
+                if not target or target.startswith(("http://", "https://")):
+                    continue
+                if not looks_like_link(target):
+                    continue
+                plain = target[:-3] if target.lower().endswith(".md") else target
+                key = plain.casefold()
+                hit = by_path.get(key)
+                if hit is None and "/" in key:
+                    hit = by_stem.get(key.rsplit("/", 1)[1])
+                if hit is None:
+                    hit = by_stem.get(key)
+                if hit is None:
+                    unresolved[target] = unresolved.get(target, 0) + 1
+                    continue
+                edges.add((source, hit.path.relative_to(self.path).as_posix()))
+
+        nodes = []
+        degree: dict[str, int] = {}
+        for source, target in edges:
+            degree[source] = degree.get(source, 0) + 1
+            degree[target] = degree.get(target, 0) + 1
+        for note in notes:
+            relative = note.path.relative_to(self.path).as_posix()
+            data = note.frontmatter
+            nodes.append({
+                "id": relative,
+                "label": note.basename,
+                "type": str(data.get("type") or "note"),
+                "project": str(data.get("project") or ""),
+                "zone": relative.split("/", 1)[0] if "/" in relative else "root",
+                "generated": str(data.get("generated")).lower() == "true",
+                "degree": degree.get(relative, 0),
+            })
+        return {
+            "version": 1,
+            "nodes": nodes,
+            "edges": [{"source": source, "target": target}
+                      for source, target in sorted(edges)],
+            "unresolved": [{"target": target, "count": count}
+                           for target, count in sorted(unresolved.items())],
+            "stats": {"nodes": len(nodes), "edges": len(edges),
+                      "unresolved": sum(unresolved.values())},
+        }
 
     def recent(self, limit: int = 10) -> list[Note]:
         notes = [n for n in self.notes() if n.frontmatter.get("type") == "thread"]

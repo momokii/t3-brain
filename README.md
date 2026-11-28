@@ -231,6 +231,8 @@ brain recent 10           # newest thread notes with status and project
 brain search rendang      # case-insensitive search across notes
 brain thread 72b322c1     # a thread by id or title, head of the note
 brain ticket T-0001       # the ticket note
+brain list --json         # one row per note, for an index
+brain graph --json        # nodes + resolvable wikilinks, for a graph view
 brain path                # vault path, for tools that need a file
 ```
 
@@ -241,8 +243,8 @@ ln -sfn ~/brain/bin/brain ~/.local/bin/brain
 ```
 
 It reads Markdown only — no database, no network — so lookup works when T3 is down and on any machine with a
-clone. `BRAIN_VAULT` overrides the vault location. Machine callers add `--json` to `get`, `search` and
-`recent`.
+clone. `BRAIN_VAULT` overrides the vault location. Machine callers add `--json` to `get`, `search`,
+`recent`, `list` and `graph`.
 
 ## Integration contract
 

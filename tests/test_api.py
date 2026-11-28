@@ -174,6 +174,29 @@ class VaultApiTests(unittest.TestCase):
             self.vault.put(self.payload())
         self.assertEqual(list(outside.glob("*.md")), [])
 
+    def test_list_and_graph_expose_notes_and_resolvable_links(self) -> None:
+        target = self.vault.put(self.payload(title="Graph target", source_id="target"))
+        source = self.vault.put(self.payload(title="Graph source", source_id="source",
+                                             body="[[Graph target]]\n\n```\n[[Missing]]\n```\n"))
+        rows = self.vault.summaries()
+        self.assertEqual(len(rows), 2)
+        graph = self.vault.graph()
+        self.assertEqual(graph["stats"]["nodes"], 2)
+        self.assertEqual(graph["stats"]["edges"], 1)
+        self.assertEqual(graph["stats"]["unresolved"], 0)
+        edge = graph["edges"][0]
+        self.assertEqual(edge["source"], source.note.path.relative_to(self.root).as_posix())
+        self.assertEqual(edge["target"], target.note.path.relative_to(self.root).as_posix())
+        self.assertEqual(graph["nodes"][0]["zone"], "00 Inbox")
+
+    def test_graph_reports_an_unresolved_link_without_creating_a_node(self) -> None:
+        vault_api.atomic_write(
+            self.root / "00 Inbox" / "Dangling.md",
+            '---\ntype: "note"\ntitle: "Dangling"\n---\n\n[[Nowhere]]\n')
+        graph = self.vault.graph()
+        self.assertEqual(graph["stats"]["nodes"], 1)
+        self.assertEqual(graph["stats"]["unresolved"], 1)
+
     def test_concurrent_writers_serialise_on_the_lock(self) -> None:
         context = multiprocessing.get_context("fork")
         bodies = ["first writer\n", "second writer\n"]

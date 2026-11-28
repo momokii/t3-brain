@@ -6,6 +6,8 @@
     brain search <text>          case-insensitive search across notes
     brain thread <id|text>       find a thread by id, title or basename
     brain ticket <T-0001>        print a ticket note
+    brain list                   one row per note, for a notes index
+    brain graph                  notes and resolvable wikilinks as JSON
     brain get <ref>              one note by path, id, thread, ticket or basename
     brain put                    create/update a tool-owned note from JSON on stdin
     brain path                   print the vault path
@@ -147,6 +149,34 @@ def cmd_ticket(argv: list[str]) -> int:
     return 0
 
 
+def cmd_list(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="brain list")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    rows = Vault(VAULT).summaries()
+    if args.json:
+        emit_json(rows)
+        return 0
+    for row in rows:
+        print(f"{row['path']}  [{row['type']}]  {row['title']}")
+    return 0
+
+
+def cmd_graph(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="brain graph")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    graph = Vault(VAULT).graph()
+    if args.json:
+        emit_json(graph)
+        return 0
+    print(f"nodes={graph['stats']['nodes']} edges={graph['stats']['edges']} "
+          f"unresolved={graph['stats']['unresolved']}")
+    for node in sorted(graph["nodes"], key=lambda n: n["degree"], reverse=True)[:10]:
+        print(f"  {node['degree']:3}  {node['id']}")
+    return 0
+
+
 def cmd_get(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="brain get")
     parser.add_argument("ref")
@@ -222,7 +252,8 @@ def main() -> int:
     command, argv = sys.argv[1], sys.argv[2:]
     table = {
         "status": cmd_status, "recent": cmd_recent, "search": cmd_search,
-        "thread": cmd_thread, "ticket": cmd_ticket, "get": cmd_get, "put": cmd_put,
+        "thread": cmd_thread, "ticket": cmd_ticket, "list": cmd_list,
+        "graph": cmd_graph, "get": cmd_get, "put": cmd_put,
         "path": lambda _: (print(VAULT), 0)[1],
     }
     handler = table.get(command)
