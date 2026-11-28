@@ -12,8 +12,9 @@ Workspace: `/home/kelanach/brain`
 
 ## Threads
 
-- [[2026-11-28 Brain Research (dc80cd16)]] — `running`
+- [[2026-11-28 Review T-0003 Brain Research (c033f178)]] — `completed`
+- [[2026-11-28 Brain Research (dc80cd16)]] — `completed`
 
 ## Tickets
 
-- [[brain T-0003]] — `in-progress` · Brain Research
+- [[brain T-0003]] — `done` · Brain Research
