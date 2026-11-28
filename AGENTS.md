@@ -30,7 +30,7 @@ Rules for agents editing this vault or its tools. Read `README.md` for usage and
 ## Before committing
 
 ```bash
-make test     # 22 tests
+make test     # 26 tests
 make sync
 make check    # must be 0 errors
 ```

@@ -107,10 +107,15 @@ def cmd_ticket(args: list[str]) -> int:
         print("pakai: brain ticket <T-0001>", file=sys.stderr)
         return 2
     wanted = args[0].upper()
-    for path in notes():
-        if path.stem.upper() == wanted:
-            print(path.read_text())
-            return 0
+    matches = [p for p in notes() if p.stem.split()[-1].upper() == wanted]
+    if len(matches) == 1:
+        print(matches[0].read_text())
+        return 0
+    if len(matches) > 1:
+        print(f"tiket {wanted} ada di beberapa proyek; pilih path:")
+        for path in matches:
+            print(f"  {path.relative_to(VAULT)}")
+        return 2
     print(f"tiket tidak ditemukan: {wanted}")
     return 1
 
