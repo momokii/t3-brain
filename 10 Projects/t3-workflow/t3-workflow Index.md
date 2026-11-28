@@ -12,6 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-28 Standards review Second Brain board (26b86a2c)]] — `running`
+- [[2026-11-28 Spec review Second Brain board (c016590c)]] — `running`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
 - [[2026-11-28 Research answering a waiting thread and timezone display (4169f151)]] — `failed`
 - [[2026-11-28 Research per-card live state and tabbed list UI patterns (f5b1f975)]] — `completed`

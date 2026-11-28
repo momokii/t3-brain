@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T12:55:36.266Z"
+updated: "2026-11-28T13:14:59.484Z"
 source: "t3"
 generated: true
 ---
@@ -1789,6 +1789,80 @@ Kelana Chandra Helyandika <kelanachandra7@gmail.com>
 Kalau repo ini akan dipublikasikan dan kamu tidak ingin email itu terlihat, kita perlu menulis ulang author 
 
 … (dipotong, 4605 karakter)
+
+### 2026-11-28 13:13 · user
+
+jadi pada dasarnya make e2e kan jalankan docker kan? btw berikan rekomendasi dedscription untuk github repo untuk repo ini ya
+
+### 2026-11-28 13:14 · assistant
+
+Ya — betul, tapi lebih tepatnya:
+
+```text
+make e2e (host) → scripts/e2e.sh → docker run/start + docker exec → container → QEMU guest
+```
+
+Jadi **`make e2e` bukan berjalan di dalam Docker**; ia adalah perintah di host yang **mengendalikan Docker**. Build, QEMU, proof, dan attestation dieksekusi di container/guest. Kalau Docker daemon mati atau `/dev/kvm` tidak tersedia, `make e2e` gagal.
+
+## Rekomendasi GitHub description
+
+**Pilihan utama (paling seimbang):**
+
+> Reproducible Docker + QEMU lab for Shirudo: boot a bpf-next target, load a signed upatch, demonstrate the CVE-2026-31431 shield, and verify TPM evidence.
+
+**Versi lebih pendek:**
+
+> Beginner-friendly Shirudo PoC lab: signed eBPF upatches, CVE-2026-31431 proof, and TPM attestation in Docker + QEMU.
+
+**Versi lebih teknis:**
+
+> Dockerized Shirudo proof-of-concept: bpf-next guest, signed upatch loader, CVE-2026-31431 reproducer, and offline TPM attestation.
+
+**Versi Indonesia (kalau targetnya audiens lokal):**
+
+> Lab PoC Shirudo yang reproducible: target bpf-next di QEMU, upatch bertanda tangan, mitigasi CVE-2026-31431, dan verifikasi evidence TPM.
+
+Saya sarankan pakai **versi utama** karena menyebut Docker, QEMU, bpf-next, signed upatch, CVE, dan TPM tanpa mengklaim proteksi produksi.
+
+## Topics yang disarankan
+
+```text
+shirudo
+ebpf
+bpf
+bpf-lsm
+linux-kernel
+live-patching
+linux-security
+security
+tpm
+attestation
+docker
+qemu
+poc
+reproducible-labs
+cve-2026-31431
+```
+
+## Tagline untuk README / social preview
+
+> Signed eBPF patches for a running kernel — a hands-on Shirudo lab.
+
+Atau:
+
+> A reproducible, beginner-friendly Shirudo proof-of-concept lab.
+
+## Saran nama repo
+
+Kalau belum ditentukan:
+
+```text
+shirudo-poc-lab
+```
+
+Nama ini langsung menjelaskan bahwa isinya **lab PoC**, bukan implementasi produksi Shirudo.
+
+**Catatan:** untuk field “Website” di GitHub, sebaiknya kosongkan atau arahkan ke dokumentasi upstream `https://docs.shirudo.dev/` sebagai referensi—bukan ke repo ini, karena repo ini bukan situs resmi Shirudo.
 
 
 ## Links
