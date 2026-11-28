@@ -284,10 +284,12 @@ class ExportTests(unittest.TestCase):
         # filename are valid targets too. None of them may count as a broken link.
         (self.fx.vault / "Linked Note.md").write_text("# Target\n")
         (self.fx.vault / "diagram.png").write_bytes(b"\x89PNG\r\n")
+        (self.fx.vault / "assets").mkdir()
+        (self.fx.vault / "assets/diagram.png").write_bytes(b"\x89PNG\r\n")
         (self.fx.vault / "Source Note.md").write_text(
             "[[Linked Note]] [[Linked Note.md]] [[Linked Note#heading]] "
             "[[10 Projects/Linked Note]] [[10 Projects/Linked Note.md]] "
-            "[[diagram.png]] [[#local heading]]\n"
+            "[[diagram.png]] [[assets/diagram.png]] [[#local heading]]\n"
         )
         errors, _ = self.check_mod.check(self.fx.vault)
         self.assertEqual(errors, [])
