@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import check_vault  # noqa: E402
 import sync_t3  # noqa: E402
+from locking import locked  # noqa: E402
 
 HOME = Path.home()
 SERVICES = ("t3-bridge", "t3-watcher", "t3-board", "t3-wa-notify", "t3-backup.timer")
@@ -282,23 +283,24 @@ def main() -> int:
         print(f"vault tidak ada: {vault}")
         return 2
 
-    stats = None
-    if not args.no_sync:
-        stats = sync_t3.sync(vault, None, args.limit, dry_run=False)
-    status_path = write_status(vault, t3_activity(), ticket_activity(), harness_activity(), stats)
-    print(f"status: {status_path}")
-    problems = verify_vault(vault)
-    if problems:
-        for problem in problems[:20]:
-            print(f"ERROR {problem}")
-        print(f"{len(problems)} masalah; commit dilewati")
-        return 1
-    if args.commit:
-        ok, message = commit(vault, args.push)
-        print(f"git: {message}")
-        if not ok:
+    with locked(vault):
+        stats = None
+        if not args.no_sync:
+            stats = sync_t3.sync(vault, None, args.limit, dry_run=False, lock=False)
+        status_path = write_status(vault, t3_activity(), ticket_activity(), harness_activity(), stats)
+        print(f"status: {status_path}")
+        problems = verify_vault(vault)
+        if problems:
+            for problem in problems[:20]:
+                print(f"ERROR {problem}")
+            print(f"{len(problems)} masalah; commit dilewati")
             return 1
-    return 0
+        if args.commit:
+            ok, message = commit(vault, args.push)
+            print(f"git: {message}")
+            if not ok:
+                return 1
+        return 0
 
 
 if __name__ == "__main__":

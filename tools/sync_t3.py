@@ -26,6 +26,13 @@ from datetime import datetime, timezone
 from urllib.parse import unquote
 from pathlib import Path
 
+TOOLS = Path(__file__).resolve().parent
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+
+from frontmatter import render_frontmatter as frontmatter  # noqa: E402
+from locking import locked  # noqa: E402
+
 HOME = Path.home()
 T3_DB = Path(os.environ.get("T3_DB", HOME / ".t3/userdata/statev2.sqlite"))
 TICKETS_DB = Path(os.environ.get("T3_TICKETS_DB", HOME / ".local/state/t3-workflow/tickets.sqlite"))
@@ -50,21 +57,6 @@ def short_id(thread_id: str) -> str:
     tail = decoded.split(":")[-1].split("/")[-1]
     clean = re.sub(r"[^0-9a-zA-Z-]", "", tail)
     return (clean or decoded[-8:])[:8]
-
-
-def frontmatter(data: dict) -> str:
-    lines = ["---"]
-    for key, value in data.items():
-        if value is None or value == "":
-            continue
-        if isinstance(value, bool):
-            lines.append(f"{key}: {'true' if value else 'false'}")
-        elif isinstance(value, (int, float)):
-            lines.append(f"{key}: {value}")
-        else:
-            lines.append(f"{key}: {json.dumps(str(value), ensure_ascii=False)}")
-    lines.append("---")
-    return "\n".join(lines)
 
 
 def is_generated(path: Path) -> bool:
@@ -359,7 +351,16 @@ def report_note(path: Path, ticket: dict | None = None, project_index: str = "")
 
 
 def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
-         purge: bool = False) -> dict:
+         purge: bool = False, lock: bool = True) -> dict:
+    """Full export. Holds the writer lock so an ingest cannot interleave a render+commit."""
+    if not lock:
+        return _sync(vault, project_filter, limit, dry_run, purge)
+    with locked(vault):
+        return _sync(vault, project_filter, limit, dry_run, purge)
+
+
+def _sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
+          purge: bool = False) -> dict:
     stats = {"written": 0, "unchanged": 0, "skipped_manual": [], "projects": 0, "threads": 0, "tickets": 0, "reports": 0}
     con = t3_connection()
     projects = t3_projects(con) if con else []

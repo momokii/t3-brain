@@ -1,123 +1,213 @@
 #!/usr/bin/env python3
-"""Query the brain vault from any harness, without knowing the layout.
+"""Query and ingest the brain vault without knowing its layout.
 
-    brain status            the generated status note
-    brain recent [n]        newest thread notes
-    brain search <text>     case-insensitive search across notes
-    brain thread <id|text>  find a thread note by id or title
-    brain ticket <T-0001>   print a ticket note
-    brain path              print the vault path
+    brain status                 the generated status note
+    brain recent [n]             newest thread notes
+    brain search <text>          case-insensitive search across notes
+    brain thread <id|text>       find a thread by id, title or basename
+    brain ticket <T-0001>        print a ticket note
+    brain get <ref>              one note by path, id, thread, ticket or basename
+    brain put                    create/update a tool-owned note from JSON on stdin
+    brain path                   print the vault path
+
+Machine callers add --json. `brain put` accepts the contract payload described in
+docs/contract.md and exists so no external tool writes Markdown by hand.
 """
 
 from __future__ import annotations
 
+import argparse
+import json
 import os
-import re
+import subprocess
 import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from vault_api import AmbiguousError, Note, Vault, VaultError  # noqa: E402
 
 VAULT = Path(os.environ.get("BRAIN_VAULT", Path.home() / "brain"))
 
 
-def notes() -> list[Path]:
-    return [p for p in VAULT.rglob("*.md") if ".git" not in p.parts]
+def relative(note: Note) -> str:
+    return str(note.path.relative_to(VAULT))
 
 
-def frontmatter(path: Path) -> dict[str, str]:
-    text = path.read_text(errors="replace")
-    if not text.startswith("---\n"):
-        return {}
-    end = text.find("\n---", 4)
-    if end < 0:
-        return {}
-    data = {}
-    for line in text[4:end].splitlines():
-        key, sep, value = line.partition(":")
-        if sep:
-            data[key.strip()] = value.strip().strip('"')
+def note_payload(note: Note) -> dict:
+    data = note.as_dict()
+    data["path"] = relative(note)
     return data
 
 
-def cmd_status(_: list[str]) -> int:
+def emit_json(value) -> None:
+    print(json.dumps(value, ensure_ascii=False, indent=2))
+
+
+def cmd_status(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="brain status")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
     target = VAULT / "90 Meta/Status.md"
     if not target.exists():
-        print("Status.md belum ada; jalankan tools/watch.py")
+        print("Status.md belum ada; jalankan tools/watch.py", file=sys.stderr)
         return 1
-    print(target.read_text())
+    text = target.read_text()
+    if args.json:
+        emit_json({"path": "90 Meta/Status.md", "text": text})
+    else:
+        print(text)
     return 0
 
 
-def cmd_recent(args: list[str]) -> int:
-    count = int(args[0]) if args and args[0].isdigit() else 10
-    threads = [p for p in notes() if frontmatter(p).get("type") == "thread"]
-    threads.sort(key=lambda p: p.name, reverse=True)
-    for path in threads[:count]:
-        data = frontmatter(path)
-        print(f"{path.stem}  [{data.get('status','?')}]  {data.get('project','')}")
+def cmd_recent(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="brain recent")
+    parser.add_argument("count", nargs="?", type=int, default=10)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    notes = Vault(VAULT).recent(args.count)
+    if args.json:
+        emit_json([note_payload(note) for note in notes])
+        return 0
+    for note in notes:
+        data = note.frontmatter
+        print(f"{note.basename}  [{data.get('status', '?')}]  {data.get('project', '')}")
     return 0
 
 
-def cmd_search(args: list[str]) -> int:
-    if not args:
-        print("pakai: brain search <teks>", file=sys.stderr)
-        return 2
-    needle = " ".join(args).lower()
-    hits = 0
-    for path in sorted(notes()):
-        for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
-            if needle in line.lower():
-                print(f"{path.relative_to(VAULT)}:{number}: {line.strip()[:160]}")
-                hits += 1
-                if hits >= 20:
-                    return 0
-                break
+def cmd_search(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="brain search")
+    parser.add_argument("text", nargs="+")
+    parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    hits = Vault(VAULT).search(" ".join(args.text), args.limit)
+    if args.json:
+        emit_json([hit.as_dict() | {"path": str(hit.note.path.relative_to(VAULT))}
+                   for hit in hits])
+        return 0
     if not hits:
-        print(f"tidak ada hasil untuk {needle!r}")
+        print(f"tidak ada hasil untuk {' '.join(args.text)!r}")
         return 1
+    for hit in hits:
+        print(f"{relative(hit.note)}:{hit.line}: {hit.snippet}")
     return 0
 
 
-def cmd_thread(args: list[str]) -> int:
-    if not args:
-        print("pakai: brain thread <thread-id|judul>", file=sys.stderr)
-        return 2
-    needle = " ".join(args).lower()
-    matches = []
-    for path in notes():
-        data = frontmatter(path)
-        if data.get("type") != "thread":
-            continue
-        if needle in data.get("thread_id", "").lower() or needle in path.stem.lower():
-            matches.append((path, data))
-    if not matches:
-        print(f"thread tidak ditemukan: {needle!r}")
+def cmd_thread(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="brain thread")
+    parser.add_argument("needle", nargs="+")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    needle = " ".join(args.needle).casefold()
+    notes = [n for n in Vault(VAULT).notes()
+             if n.frontmatter.get("type") == "thread"
+             and (needle in str(n.frontmatter.get("thread_id", "")).casefold()
+                  or needle in n.basename.casefold())]
+    if not notes:
+        print(f"thread tidak ditemukan: {needle!r}", file=sys.stderr)
         return 1
-    for path, data in matches[:5]:
-        print(f"# {path.relative_to(VAULT)}")
+    if args.json:
+        emit_json([note_payload(note) for note in notes[:5]])
+        return 0
+    for note in notes[:5]:
+        data = note.frontmatter
+        print(f"# {relative(note)}")
         print(f"thread_id: {data.get('thread_id')}")
         print(f"status: {data.get('status')} · project: {data.get('project')}")
         print()
-        print("\n".join(path.read_text().splitlines()[:40]))
+        print("\n".join(note.path.read_text().splitlines()[:40]))
         print()
     return 0
 
 
-def cmd_ticket(args: list[str]) -> int:
-    if not args:
-        print("pakai: brain ticket <T-0001>", file=sys.stderr)
-        return 2
-    wanted = args[0].upper()
-    matches = [p for p in notes() if p.stem.split()[-1].upper() == wanted]
-    if len(matches) == 1:
-        print(matches[0].read_text())
-        return 0
+def cmd_ticket(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="brain ticket")
+    parser.add_argument("ticket")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    matches = Vault(VAULT).tickets(args.ticket)
+    if not matches:
+        print(f"tiket tidak ditemukan: {args.ticket.upper()}", file=sys.stderr)
+        return 1
     if len(matches) > 1:
-        print(f"tiket {wanted} ada di beberapa proyek; pilih path:")
-        for path in matches:
-            print(f"  {path.relative_to(VAULT)}")
+        if args.json:
+            emit_json([note_payload(note) for note in matches])
+        else:
+            print(f"tiket {args.ticket.upper()} ada di beberapa proyek; pilih path:")
+            for note in matches:
+                print(f"  {relative(note)}")
         return 2
-    print(f"tiket tidak ditemukan: {wanted}")
-    return 1
+    if args.json:
+        emit_json(note_payload(matches[0]))
+    else:
+        print(matches[0].path.read_text())
+    return 0
+
+
+def cmd_get(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="brain get")
+    parser.add_argument("ref")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        note = Vault(VAULT).get(args.ref)
+    except AmbiguousError as error:
+        if args.json:
+            emit_json({"error": "ambiguous", "ref": args.ref,
+                       "candidates": [str(path.relative_to(VAULT)) for path in error.candidates]})
+        else:
+            print(f"{args.ref!r} cocok dengan beberapa catatan:", file=sys.stderr)
+            for path in error.candidates:
+                print(f"  {path.relative_to(VAULT)}", file=sys.stderr)
+        return 2
+    except VaultError as error:
+        print(str(error), file=sys.stderr)
+        return 1
+    if args.json:
+        emit_json(note_payload(note))
+    else:
+        print(f"# {relative(note)}")
+        for key, value in note.frontmatter.items():
+            print(f"{key}: {value}")
+        print()
+        print(note.body.rstrip())
+    return 0
+
+
+def cmd_put(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="brain put")
+    parser.add_argument("--zone", default="00 Inbox")
+    parser.add_argument("--commit", action="store_true")
+    parser.add_argument("--push", action="store_true")
+    parser.add_argument("--file", type=Path)
+    args = parser.parse_args(argv)
+    if args.file:
+        raw = args.file.read_text(encoding="utf-8")
+    else:
+        if sys.stdin.isatty():
+            print("kirim payload JSON lewat stdin atau --file", file=sys.stderr)
+            return 2
+        raw = sys.stdin.read()
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as error:
+        print(f"JSON tidak valid: {error}", file=sys.stderr)
+        return 2
+    try:
+        result = Vault(VAULT).put(payload, zone=args.zone,
+                                  commit=args.commit or args.push, push=args.push)
+    except VaultError as error:
+        emit_json({"ok": False, "error": str(error),
+                   "path": str(error.path.relative_to(VAULT)) if error.path else None})
+        return 1
+    except (OSError, subprocess.SubprocessError) as error:
+        emit_json({"ok": False, "error": f"I/O gagal: {error}", "path": None})
+        return 1
+    emit_json({"ok": True, **{k: v for k, v in result.as_dict().items() if k != "path"},
+               "path": str(result.note.path.relative_to(VAULT))})
+    return 0
 
 
 def main() -> int:
@@ -127,18 +217,18 @@ def main() -> int:
     if len(sys.argv) < 2:
         print(__doc__)
         return 0
-    command, args = sys.argv[1], sys.argv[2:]
+    command, argv = sys.argv[1], sys.argv[2:]
     table = {
         "status": cmd_status, "recent": cmd_recent, "search": cmd_search,
-        "thread": cmd_thread, "ticket": cmd_ticket,
+        "thread": cmd_thread, "ticket": cmd_ticket, "get": cmd_get, "put": cmd_put,
         "path": lambda _: (print(VAULT), 0)[1],
     }
     handler = table.get(command)
     if handler is None:
         print(__doc__)
         return 2
-    return handler(args)
+    return handler(argv)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

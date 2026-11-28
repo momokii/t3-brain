@@ -18,6 +18,12 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+TOOLS = Path(__file__).resolve().parent
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+
+from frontmatter import parse_note  # noqa: E402
+
 LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 SKIP_DIRS = {".git", ".obsidian", ".trash", "exports", "node_modules", "__pycache__"}
 SCAN_DIRS = {"10 Projects", "00 Inbox", "20 Areas", "30 Resources", "40 Archive", "90 Meta"}
@@ -32,20 +38,6 @@ SECRET = re.compile(
 
 def notes(vault: Path) -> list[Path]:
     return [p for p in vault.rglob("*.md") if not (set(p.relative_to(vault).parts) & SKIP_DIRS)]
-
-
-def parse_frontmatter(text: str) -> dict[str, str]:
-    if not text.startswith("---\n"):
-        return {}
-    end = text.find("\n---", 4)
-    if end < 0:
-        return {}
-    data = {}
-    for line in text[4:end].splitlines():
-        key, sep, value = line.partition(":")
-        if sep:
-            data[key.strip()] = value.strip().strip('"')
-    return data
 
 
 SHELLY = set("$&|;=<>(){}[]\\`")
@@ -96,8 +88,8 @@ def check(vault: Path) -> tuple[list[str], list[str]]:
         rel = str(path.relative_to(vault))
         if set(path.relative_to(vault).parts) & SCAN_DIRS and SECRET.search(text):
             errors.append(f"{rel}: kemungkinan rahasia (token/kunci) di dalam catatan")
-        data = parse_frontmatter(text)
-        if data.get("generated") == "true" and not data.get("type"):
+        data, _ = parse_note(text)
+        if str(data.get("generated")).lower() == "true" and not data.get("type"):
             errors.append(f"{rel}: generated tanpa 'type'")
         body = text
         if text.startswith("---\n"):

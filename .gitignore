@@ -9,3 +9,6 @@ exports/
 # python build artefacts (must never be committed)
 __pycache__/
 *.pyc
+
+# writer lock (never commit)
+.brain.lock
