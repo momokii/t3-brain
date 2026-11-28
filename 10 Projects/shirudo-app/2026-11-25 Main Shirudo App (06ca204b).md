@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "completed"
-settled: true
+status: "running"
+settled: false
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T16:29:37.192Z"
+updated: "2026-11-28T16:44:32.827Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `completed`
+- Status: `running`
 - Harness: `pi`
 
 ## Transcript
@@ -2686,6 +2686,33 @@ Dan apa yang **tetap ada**:
 - operator key/host
 
 … (dipotong, 5121 karakter)
+
+### 2026-11-28 16:33 · user
+
+$research $implement $verification-before-completion $code-review 
+
+
+pastikan termasuk segala penjelasan yang mungkin ya, oenjelasan ebff atau apa itu, lalu tpm, case penggunaan dll intinya pastikan semuanya, termasuk untuk itu ya yang e2e multi vm POC bisa kamu plan dan siapkan juga secara proper ya, sehingga PoC ini ada banyak dan mengestt secara propper ya, no rush no mistakes dan pastikan dokumentasi tetap sselalu proper ya
+
+### 2026-11-28 16:34 · assistant
+
+Dua pekerjaan: (1) tambah penjelasan konsep eBPF/TPM dengan diagram, (2) siapkan dan uji **multi-VM E2E** yang benar-benar menjalankan beberapa target. Saya mulai dari sumber konsep resmi, lalu implement script multi-VM.
+
+### 2026-11-28 16:36 · assistant
+
+Saya refactor langkah proof ke `scripts/proof.sh` agar single-VM dan multi-VM memakai assertion yang sama, lalu menambah `make e2e-multi`.
+
+### 2026-11-28 16:38 · assistant
+
+Single-VM refactor PASS. Sekarang saya hentikan VM single E2E untuk memberi ruang, lalu jalankan multi-VM (2 target independen) dan verifikasi TPM per VM.
+
+### 2026-11-28 16:40 · assistant
+
+Multi-VM PASS: 2 VM independen, masing-masing `verdict: ok`. Berikutnya dokumen konsep eBPF/TPM; saya cek detail boot/PCR dan signed-loader dari halaman resmi.
+
+### 2026-11-28 16:44 · assistant
+
+Multi-VM 2 target PASS dan bukti TPM berbeda. Saya uji juga `VM_COUNT=3` untuk memastikan jalur tiga target benar-benar berjalan, lalu bersihkan VM agar resource tidak tertinggal.
 
 
 ## Links
