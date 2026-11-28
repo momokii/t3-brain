@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T15:17:46.643Z"
+updated: "2026-11-28T15:35:11.197Z"
 source: "t3"
 generated: true
 ---
@@ -2454,6 +2454,94 @@ Dokumen ini punya empat diagram Mermaid:
 - Push: `9306189..78a5949
 
 … (dipotong, 4194 karakter)
+
+### 2026-11-28 15:31 · user
+
+$code-review sudah lengkap semuanya kan ya?
+
+### 2026-11-28 15:32 · assistant
+
+Saya audit akhir dulu: semua docs ter-link, anchor valid, daftar file lint lengkap, tidak ada stub, dan status repo/CI. Setelah itu saya tambahkan diagram multi-VM/decision tree jika memang ada gap visual.
+
+### 2026-11-28 15:32 · assistant
+
+Anchor check bersih. Saya tambahkan dua diagram yang masih kurang: **decision tree “apakah environment ini bisa jadi target?”** dan **topologi banyak VM dengan TPM/evidence per VM**, supaya bagian setup/multi-VM lebih mudah dipahami secara visual.
+
+### 2026-11-28 15:35 · assistant
+
+Hampir — **untuk isi dokumentasi: ya, sudah lengkap dan terverifikasi**. Tapi ada dua catatan yang bukan gap dokumentasi, dan satu batas pengujian yang perlu jujur.
+
+Saya juga menambahkan dua diagram terakhir:
+
+- decision tree “apakah environment ini bisa jadi target?” di `docs/environments.md`;
+- topologi satu operator/registry melayani banyak VM dengan TPM/evidence per VM di `docs/setup-and-scaling.md`.
+
+## Standards review
+
+**Hard violations: 0.**
+
+- `make lint`: **PASS**
+- Shellcheck via Docker: **PASS**
+- Link checker: **no broken links**
+- Anchor checker: **no broken anchors**
+- Code fence: **balanced**
+- English scan: **no Indonesian text** di README/docs/examples/lab
+- Tidak ada `TODO`/`TBD`/stub
+- Semua 18 dokumen terdaftar di README dan daftar wajib `scripts/lint.sh`
+- `src/` dan `results/` tidak tracked
+- GitHub Actions `lint`: **success** untuk commit `580b441`
+
+**Judgement calls:**
+
+- README cukup panjang (~230 baris), tetapi berfungsi sebagai index; detail ada di `docs/`.
+- Ada duplikasi ringan antara README, `explained-simply`, `end-to-end-process`, `using-shirudo`, dan `components`. Ini disengaja untuk audiens berbeda; bukan drift.
+- Hosted CI hanya menjalankan lint. E2E butuh KVM + privileged container, jadi dijalankan lokal/self-hosted; sudah didokumentasikan.
+- Rekomendasi public cloud/Kubernetes/edge sebagian `[inference]` karena dokumentasi resmi tidak menjamin semua platform; sudah ditandai.
+- Author commit masih memakai email Gmail pribadi (lihat catatan di bawah).
+
+## Spec review
+
+**Yang diminta → yang tersedia:**
+
+| Kebutuhan | Dokumen |
+|---|---|
+| Penjelasan awam Shirudo | `docs/explained-simply.md`, `glossary.md`, `faq.md` |
+| Proses umum Shirudo, bukan hanya PoC | `docs/end-to-end-process.md` |
+| Siapa memiliki/menentukan apa | `docs/end-to-end-process.md` — upstream vs operator vs kernel/TPM |
+| Open source, lisensi, rules, sources | `docs/end-to-end-process.md` — BSD-2-Clause, source hierarchy, markers |
+| Operator host itu apa | `docs/end-to-end-process.md`, `docs/components.md` |
+| Komponen dan fungsinya | `docs/components.md` |
+| Setup apa saja, per kategori | `docs/setup-and-scaling.md` |
+| Skema penggunaan ideal | `docs/setup-and-scaling.md` — single VM, team, canary fleet |
+| Multiple VM | `docs/setup-and-scaling.md`, `docs/environments.md` |
+| Environment nyata dan rekomendasinya | `docs/environments.md` — bare metal, VM/cloud, K8s, container, edge |
+| E2E | `docs/verification.md`, `lab/2026-11-25-...`, `make e2e` |
+| Diagram | ownership, operator host, sequence, rules, decision tree, multi-VM |
+| Agent authoring | `docs/agent-authoring.md` |
+| Public repo | LICENSE, CONTRIBUTING, SECURITY, CI lint, fresh-clone test |
+
+**Missing/partial:** tidak ada gap dokumentasi yang material. Satu batas pengujian: **lab E2E tetap satu VM**; panduan multi-VM bersumber dari dokumentasi resmi, tetapi belum ada E2E yang benar-benar menyalakan beberapa VM sekaligus.
+
+**Scope creep:** tidak ada.
+**Wrong implementation:** tidak ditemukan.
+
+## Verifikasi terakhir
+
+- `make e2e`: **PASS** — `SAFE` → load → `BLOCKED` → unload → `SAFE`; `verdict: ok`
+- Commit: `580b441 docs: add environment decision tree and multi-VM diagram`
+- Push: `78a5949..580b441` ke `origin/main`
+- Remote SHA = local HEAD
+- Working tree: clean
+- GitHub Actions lint: <https://github.com/momokii/shirudo-poc/actions/runs/46160542528>
+
+## Dua catatan yang tersisa
+
+1. **Author email publik.** Commit memakai `Kelana Chandra Helyandika <kelanachandra7@gmail.com>`. Kalau tidak ingin terlihat, perlu rewrite history + force-push; saya butuh izin eksplisit.
+2. **Multi-VM E2E.** Dokumentasi multi-VM sudah lengkap dan bersumber, tetapi `make e2e` masih satu VM. Kalau kamu ingin “lengkap” juga dalam arti **lab multi-VM yang benar-benar dijalankan**, itu next step terpisah: boot dua/tiga VM, enroll TPM masing-masing, canary + prod, lalu verifikasi.
+
+Jadi: **dokumentasi sudah lengkap; repo public siap dipakai; satu-satunya “belum” adalah multi-VM E2E yang d
+
+… (dipotong, 4033 karakter)
 
 
 ## Links
