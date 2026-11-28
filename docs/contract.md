@@ -161,7 +161,7 @@ modified, size}` rows. `graph --json` returns:
             "project": "x", "zone": "10 Projects", "generated": true, "degree": 3}],
  "edges": [{"source": "…", "target": "…"}],
  "unresolved": [{"target": "missing", "count": 1}],
- "stats": {"nodes": 361, "edges": 373, "unresolved": 0}}
+ "stats": {"nodes": 365, "edges": 375, "unresolved": 0}}
 ```
 
 Paths are relative to the vault root. The graph is undirected for display: an edge is one

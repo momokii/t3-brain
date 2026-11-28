@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import multiprocessing
+import os
 import subprocess
 import sys
 import tempfile
@@ -196,6 +197,21 @@ class VaultApiTests(unittest.TestCase):
         graph = self.vault.graph()
         self.assertEqual(graph["stats"]["nodes"], 1)
         self.assertEqual(graph["stats"]["unresolved"], 1)
+
+    def test_cli_list_and_graph_are_machine_readable(self) -> None:
+        self.vault.put(self.payload(title="CLI target", source_id="cli-target"))
+        self.vault.put(self.payload(title="CLI source", source_id="cli-source",
+                                    body="[[CLI target]]\n"))
+        env = dict(os.environ, BRAIN_VAULT=str(self.root))
+        listed = subprocess.run([str(ROOT / "bin/brain"), "list", "--json"],
+                                capture_output=True, text=True, env=env, check=True)
+        rows = json.loads(listed.stdout)
+        self.assertEqual(len(rows), 2)
+        graphed = subprocess.run([str(ROOT / "bin/brain"), "graph", "--json"],
+                                 capture_output=True, text=True, env=env, check=True)
+        graph = json.loads(graphed.stdout)
+        self.assertEqual(graph["stats"]["nodes"], 2)
+        self.assertEqual(graph["stats"]["edges"], 1)
 
     def test_concurrent_writers_serialise_on_the_lock(self) -> None:
         context = multiprocessing.get_context("fork")

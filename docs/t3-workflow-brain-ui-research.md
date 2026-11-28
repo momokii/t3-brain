@@ -102,7 +102,7 @@ brain graph --json   # nodes {id,label,type,project,zone,generated,degree}, edge
 brain get <path|id|basename> --json
 ```
 
-Verified against the live vault on 2026-11-28: **363 nodes, 373 edges, 0 unresolved**; the graph
+Verified against the live vault on 2026-11-28: **365 nodes, 375 edges, 0 unresolved**; the graph
 payload is ~173 KB, the list ~139 KB. The graph is undirected for display (one edge per resolvable
 wikilink), ignores fenced/inline code and shell-like text, and does not create nodes for missing
 targets.
@@ -130,7 +130,7 @@ definition of an edge and one place to fix it.
 - No attachments/tags in the first graph; notes and wikilinks only.
 - No write/edit action from the board in phase 1.
 - The graph is not a replacement for Obsidian; "Open in Obsidian" is a deep link, not an embed.
-- 363 nodes is small enough for canvas; a future 10k-node vault needs clustering/WebGL.
+- 365 nodes is small enough for canvas; a future 10k-node vault needs clustering/WebGL.
 - The board host must be able to execute the brain CLI and read `~/brain` (same tailnet host).
 
 ## Sources
