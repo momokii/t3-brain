@@ -69,3 +69,8 @@ OK
 | 2026-11-25T15:48:18 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0001.md |
 | 2026-11-26T16:03:48 | forced | done → ready |
 | 2026-11-26T16:04:15 | forced | ready → done kembali ke done setelah uji container |
+
+## Links
+
+- Ticket: [[T-0001]]
+- Project: [[t3-workflow Index]]

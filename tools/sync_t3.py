@@ -174,7 +174,8 @@ def report_files() -> list[Path]:
 # ---------------------------------------------------------------- render
 
 
-def thread_note(thread: dict, messages: list[dict], project_index: str) -> tuple[str, str]:
+def thread_note(thread: dict, messages: list[dict], project_index: str,
+                linked_tickets: list[dict] | None = None) -> tuple[str, str]:
     day = (thread.get("created_at") or "")[:10]
     title = slug(thread.get("title") or "untitled", 70)
     name = f"{day} {title} ({short_id(thread['thread_id'])}).md"
@@ -207,7 +208,10 @@ def thread_note(thread: dict, messages: list[dict], project_index: str) -> tuple
     for message in messages:
         stamp = (message["at"] or "")[:16].replace("T", " ")
         body += [f"### {stamp} · {message['role']}", "", message["text"], ""]
-    body += ["", "## Links", "", f"- Back to [[{project_index}]]", ""]
+    body += ["", "## Links", "", f"- Back to [[{project_index}]]"]
+    for ticket in linked_tickets or []:
+        body.append(f"- Ticket: [[{ticket['id']}]] — `{ticket.get('status')}` · {ticket.get('title')}")
+    body.append("")
     return name, "\n".join(body)
 
 
@@ -279,7 +283,7 @@ def ticket_note(ticket: dict, thread_name: str | None, project_index: str) -> tu
     return f"{ticket['id']}.md", "\n".join(lines)
 
 
-def report_note(path: Path) -> str:
+def report_note(path: Path, ticket: dict | None = None, project_index: str = "") -> str:
     text = path.read_text(errors="replace")
     # Report already starts with "# T-xxxx · …"; add frontmatter so the vault can index it.
     fm = frontmatter(
@@ -290,7 +294,12 @@ def report_note(path: Path) -> str:
             "generated": True,
         }
     )
-    return fm + "\n\n" + text
+    links = ["", "## Links", ""]
+    if ticket:
+        links.append(f"- Ticket: [[{ticket['id']}]]")
+    if project_index:
+        links.append(f"- Project: [[{project_index}]]")
+    return fm + "\n\n" + text.rstrip() + "\n" + "\n".join(links) + "\n"
 
 
 # ---------------------------------------------------------------- main
@@ -309,6 +318,12 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> 
     reports = report_files()
 
     projects_dir = vault / "10 Projects"
+    ticket_project = {t["id"]: (t.get("project") or "t3-workflow") for t in tickets}
+    tickets_by_thread: dict[str, list[dict]] = {}
+    for ticket in tickets:
+        if ticket.get("thread_id"):
+            tickets_by_thread.setdefault(ticket["thread_id"], []).append(ticket)
+
     thread_names: dict[str, str] = {}
     threads_by_project: dict[str, list[tuple[str, dict]]] = {}
     for thread in threads:
@@ -316,7 +331,9 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> 
         project_title = thread.get("project") or "Unsorted"
         project_slug = slug(project_title, 50)
         index_name = f"{project_slug} Index"
-        name, content = thread_note(thread, messages, index_name)
+        name, content = thread_note(
+            thread, messages, index_name, tickets_by_thread.get(thread["thread_id"])
+        )
         write(projects_dir / project_slug / name, content, dry_run, stats)
         thread_names[thread["thread_id"]] = name  # basename: unik karena memuat id thread
         threads_by_project.setdefault(project_title, []).append((name, thread))
@@ -366,13 +383,14 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> 
         ]
         write(vault / "Home.md", "\n".join(home), dry_run, stats)
 
-    report_project = {t["id"]: (t.get("project") or "t3-workflow") for t in tickets}
+    tickets_by_id = {t["id"]: t for t in tickets}
     for report in reports:
         # "Report T-0001.md", bukan "T-0001.md": basename unik agar wikilink tidak ambigu.
-        project_title = report_project.get(report.stem, "t3-workflow")
+        ticket = tickets_by_id.get(report.stem)
+        project_title = ticket_project.get(report.stem, "t3-workflow")
         write(
             projects_dir / slug(project_title, 50) / "Reports" / f"Report {report.stem}.md",
-            report_note(report), dry_run, stats,
+            report_note(report, ticket, f"{slug(project_title, 50)} Index"), dry_run, stats,
         )
         stats["reports"] += 1
 

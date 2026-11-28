@@ -48,3 +48,8 @@ release: tidak ada perubahan untuk di-push
 | 2026-11-26T16:20:27 | proof | lulus |
 | 2026-11-26T16:20:27 | moved | testing → review test lulus |
 | 2026-11-26T16:20:27 | moved | review → done release: tidak ada perubahan untuk di-push |
+
+## Links
+
+- Ticket: [[T-0002]]
+- Project: [[t3-workflow Index]]

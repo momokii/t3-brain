@@ -5,7 +5,7 @@ project: "shirudo-app"
 status: "completed"
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-26T01:50:49.492Z"
+updated: "2026-11-28T02:48:02.046Z"
 source: "t3"
 generated: true
 ---
@@ -910,6 +910,129 @@ Artinya:
 `SAFE` di sini berarti reproducer mencapai jalur decrypt dan pag
 
 … (dipotong, 7201 karakter)
+
+### 2026-11-28 02:45 · user
+
+btw masih bisa dan jalan kan? bisa saya cek ya? seperti yang kamu rekomendasikan sebelumnya?
+
+### 2026-11-28 02:46 · assistant
+
+File yang di screenshot ada di folder **`shirudo-app`**, padahal proof-nya ada di folder riset **`shirudo`**. Saya cek file yang benar + status container/VM sekarang.
+
+### 2026-11-28 02:47 · assistant
+
+Ya, **masih hidup dan jalan**. Saya cek barusan:
+
+```text
+Container : shirudo-poc | Up 2 days | shirudo-poc:2604
+Guest     : kernel 7.4-shirudo-ci-20261123
+QEMU      : pid 7200
+swtpm     : pid 7197
+```
+
+Tapi ada dua hal:
+
+## 1. Path file yang kamu buka salah
+
+Screenshot mencoba:
+
+```text
+.../cybersec/shirudo-app/poc/lab/2026-11-25-cve-2026-31431-proof.md
+```
+
+Itu folder **`shirudo-app`** (app utama), yang memang tidak punya `poc/`.
+
+Yang benar:
+
+```text
+.../cybersec/shirudo/poc/lab/2026-11-25-cve-2026-31431-proof.md
+```
+
+Cek dari terminal:
+
+```bash
+cd /home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/cybersec/shirudo
+ls -lh poc/lab/2026-11-25-cve-2026-31431-proof.md
+less poc/lab/2026-11-25-cve-2026-31431-proof.md
+```
+
+File-nya ada, ukurannya ~9.4 KB, dan bisa dibaca user `kelanach`. Viewer T3 gagal karena file berada **di luar workspace project `shirudo-app`**. Kalau mau bisa dibuka dari panel file T3, daftarkan folder `shirudo` sebagai project terpisah (sesuai `HANDOFF.md` §3), atau tetap buka lewat terminal.
+
+## 2. Shield sedang tidak terpasang
+
+Proof terakhir diakhiri dengan **unload**, jadi `shirudo-runtime upatch list` sekarang:
+
+```text
+Archived upatches (/var/lib/shirudo/upatches):
+  none
+```
+
+Kalau kamu jalankan reproducer sekarang, hasilnya `SAFE` — bukan karena Shirudo gagal, tetapi karena belum ada upatch yang di-load.
+
+## Cara cek proof-nya sekarang
+
+Masuk ke guest:
+
+```bash
+docker exec -it shirudo-poc bash
+cd /workspace/shirudo
+make -C testing vm-ssh VM_NAME=quickstart
+```
+
+Di dalam guest, jalankan reproducer sebagai user biasa:
+
+```bash
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+```
+
+Harusnya:
+
+```text
+SAFE
+```
+
+Lalu load shield:
+
+```bash
+shirudo-runtime upatch load /mnt/shirudo-out/cve-2026-31431-alg-splice-block.upatch
+```
+
+Ulangi reproducer:
+
+```bash
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+```
+
+Harusnya:
+
+```text
+BLOCKED
+```
+
+Unload dan ulangi lagi:
+
+```bash
+shirudo-runtime upatch unload /mnt/shirudo-out/cve-2026-31431-alg-splice-block.unload.upatch
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+```
+
+Harusnya kembali:
+
+```text
+SAFE
+```
+
+Kalau mau bukti yang lebih presisi, pakai `cve-2026-31431-splice-probe.py`: sebelum load `SPLICE_OK`, setelah load `SPLICE_BLOCKED`, setelah unload `SPLICE_OK`.
+
+Evidence TPM yang sudah tersimpan ada di:
+
+```text
+poc/results/ev.json
+poc/results/attest-predict.txt
+poc/results/attest-verify.txt
+```
+
+Kalau kamu mau, saya bisa sekalian jalankan ulang seluruh urutan itu sekarang dan tunjukkan output live-nya.
 
 
 ## Links

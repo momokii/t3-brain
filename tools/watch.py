@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Watch the harnesses and keep the vault current.
+
+One run does three things:
+
+1. exports T3 + t3-workflow into the vault (`sync_t3.sync`),
+2. writes `90 Meta/Status.md`: service state, T3 activity, tickets, approvals, harness sessions,
+3. optionally commits the result (and pushes when a remote exists).
+
+Designed to be run by a systemd user timer. It reads everything read-only and never
+touches files outside the vault except `git` in the vault itself.
+
+    python3 tools/watch.py --vault ~/brain --commit
+    python3 tools/watch.py --vault ~/brain --no-sync --commit
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sqlite3
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import sync_t3  # noqa: E402
+
+HOME = Path.home()
+SERVICES = ("t3-bridge", "t3-watcher", "t3-board", "t3-wa-notify", "t3-backup.timer")
+PI_SESSIONS = HOME / ".pi/agent/sessions"
+OPENCODE_DB = HOME / ".local/share/opencode/opencode.db"
+WORKFLOW_CONFIG = HOME / ".config/t3-workflow/config.json"
+
+
+def service_state(unit: str) -> str:
+    try:
+        proc = subprocess.run(
+            ["systemctl", "--user", "is-active", unit],
+            capture_output=True, text=True, timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+    return (proc.stdout or "").strip() or "unknown"
+
+
+def t3_activity() -> dict:
+    """Thread counts by latest run status, and the threads currently running."""
+    con = sync_t3.t3_connection()
+    if con is None:
+        return {"counts": {}, "running": [], "available": False}
+    try:
+        rows = con.execute(
+            """
+            select t.thread_id, t.title, p.title as project,
+                   (select r.status from orchestration_v2_projection_runs r
+                     where r.thread_id = t.thread_id order by r.ordinal desc limit 1) as status
+            from orchestration_v2_projection_threads t
+            left join projection_projects p on p.project_id = t.project_id
+            where t.deleted_at is null
+            """
+        ).fetchall()
+    finally:
+        con.close()
+    counts: dict[str, int] = {}
+    running = []
+    for row in rows:
+        status = row["status"] or "unknown"
+        counts[status] = counts.get(status, 0) + 1
+        if status in ("running", "waiting"):
+            running.append(dict(row))
+    return {"counts": counts, "running": running, "available": True}
+
+
+def ticket_activity() -> dict:
+    if not sync_t3.TICKETS_DB.exists():
+        return {"counts": {}, "pending": 0, "stale": [], "available": False}
+    con = sqlite3.connect(f"file:{sync_t3.TICKETS_DB}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    try:
+        counts = {r["status"]: r["n"] for r in con.execute(
+            "select status, count(*) as n from tickets group by status")}
+        pending = con.execute("select count(*) from approvals where status='pending'").fetchone()[0]
+        limit = 180
+        if WORKFLOW_CONFIG.exists():
+            try:
+                limit = int((json.loads(WORKFLOW_CONFIG.read_text()).get("limits") or {})
+                            .get("maxInProgressMinutes", 180) or 180)
+            except (json.JSONDecodeError, OSError, ValueError):
+                pass
+        cutoff = datetime.now(timezone.utc) - timedelta(minutes=limit)
+        stale = []
+        for row in con.execute("select id, title, claimed_at from tickets where status='in-progress'"):
+            stamp = row["claimed_at"]
+            if not stamp:
+                continue
+            try:
+                started = datetime.fromisoformat(stamp)
+            except ValueError:
+                continue
+            if started < cutoff:
+                stale.append({"id": row["id"], "title": row["title"], "since": stamp})
+    finally:
+        con.close()
+    return {"counts": counts, "pending": pending, "stale": stale, "available": True, "limit": limit}
+
+
+def harness_activity() -> dict:
+    since = datetime.now(timezone.utc) - timedelta(hours=24)
+    pi = 0
+    if PI_SESSIONS.exists():
+        for path in PI_SESSIONS.rglob("*.jsonl"):
+            try:
+                if datetime.fromtimestamp(path.stat().st_mtime, timezone.utc) >= since:
+                    pi += 1
+            except OSError:
+                continue
+    opencode = 0
+    if OPENCODE_DB.exists():
+        try:
+            con = sqlite3.connect(f"file:{OPENCODE_DB}?mode=ro", uri=True, timeout=5)
+            cutoff_ms = int(since.timestamp() * 1000)
+            opencode = con.execute(
+                "select count(distinct session_id) from message where time_created >= ?", (cutoff_ms,)
+            ).fetchone()[0]
+            con.close()
+        except sqlite3.Error:
+            opencode = -1
+    return {"pi": pi, "opencode": opencode}
+
+
+def thread_links(vault: Path) -> dict[str, str]:
+    """thread_id -> note basename, read from the notes already written."""
+    links = {}
+    for path in (vault / "10 Projects").rglob("*.md"):
+        head = path.read_text(errors="replace")[:600]
+        # frontmatter menulis string dengan tanda kutip: type: "thread"
+        if not re.search(r'^type:\s*"?thread"?\s*$', head, re.M):
+            continue
+        match = re.search(r'^thread_id:\s*(.+)$', head, re.M)
+        if match:
+            links[match.group(1).strip().strip('"')] = f"[[{path.stem}]]"
+    return links
+
+
+def write_status(vault: Path, t3: dict, tickets: dict, harness: dict, sync_stats: dict | None) -> Path:
+    stamp = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+    links = thread_links(vault)
+    lines = [
+        sync_t3.frontmatter({"type": "status", "source": "brain-watch", "generated": True}),
+        "",
+        "# Status",
+        "",
+        f"Updated {stamp} by `tools/watch.py`.",
+        "",
+        "## Services",
+        "",
+        "| Unit | State |",
+        "|---|---|",
+    ]
+    for unit in SERVICES:
+        lines.append(f"| `{unit}` | {service_state(unit)} |")
+
+    lines += ["", "## T3 activity", ""]
+    if t3["available"]:
+        lines.append("| Latest run status | Threads |")
+        lines.append("|---|---|")
+        for status, count in sorted(t3["counts"].items()):
+            lines.append(f"| `{status}` | {count} |")
+        if t3["running"]:
+            lines += ["", "Running now:", ""]
+            for thread in t3["running"][:10]:
+                link = links.get(thread["thread_id"])
+                name = link or f"`{thread['thread_id'][:16]}…`"
+                lines.append(f"- {name} — {thread['title'][:60]} ({thread['project'] or '-'})")
+        else:
+            lines += ["", "_No thread is running._"]
+    else:
+        lines.append("_T3 database not available on this machine._")
+
+    lines += ["", "## Tickets", ""]
+    if tickets["available"]:
+        lines.append("| Status | Tickets |")
+        lines.append("|---|---|")
+        for status, count in sorted(tickets["counts"].items()):
+            lines.append(f"| `{status}` | {count} |")
+        lines += ["", f"Pending approvals: **{tickets['pending']}**"]
+        if tickets["stale"]:
+            lines += ["", f"In progress longer than {tickets['limit']} minutes:", ""]
+            for item in tickets["stale"]:
+                lines.append(f"- [[{item['id']}]] — {item['title'][:50]} (since {item['since'][:16]})")
+    else:
+        lines.append("_Ticket database not available on this machine._")
+
+    lines += ["", "## Harnesses (last 24h)", "", "| Harness | Sessions |", "|---|---|"]
+    lines.append(f"| Pi | {harness['pi']} |")
+    lines.append(f"| OpenCode | {'n/a' if harness['opencode'] < 0 else harness['opencode']} |")
+
+    if sync_stats:
+        counts = sync_stats.get("counts", {})
+        lines += [
+            "", "## Last sync", "",
+            f"- projects {counts.get('projects', 0)} · threads {counts.get('threads', 0)} · "
+            f"tickets {counts.get('tickets', 0)} · reports {counts.get('reports', 0)}",
+            f"- written {sync_stats.get('written', 0)} · unchanged {sync_stats.get('unchanged', 0)} · "
+            f"pruned {sync_stats.get('pruned', 0)}",
+            "",
+            "Back to [[Home]] · conventions: [[Conventions]]",
+            "",
+        ]
+    target = vault / "90 Meta/Status.md"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(lines), encoding="utf-8")
+    return target
+
+
+def commit(vault: Path, push: bool) -> str:
+    def git(*args: str) -> tuple[int, str]:
+        proc = subprocess.run(["git", "-C", str(vault), *args], capture_output=True, text=True, timeout=120)
+        return proc.returncode, (proc.stdout or proc.stderr or "").strip()
+
+    code, status = git("status", "--porcelain")
+    if code != 0:
+        return f"git status gagal: {status[:120]}"
+    if not status:
+        return "tidak ada perubahan untuk di-commit"
+    stamp = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M")
+    git("add", "-A")
+    code, out = git("commit", "-m", f"chore(sync): {stamp}")
+    if code != 0:
+        return f"commit gagal: {out[:160]}"
+    if not push:
+        return "commit dibuat (push tidak diminta)"
+    code, remotes = git("remote")
+    if code != 0 or not remotes.strip():
+        return "commit dibuat; tidak ada remote untuk push"
+    code, out = git("push")
+    return "commit + push" if code == 0 else f"commit dibuat, push gagal: {out[:160]}"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--vault", default=str(HOME / "brain"))
+    parser.add_argument("--no-sync", action="store_true")
+    parser.add_argument("--commit", action="store_true")
+    parser.add_argument("--push", action="store_true")
+    parser.add_argument("--limit", type=int, default=300)
+    args = parser.parse_args()
+    vault = Path(args.vault).expanduser()
+    if not vault.is_dir():
+        print(f"vault tidak ada: {vault}")
+        return 2
+
+    stats = None
+    if not args.no_sync:
+        stats = sync_t3.sync(vault, None, args.limit, dry_run=False)
+    status_path = write_status(vault, t3_activity(), ticket_activity(), harness_activity(), stats)
+    print(f"status: {status_path}")
+    if args.commit:
+        print(f"git: {commit(vault, args.push)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
