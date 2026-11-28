@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-11-28T09:05:49.644Z"
-updated: "2026-11-28T09:05:50.546Z"
+updated: "2026-11-28T09:07:23.434Z"
 source: "t3"
 generated: true
 ---
@@ -34,6 +34,46 @@ QUESTION: what can the board show LIVE about a running ticket, without inventing
 5. File attachments by drag-and-drop into a browser page: what does the File API expose (name, size, no absolute path — verify against the WHATWG File API spec if present offline, else state it is [inference]), and what does that imply for passing a path to `t3 thread send` (text only)? Recommend the smallest honest upload endpoint (size limit, filename handling, storage location) for a stdlib-only server.
 
 WRITE exactly one file: `docs/ui-live-status.md`, sections: "what is measurable", "live log options" (DB vs CLI, with latency), "heartbeat design", "upload design", "accessibility/polling", "sources". Badge [measured]/[code]/[schema]/[inference]; invent nothing. Reply with a 10-line summary and the path.
+
+### 2026-11-28 09:05 · assistant
+
+I'll start by exploring the repo structure and the data sources in parallel.
+
+### 2026-11-28 09:05 · assistant
+
+Database is 1.7 GB — I'll query carefully with read-only mode and `LIMIT`. Let me inspect the schema and the watcher loop in parallel.
+
+### 2026-11-28 09:05 · assistant
+
+No `sqlite3` CLI — I'll use Python's `sqlite3` with a read-only URI.
+
+### 2026-11-28 09:06 · assistant
+
+Now the schema for the message/run tables, plus row counts (careful — 1.7 GB DB).
+
+### 2026-11-28 09:06 · assistant
+
+Now row counts and a real thread to quote from.
+
+### 2026-11-28 09:06 · assistant
+
+3 runs are `running` right now — perfect for testing partial-message availability.
+
+### 2026-11-28 09:06 · assistant
+
+Now: indexes, a real conversation, and timing a "last N messages" query.
+
+### 2026-11-28 09:06 · assistant
+
+Good — there's a `(thread_id, created_at)` index. Now measuring query latency and quoting real rows.
+
+### 2026-11-28 09:06 · assistant
+
+Now let me test whether live content actually advances mid-run, and what turn_items carries.
+
+### 2026-11-28 09:07 · assistant
+
+Critical finding forming: `messages` looks frozen while `turn_items` advances. Let me verify against wall-clock and then test the CLI path.
 
 
 ## Links

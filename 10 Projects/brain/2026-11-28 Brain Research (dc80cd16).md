@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-11-28T08:59:12.980Z"
-updated: "2026-11-28T09:05:52.930Z"
+updated: "2026-11-28T09:07:26.446Z"
 source: "t3"
 generated: true
 ---
@@ -42,6 +42,10 @@ Baseline is green. Now implementing the improvements I found, starting with the 
 ### 2026-11-28 09:04 · assistant
 
 Now adding regression tests for each fix.
+
+### 2026-11-28 09:06 · assistant
+
+The watcher just exposed a real gap: archives and `Home.md` are generated but never committed. Fixing that too.
 
 
 ## Links
