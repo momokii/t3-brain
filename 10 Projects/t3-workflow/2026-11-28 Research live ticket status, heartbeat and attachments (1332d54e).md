@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3Ad8f4227f-f8ff-43f3-82f8-aa25345186c6%3Adelegate-task%3A1332d54e-ecf5-4509-8981-08707c650ecf"
 project: "t3-workflow"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-11-28T09:05:49.644Z"
-updated: "2026-11-28T09:12:41.772Z"
+updated: "2026-11-28T09:14:22.039Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Research: live ticket status, heartbeat and attachments
 
 - Project: [[t3-workflow Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -158,6 +158,39 @@ One last check to characterise the insert-then-update behaviour honestly.
 ### 2026-11-28 09:12 · assistant
 
 I have everything measured. Writing the document.
+
+### 2026-11-28 09:13 · assistant
+
+Tree is clean now — the other process committed mid-research. Let me verify my snapshot note is still accurate.
+
+### 2026-11-28 09:13 · assistant
+
+The other process committed exactly the code I studied as `e0b7fae`. Let me re-verify the deploy state and correct my snapshot line.
+
+### 2026-11-28 09:13 · assistant
+
+Confirmed: both services still predate the commit. Updating the snapshot paragraph for accuracy.
+
+### 2026-11-28 09:14 · assistant
+
+Final check that only my file is added and the doc is well-formed.
+
+### 2026-11-28 09:14 · assistant
+
+Wrote `docs/ui-live-status.md` (591 lines, 100 badges: 34 measured / 35 code / 6 schema / 25 inference).
+
+1. **Live channel is `turn_items`, not `messages`** — over 12 s and 60 s a running run's messages were byte-identical while turn items went 96→100→103; `streaming` is 0 on all 5,420 rows.
+2. **DB log is cheap**: `order by created_at desc limit 12` uses `messages_thread_created_idx`, `1.4 ms` in a fresh process, `7,675 B`.
+3. **CLI is not**: `t3 thread show --json --messages N` = `0.90–1.23 s` and **~299 MB RSS** per call, scaling with process start not message count (5→100 messages costs +0.27 s).
+4. **CLI drops timestamps** — messages carry only `role`/`runId`/`text`; `thread` carries `status`/`latestItemId`/`activeRunId`. No partial content on a `running` thread.
+5. **`updated_at` is not a cursor**: 3,425/5,447 rows rewritten after insert, median gap 3.1 s but max 28,711 s.
+6. **Heartbeat already exists and is the cheapest honest option**: atomic 131 B file, `0.094 ms` median vs `0.488 ms` for a WAL sqlite row.
+7. **Honesty bug found**: `write_heartbeat` runs *after* `step()`, and a tick can legitimately run 1,800 s (`TEST_TIMEOUT`) — so `stale > 360 s` would accuse a healthy watcher of stalling.
+8. **Uploads need a host path**: `File` exposes `name`/`size`/`type` — "the path is excluded from this property" — and `t3 thread send` is text-only, so the existing 20 MB `/api/attachments` (sanitised name, uuid prefix, state dir) returning a path is the right bridge.
+9. **a11y defect**: `pollLive` rebuilds the whole log every 5 s inside `role="log" aria-live="polite"`, re-announcing the conversation; APG unavailable offline, so the fix is `[inference]` — silent log, separate `role="status"` line.
+10. **Nothing is deployed**: `e0b7fae` (committed mid-research, 16:12:05) has `/live` + `/api/attachments`, but board (`15:52:53`) and watcher (`13:39:11`) both predate it and still 404; `watcher.json` is absent.
+
+Skills used: none matched (research/documentation task; `documentation-and-adrs` not round-tripped into the write).
 
 
 ## Links

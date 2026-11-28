@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 16:13 WIB by `tools/watch.py`.
+Updated 2026-11-28 16:16 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,17 +23,16 @@ Updated 2026-11-28 16:13 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 243 |
+| `completed` | 244 |
 | `failed` | 22 |
 | `interrupted` | 4 |
-| `running` | 3 |
+| `running` | 2 |
 | `unknown` | 37 |
 
 Running now:
 
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
 - [[2026-11-28 Brain Research (dc80cd16)]] — Brain Research (brain)
-- [[2026-11-28 Research live ticket status, heartbeat and attachments (1332d54e)]] — Research: live ticket status, heartbeat and attachments (t3-workflow)
 
 ## Tickets
 

@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-11-28T08:59:12.980Z"
-updated: "2026-11-28T09:13:23.726Z"
+updated: "2026-11-28T09:16:00.615Z"
 source: "t3"
 generated: true
 ---
@@ -50,6 +50,10 @@ The watcher just exposed a real gap: archives and `Home.md` are generated but ne
 ### 2026-11-28 09:09 · assistant
 
 Live run caught another real bug: a timed-out `git push` crashes the unit instead of retrying. Fixing.
+
+### 2026-11-28 09:13 · assistant
+
+Now updating the documentation to match the improved behaviour.
 
 
 ## Links
