@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "completed"
-settled: true
+status: "running"
+settled: false
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T14:59:45.978Z"
+updated: "2026-11-28T15:15:09.683Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `completed`
+- Status: `running`
 - Harness: `pi`
 
 ## Transcript
@@ -2322,6 +2322,24 @@ Rekomendasi operasional seperti bare metal sebagai pilihan terbaik, public cloud
 
 
 … (dipotong, 4157 karakter)
+
+### 2026-11-28 15:12 · user
+
+dokumentasi yang dimaksud tidak terbatas pada "setup yang sekarang berjalan pada PoC" ya, namun secara umum daripada shirudo sendiri, termasuk ini untuk membantu saya juga untuk memahami proses ya, pada dasarnya diagram tuh jika memang dibutuhkan bisa digambarkan dengan baik ya, ini sangat membantu saya dalam memahami proses yang ada, kemudian termasuk penjelasan terkait "ini kan opensource dan rule rule yang ada kan dari atas ya" nah terkait rules, sumber sumber gituan, ttermasuk karena kita ada hostnya sendiri pada operator
+
+nah hal hal e2e ginian pastikan dijelaskan juga ya, saya ingin memastikan bahwa semua orang membaca akan paham konteks pada versi mudahnya dengan bantuan gambar yang proper juga $verification-before-completion
+
+### 2026-11-28 15:13 · assistant
+
+Saya akan menambahkan satu dokumen besar **end-to-end process, ownership, open-source rules, dan sumber**: siapa yang menetapkan aturan (upstream vs operator), apa yang fixed vs milik Anda, isi operator host, dan proses dari source sampai attestation — dengan diagram. Saya verifikasi lisensi/sumber upstream dulu.
+
+### 2026-11-28 15:14 · assistant
+
+Saya tambahkan satu dokumen “payung” yang menjelaskan proses umum Shirudo dari sumber upstream sampai attestation, siapa yang menetapkan aturan (upstream vs operator), apa yang Anda miliki/kontrol, isi operator host, dan peta E2E dengan diagram — bukan hanya setup PoC.
+
+### 2026-11-28 15:15 · assistant
+
+Dokumen proses E2E/ownership/sumber sudah ditulis. Saya tautkan dari README, using, setup, environments, components, explained-simply, FAQ, dan lint.
 
 
 ## Links
