@@ -57,7 +57,7 @@ conventions; do not create a second checkout or touch another thread's files.
 - Brain vault: `~/brain` (override with `BRAIN_VAULT`).
 - Brain CLI: `~/brain/bin/brain` (also installed as `~/.local/bin/brain`; override with
   `BRAIN_BIN`).
-- The vault had **361 notes, 373 graph edges, 0 unresolved links**. Do not hardcode these numbers
+- The vault had **363 notes, 373 graph edges, 0 unresolved links**. Do not hardcode these numbers
   in tests; derive them.
 - `brain graph --json` returns roughly 173 KB; `brain list --json` roughly 139 KB. Both are fast
   enough for an on-demand request with a short cache.
@@ -165,7 +165,7 @@ detail opens as a full-height sheet. All controls must fit at 390 px without hor
   project and zone.
 - Columns: title, type, project, zone, updated/modified, size. Sort by title/updated/size.
 - Clicking a row selects it and loads `/api/brain/note?path=…`.
-- Show counts (“361 notes · 373 links”), empty states and a retry button.
+- Show counts (“363 notes · 373 links”), empty states and a retry button.
 - Keyboard: native table/list semantics, Enter/Space opens, focus visible.
 
 ### Graph
@@ -188,7 +188,7 @@ Required behaviour:
 - Loading state must not block the list; show a skeleton/spinner in the graph pane.
 - When Cytoscape is unavailable, show the list + a clear error; never leave a blank canvas.
 
-Keep the graph readable at 361 nodes: run the `cose` layout once, then allow drag; avoid forcing a
+Keep the graph readable at 363 nodes: run the `cose` layout once, then allow drag; avoid forcing a
 re-layout on every filter change unless the user clicks “Re-layout”. Debounce search by ~150 ms.
 
 ### Note detail
@@ -204,7 +204,7 @@ re-layout on every filter change unless the user clicks “Re-layout”. Debounc
 ### Accessibility and quality
 
 - The graph container has an accessible name and a text summary near it
-  (“361 notes, 373 links; the list is the keyboard-accessible alternative”).
+  (“363 notes, 373 links; the list is the keyboard-accessible alternative”).
 - All graph controls are real buttons/selects with labels; no hover-only actions.
 - Maintain visible focus, contrast and dark-mode tokens; reuse the board's CSS variables.
 - `prefers-reduced-motion`: skip layout animation and long transitions.
