@@ -20,7 +20,8 @@ what happened — projects, threads, tickets, reports — plus the notes that on
 30 Resources/      you: reference material
 40 Archive/        you: finished work
 90 Meta/           conventions, templates, _sync.json (generated)
-tools/             sync_t3.py (exporter), check_vault.py (validator)
+tools/             sync_t3.py (exporter), watch.py (status + commit), check_vault.py (validator)
+bin/brain          lookup CLI for any harness (status, recent, search, thread, ticket)
 tests/             5 tests for both tools
 ```
 
@@ -39,6 +40,49 @@ make check     # broken wikilinks, duplicate names, missing frontmatter
 `make sync` is idempotent for unchanged data: a second run writes nothing if nothing changed. A thread
 that T3 is still writing to is rewritten, because its content actually changed. It writes
 `90 Meta/_sync.json` with counts and the source paths.
+
+## Automation — the watcher
+
+A systemd user timer keeps the vault current without an Obsidian plugin:
+
+```bash
+systemctl --user list-timers brain-sync.timer
+journalctl --user -u brain-sync -n 20
+```
+
+| Unit | What it does | Schedule |
+|---|---|---|
+| `brain-sync.service` | runs `tools/watch.py --commit`: sync, write `90 Meta/Status.md`, commit if anything changed | oneshot |
+| `brain-sync.timer` | triggers the service | 3 min after boot, then every 15 min (`OnUnitActiveSec`, `Persistent=`) `[systemd-timer]` |
+
+`Status.md` is the state feed: service states, T3 thread counts and running threads (with links),
+ticket counts, pending approvals, tickets stuck longer than the configured budget, and how many Pi and
+OpenCode sessions were active in the last 24 hours. Everything in it is generated; do not edit it.
+
+The timer commits locally. A push happens only when a remote exists **and** the timer is started with
+`--push`; the default unit never pushes, so it cannot publish a half-written vault by accident.
+Pause with `systemctl --user stop brain-sync.timer`; nothing else depends on it.
+
+Failure of the service sends one Telegram alert through the existing `t3-alert@.service`, because the
+unit carries `OnFailure=t3-alert@%N.service`.
+
+## Harness lookup
+
+Any agent in any directory can query the vault without knowing its layout:
+
+```bash
+brain status              # print 90 Meta/Status.md
+brain recent 10           # newest thread notes with status and project
+brain search rendang      # case-insensitive search across notes
+brain thread 72b322c1     # find a thread note by id or title, print its head
+brain ticket T-0001       # print a ticket note
+brain path                # the vault path (for reading with a file tool)
+```
+
+`bin/brain` is a standalone script; put it on `PATH` (`ln -s ~/brain/bin/brain ~/.local/bin/brain`) or
+call it by path. `BRAIN_VAULT` overrides the location, which is how another machine reads a cloned vault.
+It reads Markdown only — no database, no network — so a harness that has file access can look up context
+even when T3 is down.
 
 ## What the exporter reads
 
@@ -115,3 +159,4 @@ everywhere so wikilinks stay unambiguous.
 - `[obsidian-properties]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Editing%20and%20formatting/Properties.md>
 - `[obsidian-links]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Linking%20notes%20and%20files/Internal%20links.md>
 - `[obsidian-config]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Files%20and%20folders/Configuration%20folder.md>
+- `[systemd-timer]` <https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html>

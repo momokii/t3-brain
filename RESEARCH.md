@@ -57,6 +57,13 @@ All reads use `mode=ro`; the exporter never writes to T3.
 8. **No Obsidian process on the server.** The vault is written as files; Obsidian is the reader on the
    device that opens it. Running Obsidian headless requires the paid sync service `[obsidian-headless]`.
 
+9. **One external watcher, not an Obsidian plugin.** A systemd user timer runs a Python script that
+   writes `90 Meta/Status.md` and commits; the vault stays dependency-free, and `Persistent=true`
+   catches up after a missed run `[systemd-timer]`. Obsidian plugins would tie the automation to one
+   application and one device.
+10. **Lookup is a CLI over Markdown.** `bin/brain` answers `status`, `search`, `thread`, `ticket` from
+    files, so a harness can read the knowledge base when T3 or its database is unavailable.
+
 ## Rejected
 
 | Option | Why |
@@ -73,7 +80,7 @@ All reads use `mode=ro`; the exporter never writes to T3.
 |---|---|
 | `make test` | 6 tests: export shape, idempotency, manual-file protection, code-vs-link handling, broken links, duplicate names |
 | `make sync` on the real data | 11 projects, 274 threads, 3 tickets, 2 reports |
-| `make check` | **0 error**, 0 warning, 294 notes |
+| `make check` | **0 error**, 0 warning, 311 notes |
 | Re-run `make sync` | `written=0` for unchanged content (idempotent) |
 | Code that looks like a link | shell tests such as `[[ -e "$V" ]]` inside fenced/indented code are ignored |
 | Prune | generated files without a source are removed; manual notes are never touched |
