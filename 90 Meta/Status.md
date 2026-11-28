@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-28 12:24 WIB by `tools/watch.py`.
+Updated 2026-11-28 12:40 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,7 +23,7 @@ Updated 2026-11-28 12:24 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 231 |
+| `completed` | 232 |
 | `failed` | 22 |
 | `interrupted` | 4 |
 | `running` | 2 |
@@ -32,7 +32,7 @@ Updated 2026-11-28 12:24 WIB by `tools/watch.py`.
 Running now:
 
 - [[2026-11-01 Main kevelry (01a17d25)]] — [Main] kevelry (cve-injector)
-- [[2026-11-28 Fix numbers false positive (7a5cb0e3)]] — Fix: numbers false positive (cve-injector)
+- [[2026-11-28 Release 4.1.1 + verify numbers (93fa0412)]] — Release 4.1.1 + verify numbers (cve-injector)
 
 ## Tickets
 
@@ -47,12 +47,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 112 |
+| Pi | 114 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 15 · unchanged 309 · pruned 0
+- written 14 · unchanged 311 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

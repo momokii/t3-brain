@@ -4,12 +4,12 @@
   "reportsSource": "/home/kelanach/.local/state/t3-workflow/reports",
   "counts": {
     "projects": 13,
-    "threads": 298,
+    "threads": 299,
     "tickets": 5,
     "reports": 7
   },
   "skippedManual": [],
   "pruned": 0,
   "archived": 0,
-  "syncedAt": "2026-11-28T05:24:53.719292+00:00"
+  "syncedAt": "2026-11-28T05:40:42.721067+00:00"
 }
