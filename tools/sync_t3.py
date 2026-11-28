@@ -305,7 +305,8 @@ def report_note(path: Path, ticket: dict | None = None, project_index: str = "")
 # ---------------------------------------------------------------- main
 
 
-def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> dict:
+def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool,
+         purge: bool = False) -> dict:
     stats = {"written": 0, "unchanged": 0, "skipped_manual": [], "projects": 0, "threads": 0, "tickets": 0, "reports": 0}
     con = t3_connection()
     projects = t3_projects(con) if con else []
@@ -396,8 +397,9 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> 
 
     keep_paths = {str(p) for p in stats.get("keep_paths", set())}
     # Prune hanya untuk sync penuh: dengan --project, keep_paths hanya memuat satu project.
+    # Default: arsipkan ke 40 Archive/, jangan hapus — vault ini dimaksudkan sebagai riwayat.
     if not dry_run and not project_filter:
-        for stale in (vault / "10 Projects").rglob("*.md"):
+        for stale in list((vault / "10 Projects").rglob("*.md")):
             head = stale.read_text(errors="replace")[:400]
             if "generated: true" not in head:
                 continue
@@ -405,8 +407,22 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> 
                 continue
             if 'source: "t3' not in head and 'source: "t3-workflow' not in head:
                 continue
-            stale.unlink()
+            relative = stale.relative_to(vault)
+            target = vault / "40 Archive" / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            text = stale.read_text(errors="replace")
+            stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            if text.startswith("---\n"):
+                end = text.find("\n---", 4)
+                text = (text[:end] + f'\ndeleted_in_source: true\narchived_at: "{stamp}"' + text[end:])
+            if purge:
+                stale.unlink()
+            else:
+                target.write_text(text, encoding="utf-8")
+                stale.unlink()
             stats["pruned"] = stats.get("pruned", 0) + 1
+            stats.setdefault("archived", 0)
+            stats["archived"] += 0 if purge else 1
 
     manifest = {
         "syncedAt": datetime.now(timezone.utc).isoformat(),
@@ -418,6 +434,7 @@ def sync(vault: Path, project_filter: str | None, limit: int, dry_run: bool) -> 
         "unchanged": stats["unchanged"],
         "skippedManual": stats["skipped_manual"],
         "pruned": stats.get("pruned", 0),
+        "archived": stats.get("archived", 0),
     }
     if not dry_run:
         (vault / "90 Meta").mkdir(parents=True, exist_ok=True)
@@ -433,12 +450,13 @@ def main() -> int:
     parser.add_argument("--project", default=None)
     parser.add_argument("--limit", type=int, default=300)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--purge", action="store_true", help="hapus permanen, jangan arsipkan")
     args = parser.parse_args()
     vault = Path(args.vault).expanduser()
     if not vault.is_dir():
         log(f"vault tidak ada: {vault}")
         return 2
-    stats = sync(vault, args.project, args.limit, args.dry_run)
+    stats = sync(vault, args.project, args.limit, args.dry_run, purge=args.purge)
     log(
         f"{'DRYRUN ' if args.dry_run else ''}projects={stats['projects']} threads={stats['threads']} "
         f"tickets={stats['tickets']} reports={stats['reports']} written={stats['written']} "

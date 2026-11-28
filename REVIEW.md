@@ -66,9 +66,8 @@ Two-axis review of the whole repository (fixed point: the initial commit, so the
 
 ### Missing or partial
 
-1. **Archiving instead of deleting is not implemented.** The spec calls the vault a durable copy, but a
-   deleted source deletes the note. Proposal: move pruned notes to `40 Archive/` (with a `deleted_in_source:
-   true` field) instead of unlinking; keep the checker green.
+1. **Archiving instead of deleting — resolved.** Pruned notes now move to `40 Archive/` with
+   `deleted_in_source: true` and `archived_at`; `--purge` opts into deletion. Two tests cover both paths.
 2. **Backup is documented, not automated.** There is no timer that runs `make sync` and commits, and no
    remote. Until both exist, "backup" depends on the owner remembering.
 3. **Attachments are not exported** — declared as a limitation, not a defect: `t3 thread send` is

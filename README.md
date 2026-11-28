@@ -18,12 +18,21 @@ what happened — projects, threads, tickets, reports — plus the notes that on
     Reports/Report T-0001.md    the report produced when the ticket finished
 20 Areas/          you: ongoing responsibilities
 30 Resources/      you: reference material
-40 Archive/        you: finished work
+40 Archive/        you: finished work; generated notes pruned from T3 land here
 90 Meta/           conventions, templates, _sync.json (generated)
 tools/             sync_t3.py (exporter), watch.py (status + commit), check_vault.py (validator)
 bin/brain          lookup CLI for any harness (status, recent, search, thread, ticket)
 tests/             5 tests for both tools
 ```
+
+A note whose source disappears from T3 is **archived to `40 Archive/`** (with `deleted_in_source:
+true` and `archived_at`), not deleted; `make sync --purge` opts into real deletion. The vault is meant
+as a durable record, so the default keeps history.
+
+This repository lives at `~/brain` on purpose: it is a separate git repository from
+`personal_prjct/`, because a vault is a portable data repository with its own sync and backup rhythm,
+and nesting it inside another repo would mix two histories. It can still be registered as a T3 project
+(which it is), so agents can work on it directly.
 
 `10 Projects/` is owned by the exporter. Everything else is yours. A generated file carries
 `generated: true` in its frontmatter; the exporter refuses to overwrite a file without that marker, so a

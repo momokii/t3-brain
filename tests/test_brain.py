@@ -148,6 +148,26 @@ class ExportTests(unittest.TestCase):
         self.assertIn(str(target), stats["skipped_manual"])
         self.assertEqual(target.read_text(), "# my own index\n")
 
+    def test_vanished_source_is_archived_not_deleted(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        con = sqlite3.connect(self.fx.t3)
+        con.execute("update orchestration_v2_projection_threads set deleted_at = '2026-11-28' where thread_id='thread-2'")
+        con.commit(); con.close()
+        stats = self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        self.assertGreaterEqual(stats.get("archived", 0), 1)
+        archived = list((self.fx.vault / "40 Archive/10 Projects/other-project").glob("2026-11-26*.md"))
+        self.assertEqual(len(archived), 1)
+        self.assertIn("deleted_in_source: true", archived[0].read_text())
+        self.assertFalse(list((self.fx.vault / "10 Projects/other-project").glob("2026-11-26*.md")))
+
+    def test_purge_deletes_instead_of_archiving(self) -> None:
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
+        con = sqlite3.connect(self.fx.t3)
+        con.execute("update orchestration_v2_projection_threads set deleted_at = '2026-11-28' where thread_id='thread-2'")
+        con.commit(); con.close()
+        self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False, purge=True)
+        self.assertFalse(list((self.fx.vault / "40 Archive").rglob("2026-11-26*.md")))
+
     def test_vault_passes_the_checker(self) -> None:
         self.sync_mod.sync(self.fx.vault, None, 50, dry_run=False)
         errors, _ = self.check_mod.check(self.fx.vault)

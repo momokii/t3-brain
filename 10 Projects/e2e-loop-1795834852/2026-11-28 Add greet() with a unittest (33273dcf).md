@@ -56,4 +56,4 @@ Ticket status left to the watcher.
 ## Links
 
 - Back to [[e2e-loop-1795834852 Index]]
-- Ticket: [[T-0004]] — `in-progress` · Add greet() with a unittest
+- Ticket: [[T-0004]] — `review` · Add greet() with a unittest

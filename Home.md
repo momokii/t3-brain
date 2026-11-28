@@ -12,6 +12,7 @@ Start here. Generated indexes point at the T3 projects; manual zones are below.
 
 - [[alarm_automation Index]] — alarm_automation
 - [[boxbox-replay Index]] — boxbox-replay
+- [[brain Index]] — brain
 - [[buktirilis Index]] — buktirilis
 - [[cve-injector Index]] — cve-injector
 - [[e2e-loop-1795834852 Index]] — e2e-loop-1795834852

@@ -1,16 +1,17 @@
 {
-  "syncedAt": "2026-11-28T03:05:09.340825+00:00",
+  "syncedAt": "2026-11-28T03:14:11.701939+00:00",
   "source": "/home/kelanach/.t3/userdata/statev2.sqlite",
   "ticketsSource": "/home/kelanach/.local/state/t3-workflow/tickets.sqlite",
   "reportsSource": "/home/kelanach/.local/state/t3-workflow/reports",
   "counts": {
-    "projects": 12,
-    "threads": 289,
+    "projects": 13,
+    "threads": 290,
     "tickets": 4,
     "reports": 2
   },
-  "written": 24,
-  "unchanged": 284,
+  "written": 9,
+  "unchanged": 301,
   "skippedManual": [],
-  "pruned": 0
+  "pruned": 0,
+  "archived": 0
 }

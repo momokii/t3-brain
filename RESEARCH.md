@@ -44,9 +44,10 @@ All reads use `mode=ro`; the exporter never writes to T3.
    reports became `Report T-0001.md`, thread notes carry the first eight characters of their id.
 3. **A generated marker.** Every generated note has `generated: true`; the exporter refuses to overwrite
    a file without it, so a hand-written note can replace a generated one and survive the next sync.
-4. **Idempotent and self-pruning.** Unchanged files are not rewritten; generated files that no longer
-   correspond to anything in the sources are deleted. The prune keeps a `keep_paths` set rather than a
-   "written" set — the first version deleted unchanged files, which the checker caught.
+4. **Idempotent and self-pruning, archive by default.** Unchanged files are not rewritten. A generated
+   note whose source vanished moves to `40 Archive/` with `deleted_in_source: true` and `archived_at`;
+   `--purge` deletes instead. The prune keeps a `keep_paths` set rather than a "written" set — the first
+   version archived unchanged files, which the checker caught.
 5. **Truncation is explicit.** The last 200 messages per thread and 4.000 characters per message, with a
    marker. A knowledge base that silently drops half a page is worse than one that says where it stopped.
 6. **No secrets.** Tokens, keys and `.env` files never enter the vault; configuration stays in
@@ -61,7 +62,13 @@ All reads use `mode=ro`; the exporter never writes to T3.
    writes `90 Meta/Status.md` and commits; the vault stays dependency-free, and `Persistent=true`
    catches up after a missed run `[systemd-timer]`. Obsidian plugins would tie the automation to one
    application and one device.
-10. **Lookup is a CLI over Markdown.** `bin/brain` answers `status`, `search`, `thread`, `ticket` from
+10. **Archive rather than delete.** A second brain that mirrors deletions is not durable; archiving
+    keeps the history searchable while `Status.md` and the project indexes still reflect the live T3
+    state. `--purge` remains for a genuinely clean mirror.
+11. **A separate repository at `~/brain`.** A vault is data with its own sync and backup rhythm; nesting
+    it inside `personal_prjct/` would mix two histories and complicate portability. It is registered as a
+    T3 project so agents can work on it like any other.
+12. **Lookup is a CLI over Markdown.** `bin/brain` answers `status`, `search`, `thread`, `ticket` from
     files, so a harness can read the knowledge base when T3 or its database is unavailable.
 
 ## Rejected
@@ -83,7 +90,7 @@ All reads use `mode=ro`; the exporter never writes to T3.
 | `make check` | **0 error**, 0 warning, 311 notes |
 | Re-run `make sync` | `written=0` for unchanged content (idempotent) |
 | Code that looks like a link | shell tests such as `[[ -e "$V" ]]` inside fenced/indented code are ignored |
-| Prune | generated files without a source are removed; manual notes are never touched |
+| Prune | generated files without a source move to `40 Archive/`; `--purge` deletes; manual notes are never touched |
 
 ## Sources
 
