@@ -186,7 +186,7 @@ systemctl --user stop brain-sync.timer     # pause automation
   machine produces no commits.
 - **Failure:** the unit carries `OnFailure=t3-alert@%N.service`, which sends one Telegram message through the
   existing notifier credentials.
-- **Push:** the shipped unit runs without `--push`; add it once a remote exists to make the backup offsite.
+- **Push:** the unit runs with `--push`; it pushes only after a commit, so the remote mirrors the local history. Remove `--push` if you want local-only commits.
 
 `90 Meta/Status.md` is the state feed: service states, T3 thread counts, running threads with links, ticket
 counts, pending approvals, tickets idle beyond the budget, and Pi/OpenCode sessions active in the last 24
