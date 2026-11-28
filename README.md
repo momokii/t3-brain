@@ -1,171 +1,297 @@
-# brain
+# t3-brain
 
-A portable second brain: plain Markdown in folders, openable as an Obsidian vault, with the T3 part
-generated from the machine that runs it.
+A private, Obsidian-compatible knowledge base that **T3 Code keeps current**.
 
-The point is not to duplicate T3. It is to keep a **durable, searchable, machine-independent** copy of
-what happened — projects, threads, tickets, reports — plus the notes that only a human can write.
-
-## What is here
+Work happens in T3 threads and t3-workflow tickets; this repository turns that work into durable Markdown
+notes, links them together, and commits the result on a timer. Agents can query the same notes with a
+small CLI, so context survives across threads, harnesses and machines.
 
 ```
-00 Inbox/          quick capture, emptied weekly
-10 Projects/       GENERATED: one folder per T3 project
-  <project>/
-    <project> Index.md          index note for the project
-    <date> <title> (<id>).md    one note per T3 thread, with transcript
-    Tickets/T-0001.md           one note per ticket, with proof and links
-    Reports/Report T-0001.md    the report produced when the ticket finished
-20 Areas/          you: ongoing responsibilities
-30 Resources/      you: reference material
-40 Archive/        you: finished work; generated notes pruned from T3 land here
-90 Meta/           conventions, templates, _sync.json (generated)
-tools/             sync_t3.py (exporter), watch.py (status + commit), check_vault.py (validator)
-bin/brain          lookup CLI for any harness (status, recent, search, thread, ticket)
-tests/             5 tests for both tools
+T3 threads + tickets + reports  ──►  sync  ──►  Markdown vault  ──►  Obsidian / agents / git
 ```
 
-A note whose source disappears from T3 is **archived to `40 Archive/`** (with `deleted_in_source:
-true` and `archived_at`), not deleted; `make sync --purge` opts into real deletion. The vault is meant
-as a durable record, so the default keeps history.
+## Contents
 
-This repository lives at `~/brain` on purpose: it is a separate git repository from
-`personal_prjct/`, because a vault is a portable data repository with its own sync and backup rhythm,
-and nesting it inside another repo would mix two histories. It can still be registered as a T3 project
-(which it is), so agents can work on it directly.
+- [What this is](#what-this-is)
+- [How it works](#how-it-works)
+- [Quick start](#quick-start)
+- [The vault](#the-vault)
+- [Automation](#automation)
+- [Agent lookup](#agent-lookup)
+- [Portability and backup](#portability-and-backup)
+- [Privacy and secrets](#privacy-and-secrets)
+- [Verification](#verification)
+- [Troubleshooting](#troubleshooting)
+- [Limitations](#limitations)
+- [Sources](#sources)
 
-`10 Projects/` is owned by the exporter. Everything else is yours. A generated file carries
-`generated: true` in its frontmatter; the exporter refuses to overwrite a file without that marker, so a
-hand-written note can replace a generated one safely.
+## What this is
 
-## Daily loop
+| It is | It is not |
+|---|---|
+| a durable, searchable copy of what T3 did — threads with transcripts, tickets with proof, finished reports | a second copy of T3's database |
+| plain Markdown in folders, openable as an Obsidian vault | an Obsidian plugin or a running Obsidian instance |
+| generated in the background by a systemd timer, committed to git | a hosted service, a web app, or a daemon that serves requests |
+| readable by any agent through `bin/brain` | a replacement for T3's own history |
+
+The design rule: **T3 owns live state, this vault owns memory.** T3 is read-only here; nothing in this
+repository writes back to it.
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph Sources["Read-only sources"]
+        T3[("T3 statev2.sqlite<br/>projects · threads · runs · messages")]
+        WF[("tickets.sqlite<br/>tickets · approvals · proof")]
+        RP["reports/<br/>T-xxxx.md"]
+    end
+
+    subgraph Watcher["tools/watch.py (systemd timer, 15 min)"]
+        SY["sync_t3.py<br/>render notes"]
+        ST["Status.md<br/>services · activity"]
+        CM["git commit<br/>generated paths only"]
+    end
+
+    subgraph Vault["~/brain (this repository)"]
+        PRJ["10 Projects/<br/>index · threads · tickets · reports"]
+        META["90 Meta/<br/>Status · _sync.json · Conventions"]
+        MAN["00 Inbox · 20 Areas<br/>30 Resources · 40 Archive"]
+    end
+
+    OUT["Obsidian vault<br/>tablet · desktop"]
+    AG["Any agent<br/>bin/brain lookup"]
+
+    T3 --> SY
+    WF --> SY
+    RP --> SY
+    SY --> PRJ
+    SY --> META
+    ST --> META
+    PRJ --> CM
+    META --> CM
+    Vault --> OUT
+    Vault --> AG
+    CM -->|push when a remote exists| Remote[("git remote")]
+```
+
+A sync run, end to end:
+
+```mermaid
+sequenceDiagram
+    participant Timer as brain-sync.timer
+    participant W as tools/watch.py
+    participant DB as T3 + tickets (ro)
+    participant V as vault files
+    participant G as git
+
+    Timer->>W: every 15 min (Persistent)
+    W->>DB: read projects, threads, messages, tickets, reports
+    W->>V: write generated notes (only when content changes)
+    W->>V: write 90 Meta/Status.md, 90 Meta/_sync.json
+    W->>V: archive notes whose source disappeared
+    W->>G: stage 10 Projects/, Status, manifest
+    alt something staged
+        W->>G: commit chore(sync): <timestamp>
+        W->>G: push (when enabled and a remote exists)
+    else nothing changed
+        W-->>Timer: no commit
+    end
+```
+
+## Quick start
 
 ```bash
-make sync      # pull T3 threads, tickets and reports into the vault
-make check     # broken wikilinks, duplicate names, missing frontmatter
-# open ~/brain as a vault in Obsidian
+git clone https://github.com/momokii/t3-brain.git ~/brain   # private repository
+cd ~/brain
+make test          # 18 tests, no network, temp databases
+make sync          # pull T3 state into the vault
+make check         # wikilinks, duplicate basenames, frontmatter
 ```
 
-`make sync` is idempotent for unchanged data: a second run writes nothing if nothing changed. A thread
-that T3 is still writing to is rewritten, because its content actually changed. It writes
-`90 Meta/_sync.json` with counts and the source paths.
+Open `~/brain` in Obsidian with **Open folder as vault**. Start at `Home.md`.
 
-## Automation — the watcher
+Requirements: Python 3.12 (standard library only), `git`, and a machine that runs T3 Code. No packages,
+no build step.
 
-A systemd user timer keeps the vault current without an Obsidian plugin:
+## The vault
+
+```
+00 Inbox/            quick capture, your notes
+10 Projects/         GENERATED — one folder per T3 project
+  <project>/
+    <project> Index.md          project index (threads + tickets)
+    <date> <title> (<id>).md    one thread, with transcript
+    Tickets/T-0001.md           ticket status, model, proof, links
+    Reports/Report T-0001.md    the report written when it finished
+20 Areas/            your ongoing responsibilities
+30 Resources/        your reference material
+40 Archive/          finished work + notes pruned from T3
+90 Meta/             Conventions, Status (generated), _sync.json (generated)
+tools/               sync_t3.py · watch.py · check_vault.py
+bin/brain            lookup CLI
+tests/               18 tests for the tools
+```
+
+Conventions that keep navigation sound:
+
+| Rule | Why |
+|---|---|
+| **Every generated note has `generated: true`** | the exporter refuses to overwrite anything else, so a hand-written note can replace a generated one and survive |
+| **Basenames are unique** (`<project> Index`, `Report T-0001`, thread notes carry a short id) | Obsidian resolves links by name; duplicates silently point at the wrong note |
+| **Folders for generated zones, flat for manual ones** | dozens of threads per project would collide in a flat folder; personal notes stay flat and linked by index |
+| **Pruned notes are archived, not deleted** | a memory that mirrors deletions is not durable; `--purge` opts into a true mirror |
+| **Truncation is announced** | last 200 messages per thread, 4 000 characters per message, marked in the note |
+
+Frontmatter (properties in Obsidian):
+
+```yaml
+---
+type: thread          # project | thread | ticket | report | status | index
+thread_id: "mcp:…"
+project: "t3-workflow"
+status: "completed"
+provider: "pi"
+created: "2026-11-27T…"
+updated: "2026-11-27T…"
+source: "t3"          # t3 | t3-workflow | brain-watch
+generated: true
+---
+```
+
+## Automation
+
+```mermaid
+flowchart LR
+    Boot(["boot"]) --> T["brain-sync.timer"]
+    T -->|every 15 min| S["brain-sync.service"]
+    S --> W["tools/watch.py --commit"]
+    W --> C{"generated changes?"}
+    C -->|yes| G["git commit"]
+    C -->|no| N["exit quietly"]
+    S -.->|OnFailure| A["t3-alert@ → Telegram"]
+    G --> P{"--push and remote?"}
+    P -->|yes| R[("origin")]
+```
 
 ```bash
 systemctl --user list-timers brain-sync.timer
-journalctl --user -u brain-sync -n 20
+journalctl --user -u brain-sync -n 30
+systemctl --user stop brain-sync.timer     # pause automation
 ```
 
-| Unit | What it does | Schedule |
-|---|---|---|
-| `brain-sync.service` | runs `tools/watch.py --commit`: sync, write `90 Meta/Status.md`, commit if anything changed | oneshot |
-| `brain-sync.timer` | triggers the service | 3 min after boot, then every 15 min (`OnUnitActiveSec`, `Persistent=`) `[systemd-timer]` |
+- **Scope of a commit:** only `10 Projects/`, `90 Meta/Status.md` and `90 Meta/_sync.json`. Code changes and
+  manual notes stay uncommitted until you commit them; a test proves it.
+- **Stable output:** `Status.md` and the manifest are rewritten only when their content changes, so a quiet
+  machine produces no commits.
+- **Failure:** the unit carries `OnFailure=t3-alert@%N.service`, which sends one Telegram message through the
+  existing notifier credentials.
+- **Push:** the shipped unit runs without `--push`; add it once a remote exists to make the backup offsite.
 
-`Status.md` is the state feed: service states, T3 thread counts and running threads (with links),
-ticket counts, pending approvals, tickets stuck longer than the configured budget, and how many Pi and
-OpenCode sessions were active in the last 24 hours. Everything in it is generated; do not edit it.
+`90 Meta/Status.md` is the state feed: service states, T3 thread counts, running threads with links, ticket
+counts, pending approvals, tickets idle beyond the budget, and Pi/OpenCode sessions active in the last 24
+hours.
 
-The timer commits locally. A push happens only when a remote exists **and** the timer is started with
-`--push`; the default unit never pushes, so it cannot publish a half-written vault by accident.
-Pause with `systemctl --user stop brain-sync.timer`; nothing else depends on it.
+## Agent lookup
 
-Failure of the service sends one Telegram alert through the existing `t3-alert@.service`, because the
-unit carries `OnFailure=t3-alert@%N.service`.
-
-## Harness lookup
-
-Any agent in any directory can query the vault without knowing its layout:
+Any harness, in any directory, can read the vault without knowing its layout:
 
 ```bash
-brain status              # print 90 Meta/Status.md
+brain status              # the generated Status note
 brain recent 10           # newest thread notes with status and project
 brain search rendang      # case-insensitive search across notes
-brain thread 72b322c1     # find a thread note by id or title, print its head
-brain ticket T-0001       # print a ticket note
-brain path                # the vault path (for reading with a file tool)
+brain thread 72b322c1     # a thread by id or title, head of the note
+brain ticket T-0001       # the ticket note
+brain path                # vault path, for tools that need a file
 ```
 
-`bin/brain` is a standalone script; put it on `PATH` (`ln -s ~/brain/bin/brain ~/.local/bin/brain`) or
-call it by path. `BRAIN_VAULT` overrides the location, which is how another machine reads a cloned vault.
-It reads Markdown only — no database, no network — so a harness that has file access can look up context
-even when T3 is down.
-
-## What the exporter reads
-
-| Source | Path | Read |
-|---|---|---|
-| T3 projects, threads, runs, messages | `~/.t3/userdata/statev2.sqlite` | read-only (`mode=ro`) |
-| Tickets, proofs | `~/.local/state/t3-workflow/tickets.sqlite` | read-only |
-| Reports | `~/.local/state/t3-workflow/reports/` | copied |
-
-Limits, deliberate:
-
-- the last **200 messages** per thread and **4.000 characters** per message (truncation is marked);
-- ticket proofs are truncated the same way;
-- attachments and images are **not** exported (paths only);
-- threads deleted or archived in T3 are skipped.
-
-Override the sources with `T3_DB`, `T3_TICKETS_DB`, `T3_REPORTS_DIR`; filter with
-`--project <name>` or cap with `--limit <n>`.
-
-## Portability: sync versus backup
-
-Obsidian's own documentation is explicit that **syncing is not a backup**: a sync keeps devices equal,
-so a deletion or corruption propagates `[obsidian-backup]`. This vault therefore has two independent
-mechanisms:
-
-| Mechanism | What it does | When |
-|---|---|---|
-| Git | versioned history, diffs, rollback; works on any machine with the repo cloned | after `make sync` and after writing notes |
-| Syncthing (or Obsidian Sync) | keeps devices equal without thinking about commits | continuous, optional |
-| `make export` | one tar.gz snapshot for a machine that has no git access | before moving machines |
+`bin/brain` is standalone; symlink it once:
 
 ```bash
-# first machine
-cd ~/brain && git init && git add -A && git commit -m "brain: initial vault"
-# another machine
-git clone <remote> ~/brain            # or: tar xzf brain-YYYYmmdd-HHMM.tgz
+ln -sfn ~/brain/bin/brain ~/.local/bin/brain
 ```
 
-Keep `.obsidian/workspace.json` out of git (`.gitignore` already does): it records per-device layout and
-causes conflicts. `.obsidian/app.json` and plugin settings are fine to share.
+It reads Markdown only — no database, no network — so lookup works when T3 is down and on any machine with a
+clone. `BRAIN_VAULT` overrides the vault location.
 
-## Using it in Obsidian
+## Portability and backup
 
-1. **Open folder as vault** → `~/brain`.
-2. Properties are the YAML frontmatter at the top of generated notes (`type`, `thread_id`, `status`,
-   `source`), so you can filter with the built-in search or Dataview if you add it.
-3. Links are `[[wikilinks]]`; start from `10 Projects/<project>/<project> Index.md` or `90 Meta/Conventions.md`.
-4. No plugin is required. The vault is plain Markdown; Obsidian is the reader you asked for, not a
-   dependency.
+Obsidian's documentation is explicit that **syncing is not a backup** `[obsidian-backup]`: a sync makes
+devices equal, so a deletion propagates. This repository therefore separates three mechanisms:
+
+| Mechanism | Role | Command |
+|---|---|---|
+| **Git** | history, diff, rollback; the actual backup once a remote exists | `git clone`, `git log`, `git revert` |
+| **Watcher** | keeps the vault current on this machine and commits | systemd timer |
+| **Export** | one snapshot for a machine with no git access | `make export` → `exports/brain-YYYYmmdd-HHMM.tgz` |
+| **Device sync** (optional) | read the same vault on a tablet/phone | Syncthing or Obsidian Sync |
+
+Restore drill (verified):
+
+```bash
+DEST=$(mktemp -d)
+git clone https://github.com/momokii/t3-brain.git "$DEST/brain"
+python3 "$DEST/brain/tools/check_vault.py" --vault "$DEST/brain"   # expect 0 errors
+rm -rf "$DEST"
+```
+
+## Privacy and secrets
+
+This repository is **private** because it contains transcripts, machine paths, internal project names and
+code excerpts.
+
+- No token, key or `.env` ever enters the vault; configuration lives in `~/.config/…` at mode 600.
+- The exporter opens both databases with `mode=ro`.
+- The watcher commits only generated paths, so a stray secret in a manual note cannot be swept into an
+  automatic commit.
+- Before publishing anything from this vault, run the same scan the review used:
+
+```bash
+grep -rIlE '[0-9]{8,}:[A-Za-z0-9_-]{30,}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}' 10\ Projects 20\ Areas 30\ Resources 40\ Archive 90\ Meta
+```
 
 ## Verification
 
 ```bash
-make test      # 5 tests: export shape, idempotency, manual-file protection, checker rules
+make test     # 18 tests: export shape, idempotency, manual-file protection, archive vs purge,
+              # filtered sync, report routing, code-vs-link, status stability, scoped commits, lookup
 make sync
-make check     # must print "0 error"
+make check    # must print "0 error"
+make export   # snapshot; extracting it and running check_vault must also be clean
 ```
 
-The checker fails on a broken wikilink, a duplicate basename (Obsidian resolves by name, so duplicates
-are ambiguous), and a generated note without a `type`.
+Current state at the last review: 320 notes, 0 checker errors, 18 tests green, timer active, export
+verifies clean from a copy.
 
-## Why folders when the Obsidian skill says flat
+## Troubleshooting
 
-The installed `obsidian-vault` skill recommends a flat vault with index notes. For hand-written notes
-that works well. Generated content is different: one T3 project can hold dozens of threads and hundreds
-of tickets, and a flat folder would make filenames collide and `git status` unreadable. The compromise:
-**folders for generated zones, flat plus index notes for manual zones**, and unique basenames
-everywhere so wikilinks stay unambiguous.
+| Symptom | Cause | Fix |
+|---|---|---|
+| `make check` reports a broken link | a manual note links to a note that was renamed | fix the link or add the note |
+| `make check` reports duplicate basenames | two notes share a name, which Obsidian cannot disambiguate | rename one; generated names already carry an id |
+| a thread note is missing | it is older than `--limit` (300 threads by default), or deleted in T3 | `python3 tools/sync_t3.py --limit 1000`; deleted sources go to `40 Archive/` |
+| a note appears twice (live + archive) | it was pruned and later reappeared in T3 | expected; the live note is current, the archive keeps history |
+| timer runs but nothing commits | no generated content changed — by design | check `journalctl --user -u brain-sync` |
+| push does not happen | no remote, or the unit lacks `--push` | add a remote, then run the watcher with `--push` |
+| `brain: command not found` | the symlink was not created | `ln -sfn ~/brain/bin/brain ~/.local/bin/brain` |
+
+## Limitations
+
+- **Attachments and images are not exported**: `t3 thread send` carries text, so the vault keeps paths, not
+  binaries.
+- **Transcripts are truncated** (200 messages, 4 000 characters each) with an explicit marker.
+- **Active threads are rewritten** as T3 updates them; that is copy, not duplication.
+- **Commit history follows activity**: a busy day produces many small sync commits. A periodic squash is
+  possible but not automated.
+- **The vault is a mirror plus memory**, not an editor of T3 state; nothing here writes back.
 
 ## Sources
 
-- `[obsidian-backup]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Getting%20started/Back%20up%20your%20Obsidian%20files.md>
-- `[obsidian-sync]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Getting%20started/Sync%20your%20notes%20across%20devices.md>
-- `[obsidian-properties]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Editing%20and%20formatting/Properties.md>
-- `[obsidian-links]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Linking%20notes%20and%20files/Internal%20links.md>
-- `[obsidian-config]` <https://github.com/obsidianmd/obsidian-help/blob/master/en/Files%20and%20folders/Configuration%20folder.md>
-- `[systemd-timer]` <https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html>
+- `[obsidian-backup]` [Back up your Obsidian files](https://github.com/obsidianmd/obsidian-help/blob/master/en/Getting%20started/Back%20up%20your%20Obsidian%20files.md)
+- `[obsidian-sync]` [Sync your notes across devices](https://github.com/obsidianmd/obsidian-help/blob/master/en/Getting%20started/Sync%20your%20notes%20across%20devices.md)
+- `[obsidian-properties]` [Properties](https://github.com/obsidianmd/obsidian-help/blob/master/en/Editing%20and%20formatting/Properties.md)
+- `[obsidian-links]` [Internal links](https://github.com/obsidianmd/obsidian-help/blob/master/en/Linking%20notes%20and%20files/Internal%20links.md)
+- `[systemd-timer]` [systemd.timer](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html)
+
+Design rationale and the decisions behind it: [RESEARCH.md](RESEARCH.md). Review history:
+[REVIEW.md](REVIEW.md).
