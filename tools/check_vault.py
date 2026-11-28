@@ -118,7 +118,7 @@ def check(vault: Path) -> tuple[list[str], list[str]]:
     known = LinkTargets(
         stems={p.stem for p in assets},
         paths={p.relative_to(vault).with_suffix("").as_posix() for p in assets},
-        files={p.name for p in assets},
+        files={p.name for p in assets} | {p.relative_to(vault).as_posix() for p in assets},
     )
 
     for path in files:
