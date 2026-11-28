@@ -10,27 +10,27 @@ generated: true
 
 - **Status**: `done`
 - **Project**: t3-workflow
-- **Profil model**: fast
-- **Prioritas**: 2
-- **Dibuat**: 2026-11-25T15:14:43.366165+00:00
-- **Diperbarui**: 2026-11-26T16:04:15.885072+00:00
+- **Model profile**: fast
+- **Priority**: 2
+- **Created**: 2026-11-25T15:14:43.366165+00:00
+- **Updated**: 2026-11-28T07:16:42.278004+00:00
 - **Thread**: `mcp:72b322c1-fc37-4640-9e92-c75484955db9`
 
-## Perintah test
+## Test command
 
 ```bash
 python3 -m unittest discover -s tests
 ```
 
-## Deskripsi
+## Description
 
 Tiket pilot untuk menguji watcher fase 4. Jangan menulis kode produksi; cukup laporkan rencana dan hasil test.
 
-## Bukti & catatan
+## Evidence and notes
 
 kembali ke done setelah uji container
 
-### Bukti test
+### Test evidence
 
 ```
 [LULUS] 2026-11-25T15:48:03.743876+00:00
@@ -53,9 +53,9 @@ Ran 34 tests in 3.283s
 OK
 ```
 
-## Riwayat
+## History
 
-| Waktu | Kejadian | Detail |
+| Time | Event | Detail |
 |---|---|---|
 | 2026-11-25T15:14:43 | created | status=backlog profile=fast |
 | 2026-11-25T15:14:43 | moved | backlog → ready |
@@ -70,6 +70,8 @@ OK
 | 2026-11-25T15:48:18 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0001.md |
 | 2026-11-26T16:03:48 | forced | done → ready |
 | 2026-11-26T16:04:15 | forced | ready → done kembali ke done setelah uji container |
+| 2026-11-26T16:04:15 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0001.md |
+| 2026-11-28T07:16:42 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0001.md |
 
 ## Links
 

@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "1a022144-3688-4c06-a9ba-8f71d7e89984"
 project: "kelanach"
-status: "running"
+status: "failed"
 settled: false
 provider: "pi"
 created: "2026-11-14T02:25:26.530Z"
-updated: "2026-11-28T07:01:02.650Z"
+updated: "2026-11-28T07:27:59.567Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Overall Personal Public Repo]
 
 - Project: [[kelanach Index]]
-- Status: `running`
+- Status: `failed`
 - Harness: `pi`
 
 ## Transcript

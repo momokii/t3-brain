@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "completed"
-settled: true
+status: "failed"
+settled: false
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T03:18:03.032Z"
+updated: "2026-11-28T07:28:05.761Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `completed`
+- Status: `failed`
 - Harness: `pi`
 
 ## Transcript
@@ -1034,6 +1034,10 @@ poc/results/attest-verify.txt
 ```
 
 Kalau kamu mau, saya bisa sekalian jalankan ulang seluruh urutan itu sekarang dan tunjukkan output live-nya.
+
+### 2026-11-28 07:26 · user
+
+btw shirudonya mati, coba nyalakan lagi dulu
 
 
 ## Links

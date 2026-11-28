@@ -6,7 +6,7 @@ priority: 3
 project: "t3-workflow"
 profile: "cheap"
 thread_id: "mcp:72b322c1-fc37-4640-9e92-c75484955db9"
-updated: "2026-11-26T16:20:27.772927+00:00"
+updated: "2026-11-28T07:20:43.180411+00:00"
 source: "t3-workflow"
 generated: true
 ---
