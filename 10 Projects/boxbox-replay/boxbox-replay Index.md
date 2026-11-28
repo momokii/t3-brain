@@ -12,10 +12,10 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-10-28 Main boxbox-Replay (01a18374)]] — `completed`
 - [[2026-11-28 Spec review v4.7.6..HEAD (382620ab)]] — `completed`
 - [[2026-11-21 v4 source research (c4284bee)]] — `completed`
 - [[2026-11-28 Standards review v4.7.6..HEAD (2deda16e)]] — `completed`
-- [[2026-10-28 Main boxbox-Replay (01a18374)]] — `completed`
 - [[2026-11-14 v3 research F1 data sources (640998c7)]] — `interrupted`
 - [[2026-11-14 v3 research F1 feature landscape (a505b16c)]] — `interrupted`
 
