@@ -51,6 +51,18 @@ class WatchTests(unittest.TestCase):
         self.assertIn("| `running` | 1 |", text)
         self.assertIn("| Pi | 3 |", text)
 
+    def test_status_is_not_rewritten_when_content_is_same(self) -> None:
+        import time
+
+        t3 = {"available": True, "counts": {"running": 1}, "running": []}
+        tickets = {"available": True, "counts": {"done": 1}, "pending": 0, "stale": [], "limit": 180}
+        harness = {"pi": 1, "opencode": 0}
+        path = self.watch.write_status(self.vault, t3, tickets, harness, None)
+        first = path.read_text()
+        time.sleep(1.1)
+        self.watch.write_status(self.vault, t3, tickets, harness, None)
+        self.assertEqual(first, path.read_text())
+
     def test_lookup_search_and_thread(self) -> None:
         env = dict(os.environ, BRAIN_VAULT=str(self.vault))
         search = subprocess.run([str(ROOT / "bin/brain"), "search", "Fix things"],

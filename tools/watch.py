@@ -155,8 +155,6 @@ def write_status(vault: Path, t3: dict, tickets: dict, harness: dict, sync_stats
         "",
         "# Status",
         "",
-        f"Updated {stamp} by `tools/watch.py`.",
-        "",
         "## Services",
         "",
         "| Unit | State |",
@@ -214,7 +212,16 @@ def write_status(vault: Path, t3: dict, tickets: dict, harness: dict, sync_stats
         ]
     target = vault / "90 Meta/Status.md"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text("\n".join(lines), encoding="utf-8")
+    body = "\n".join(lines)
+    # Stempel waktu hanya berubah bila isinya berubah; kalau tidak, timer akan
+    # meng-commit setiap 15 menit tanpa ada perubahan nyata.
+    if target.exists():
+        old = target.read_text(errors="replace")
+        old_body = re.sub(r"^Updated .*$", "", old, count=1, flags=re.M)
+        if old_body == body:
+            return target
+    text = body.replace("# Status\n", f"# Status\n\nUpdated {stamp} by `tools/watch.py`.\n", 1)
+    target.write_text(text, encoding="utf-8")
     return target
 
 
