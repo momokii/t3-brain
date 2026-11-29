@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-29 10:00 WIB by `tools/watch.py`.
+Updated 2026-11-29 10:16 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,15 +23,18 @@ Updated 2026-11-29 10:00 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 255 |
+| `completed` | 254 |
 | `failed` | 23 |
 | `interrupted` | 4 |
-| `running` | 1 |
+| `running` | 4 |
 | `unknown` | 37 |
 
 Running now:
 
+- [[2026-11-25 Main Shirudo App (06ca204b)]] — [Main] Shirudo App (shirudo-app)
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
+- [[2026-11-29 Spec review graph note ticket workflow (6faf232e)]] — Spec review: graph/note/ticket workflow (t3-workflow)
+- [[2026-11-29 Standards review graph note ticket workflow (e05b6dea)]] — Standards review: graph/note/ticket workflow (t3-workflow)
 
 ## Tickets
 
@@ -45,7 +48,7 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 117 |
+| Pi | 114 |
 | OpenCode | 0 |
 
 ## Last sync
