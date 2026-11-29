@@ -3,10 +3,11 @@ type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3Af5eb13a7-f506-4634-8229-060ae52428ad%3Adelegate-task%3A4908bb13-120a-483d-8c05-4afaac609a38"
 project: "video-maker"
 status: "failed"
-settled: false
+settled: true
+settled_at: "2026-11-22T08:07:51.415Z"
 provider: "pi"
 created: "2026-11-22T08:04:33.033Z"
-updated: "2026-11-22T08:37:52.405Z"
+updated: "2026-11-29T08:08:06.558Z"
 source: "t3"
 generated: true
 ---
