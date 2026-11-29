@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-29 20:15 WIB by `tools/watch.py`.
+Updated 2026-11-29 20:30 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -42,7 +42,7 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 56 |
+| Pi | 49 |
 | OpenCode | 0 |
 
 ## Last sync
