@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "completed"
-settled: true
+status: "running"
+settled: false
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-11-28T17:30:30.368Z"
+updated: "2026-11-29T01:15:23.676Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `completed`
+- Status: `running`
 - Harness: `pi`
 
 ## Transcript
@@ -2850,6 +2850,18 @@ Worst Standards issue: **tidak ada**; satu-satunya catatan adalah shell globals 
 Spec
 
 … (dipotong, 5494 karakter)
+
+### 2026-11-29 01:03 · user
+
+$code-review semua yang dii implementasikan sudah pasti sesuai dan best practicecs termasuk didasarkan pad adokumentasi resmi? pastikan hal itu ya
+
+### 2026-11-29 01:05 · assistant
+
+Audit sumber menemukan overgeneralisasi nyata: dokumen menyebut “setiap upatch” sebagai BPF/signed loader, padahal **Java agent upatch** membawa `.jar` tanpa loader dan signature-nya diverifikasi di userspace. Saya koreksi semua tempat yang menggeneralisasi, lalu tambahkan sumber resmi Java/upatch-format.
+
+### 2026-11-29 01:06 · assistant
+
+Perbaikan sumber sudah diterapkan. Sekarang saya jalankan ulang multi-VM dengan kode final (`VM_COUNT=3`, `KEEP_VMS=0`) untuk memastikan tidak ada regresi dari perubahan parser.
 
 
 ## Links
