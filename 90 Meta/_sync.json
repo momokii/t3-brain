@@ -5,13 +5,13 @@
   "counts": {
     "projects": 12,
     "threads": 300,
-    "tickets": 3,
+    "tickets": 1,
     "reports": 9
   },
   "skippedManual": [
     "/home/kelanach/brain/10 Projects/brain/Tickets/brain T-0003.md"
   ],
-  "pruned": 0,
-  "archived": 0,
-  "syncedAt": "2026-11-28T09:45:51.028381+00:00"
+  "pruned": 2,
+  "archived": 2,
+  "syncedAt": "2026-11-29T06:15:12.701211+00:00"
 }

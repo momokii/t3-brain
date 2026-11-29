@@ -9,6 +9,8 @@ thread_id: "mcp:72b322c1-fc37-4640-9e92-c75484955db9"
 updated: "2026-11-28T07:20:43.178335+00:00"
 source: "t3-workflow"
 generated: true
+deleted_in_source: true
+archived_at: "2026-11-29T06:15:12Z"
 ---
 
 # T-0001 · Pilot: buktikan loop tiket → thread → status

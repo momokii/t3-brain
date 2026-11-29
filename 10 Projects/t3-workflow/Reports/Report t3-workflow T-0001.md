@@ -1,7 +1,6 @@
 ---
 type: "report"
 ticket: "T-0001"
-project: "t3-workflow"
 source: "t3-workflow"
 generated: true
 ---
@@ -13,7 +12,7 @@ generated: true
 - **Model profile**: fast
 - **Priority**: 2
 - **Created**: 2026-11-25T15:14:43.366165+00:00
-- **Updated**: 2026-11-28T07:16:42.278004+00:00
+- **Updated**: 2026-11-28T07:20:43.178335+00:00
 - **Thread**: `mcp:72b322c1-fc37-4640-9e92-c75484955db9`
 
 ## Test command
@@ -72,8 +71,8 @@ OK
 | 2026-11-26T16:04:15 | forced | ready → done kembali ke done setelah uji container |
 | 2026-11-26T16:04:15 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0001.md |
 | 2026-11-28T07:16:42 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0001.md |
+| 2026-11-28T07:20:43 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0001.md |
 
 ## Links
 
-- Ticket: [[t3-workflow T-0001]]
 - Project: [[t3-workflow Index]]
