@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-29 11:00 WIB by `tools/watch.py`.
+Updated 2026-11-29 11:15 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,15 +23,14 @@ Updated 2026-11-29 11:00 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 257 |
+| `completed` | 260 |
 | `failed` | 23 |
 | `interrupted` | 4 |
-| `running` | 2 |
+| `running` | 1 |
 | `unknown` | 37 |
 
 Running now:
 
-- [[2026-11-25 Main Shirudo App (06ca204b)]] — [Main] Shirudo App (shirudo-app)
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
 
 ## Tickets
@@ -46,12 +45,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 106 |
+| Pi | 105 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 18 · unchanged 306 · pruned 0
+- written 14 · unchanged 310 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

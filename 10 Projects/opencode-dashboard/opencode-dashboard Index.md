@@ -22,8 +22,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-10-24 1. TASK (8fcc3fc6)]] — `unknown`
 - [[2026-10-24 1. TASK (a1d687ef)]] — `unknown`
 - [[2026-10-24 1. TASK (de2045ca)]] — `unknown`
-- [[2026-10-24 1. TASK (3097b729)]] — `unknown`
-- [[2026-10-24 1. TASK (fe1089b5)]] — `unknown`
 
 ## Tickets
 
