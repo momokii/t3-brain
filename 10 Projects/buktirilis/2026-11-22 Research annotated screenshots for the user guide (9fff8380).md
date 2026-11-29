@@ -4,9 +4,10 @@ thread_id: "thread:delegated-task:command%3Amcp%3A6bfd55d7-1ca7-4768-aae3-6a3374
 project: "buktirilis"
 status: "completed"
 settled: true
+settled_at: "2026-11-22T02:49:00.223Z"
 provider: "pi"
 created: "2026-11-22T02:12:47.542Z"
-updated: "2026-11-22T03:53:57.588Z"
+updated: "2026-11-29T02:49:39.605Z"
 source: "t3"
 generated: true
 ---
