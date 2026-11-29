@@ -12,7 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
 - [[2026-11-29 Standards review backlinks attachments setup (d42563cc)]] — `completed`
 - [[2026-11-29 Spec review backlinks attachments setup (790c487b)]] — `completed`
 - [[2026-11-29 Backlink attachment UX research (a4e21330)]] — `completed`
