@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-11-30 22:30 WIB by `tools/watch.py`.
+Updated 2026-11-30 22:45 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -26,12 +26,13 @@ Updated 2026-11-30 22:30 WIB by `tools/watch.py`.
 | `completed` | 262 |
 | `failed` | 23 |
 | `interrupted` | 4 |
-| `running` | 1 |
+| `running` | 2 |
 | `unknown` | 37 |
 
 Running now:
 
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
+- [[2026-11-30 Final security review nonce rate preview (ada3efcb)]] — Final security review: nonce/rate/preview (t3-workflow)
 
 ## Tickets
 
@@ -45,12 +46,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 3 |
+| Pi | 5 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 10 · unchanged 312 · pruned 0
+- written 15 · unchanged 307 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
