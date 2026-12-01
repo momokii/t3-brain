@@ -12,7 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-10-27 so basically i need you to understanding this whole new repo first, as (01a17d5a)]] — `unknown`
+_None exported yet._
 
 ## Tickets
 

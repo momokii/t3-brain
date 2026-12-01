@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A12072e6a-584b-4db8-b2c8-7ebda381edcc%3Adelegate-task%3A6e1f383e-2ed5-4124-8671-20ad8cfd8c86"
 project: "t3-workflow"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-01T15:34:16.322Z"
-updated: "2026-12-01T15:45:14.181Z"
+updated: "2026-12-01T15:46:08.723Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Implement Task 2: durable backups
 
 - Project: [[t3-workflow Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -46,6 +46,14 @@ I'll start by reading the task brief and understanding the codebase.
 ### 2026-12-01 15:36 · assistant
 
 Now writing the failing tests first (TDD red).
+
+### 2026-12-01 15:46 · assistant
+
+- **Status:** DONE
+- **Commit:** `2965516 feat(backup): include attachments and audit in snapshots`
+- **Tests:** `python3 -m unittest tests.test_backup -v` → 11 tests OK; `make check` exit 0 → 247 tests OK (skipped=2) + bridge 27 OK (used `tdd`, `verification-before-completion`)
+- **Concerns:** Docker compose still doesn't mount `~/.local/state/t3-bridge` (audit) or attachments, so container-based backups miss those; legacy snapshots use short-stamp `reports-HHMMSS` and lack attachments/audit (documented in the restore runbook)
+- **Report:** `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/t3-workflow-hardening/.superpowers/sdd/production-readiness-implementation-plan/task-2-report.md`
 
 
 ## Links
