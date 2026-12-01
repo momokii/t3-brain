@@ -13,9 +13,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 ## Threads
 
 - [[2026-10-27 so basically i need you to understanding this whole new repo first, as (01a17d5a)]] — `unknown`
-- [[2026-10-24 1. TASK (d517e657)]] — `unknown`
-- [[2026-10-24 1. TASK (59eae437)]] — `unknown`
-- [[2026-10-24 1. TASK (4cd180ea)]] — `unknown`
 
 ## Tickets
 

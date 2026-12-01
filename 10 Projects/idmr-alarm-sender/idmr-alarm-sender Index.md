@@ -12,6 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-24 Review L1 research and staged scope (d8f2c945)]] — `completed`
+- [[2026-11-24 Review event API probe safety (3e5a7ec3)]] — `completed`
 - [[2026-11-24 Research event details and custom payload fields (9612f724)]] — `completed`
 - [[2026-11-24 Research complete offense-event retrieval (69f112af)]] — `completed`
 - [[2026-11-24 Research bounded enrichment interpretation (7c856066)]] — `completed`
@@ -39,8 +41,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-25 Review complete capture privacy and production safety (9f986329)]] — `completed`
 - [[2026-11-25 Review complete event capture correctness (b25594c0)]] — `completed`
 - [[2026-11-25 Verify full-capture transport and data boundaries (390206cf)]] — `completed`
-- [[2026-11-24 Review L1 research and staged scope (d8f2c945)]] — `completed`
-- [[2026-11-24 Review event API probe safety (3e5a7ec3)]] — `completed`
 
 ## Tickets
 

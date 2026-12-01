@@ -12,8 +12,11 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-12-01 Implement Task 1 release metadata (db55f35f)]] — `running`
+- [[2026-12-01 Implement Task 2 durable backups (6e1f383e)]] — `running`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-12-01 Implement Task 2 durable backups (983e93f3)]] — `running`
+- [[2026-12-01 Review Task 1 release metadata (03a17343)]] — `completed`
+- [[2026-12-01 Implement Task 1 release metadata (db55f35f)]] — `completed`
 - [[2026-11-30 Production-readiness research remaining work (76511214)]] — `failed`
 - [[2026-11-30 Final security review nonce rate preview (ada3efcb)]] — `completed`
 - [[2026-11-29 Final Standards review UI attachments setup (0cc5dcd0)]] — `completed`

@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A12072e6a-584b-4db8-b2c8-7ebda381edcc%3Adelegate-task%3Adb55f35f-7cdf-4b85-805a-9af8c8532ca5"
 project: "t3-workflow"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-01T15:28:32.994Z"
-updated: "2026-12-01T15:30:19.091Z"
+updated: "2026-12-01T15:32:21.088Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Implement Task 1: release metadata
 
 - Project: [[t3-workflow Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -47,6 +47,26 @@ I'll start by reading the task brief.
 ### 2026-12-01 15:30 · assistant
 
 Now I have the full picture. Let me write the three files.
+
+### 2026-12-01 15:30 · assistant
+
+Now the README changes (TOC, docs table, License section):
+
+### 2026-12-01 15:32 · assistant
+
+**Status:** DONE
+
+**Commits:** `55daee2 docs: add MIT license and security policy` (on `hardening/production-readiness`) — `LICENSE`, `SECURITY.md`, `README.md`, `tests/test_docs.py`
+
+**Tests:** `make check` green — 238 tests OK (2 skipped) + 27 bridge tests OK; `python3 -m unittest tests.test_docs -v` → 7 tests OK (3 new guards).
+
+**Concerns:**
+- The plan's "research note" is `docs/production-readiness-research.md`, which is **untracked** in this worktree; I did not link it because the link would 404 in a fresh clone and break `test_relative_links_resolve` in CI. `RESEARCH.md` is already in the docs table. Controller should commit the note, then add the row (Task 5 also edits that table).
+- `SECURITY.md` states the advisory form is the only channel; if an email channel is ever wanted, the regex guard in `tests/test_docs.py` must change with it.
+- GitHub surfaces `SECURITY.md` only once it is on the default branch — push/merge is yours.
+- `CHANGELOG.md` deliberately untouched (not in the brief's file list).
+
+**Report:** `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/t3-workflow-hardening/.superpowers/sdd/production-readiness-implementation-plan/task-1-report.md`
 
 
 ## Links
