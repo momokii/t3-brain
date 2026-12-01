@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `completed`
 - [[2026-11-24 Review persistent worker-lock fix (93b80dc3)]] — `completed`
 - [[2026-11-24 Audit manual-send production isolation (b24fe9e5)]] — `completed`
 - [[2026-11-24 Review explicit-send requirements (4fa5eebb)]] — `completed`
@@ -23,7 +24,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-20 Snapshot visibility spec review (1f976833)]] — `completed`
 - [[2026-11-20 Snapshot visibility standards review (923885f0)]] — `completed`
 - [[2026-11-20 Insert-only snapshot collection contract (34508a75)]] — `completed`
-- [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `completed`
 - [[2026-11-19 QRadar visibility factual review (edd5b5b9)]] — `completed`
 - [[2026-11-19 QRadar enrichment and semantics research (4f4288b6)]] — `completed`
 - [[2026-11-19 QRadar offense lifecycle research (45a55083)]] — `completed`

@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "opencode"
 created: "2026-11-17T03:24:03.783Z"
-updated: "2026-11-26T08:40:17.871Z"
+updated: "2026-12-01T03:19:55.621Z"
 source: "t3"
 generated: true
 ---
