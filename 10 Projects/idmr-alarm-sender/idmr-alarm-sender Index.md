@@ -12,6 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-24 Review explicit-send requirements (4fa5eebb)]] — `completed`
+- [[2026-11-24 Review explicit-send standards and safety (c640135d)]] — `completed`
 - [[2026-11-24 Research QRadar explicit-offense send contract (74bdda96)]] — `completed`
 - [[2026-11-23 Verify QRadar timestamp semantics (1c046023)]] — `completed`
 - [[2026-11-20 Historical 404 auto-recovery spec review (7fdac627)]] — `completed`
@@ -38,8 +40,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-24 Research bounded enrichment interpretation (7c856066)]] — `completed`
 - [[2026-11-24 Review persistent worker-lock fix (93b80dc3)]] — `completed`
 - [[2026-11-24 Audit manual-send production isolation (b24fe9e5)]] — `completed`
-- [[2026-11-24 Review explicit-send requirements (4fa5eebb)]] — `completed`
-- [[2026-11-24 Review explicit-send standards and safety (c640135d)]] — `completed`
 
 ## Tickets
 
