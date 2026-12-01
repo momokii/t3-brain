@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-24 Research complete offense-event retrieval (69f112af)]] — `completed`
 - [[2026-11-24 Research bounded enrichment interpretation (7c856066)]] — `completed`
 - [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `completed`
 - [[2026-12-01 Research Wazuh sender throughput (4e46efe2)]] — `completed`
@@ -40,7 +41,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-24 Review L1 research and staged scope (d8f2c945)]] — `completed`
 - [[2026-11-24 Review event API probe safety (3e5a7ec3)]] — `completed`
 - [[2026-11-24 Research event details and custom payload fields (9612f724)]] — `completed`
-- [[2026-11-24 Research complete offense-event retrieval (69f112af)]] — `completed`
 
 ## Tickets
 
