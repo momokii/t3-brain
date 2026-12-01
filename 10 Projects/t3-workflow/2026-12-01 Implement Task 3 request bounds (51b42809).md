@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A12072e6a-584b-4db8-b2c8-7ebda381edcc%3Adelegate-task%3A51b42809-8a36-447f-824f-60cdc8cbfa17"
 project: "t3-workflow"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-01T15:53:16.187Z"
-updated: "2026-12-01T16:00:16.428Z"
+updated: "2026-12-01T16:00:53.462Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Implement Task 3: request bounds
 
 - Project: [[t3-workflow Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -51,6 +51,18 @@ Now I'll add the failing tests first (TDD).
 ### 2026-12-01 15:57 · assistant
 
 Now the implementation:
+
+### 2026-12-01 16:00 · assistant
+
+**Status:** DONE
+
+**Commits:** `e8fa36e fix(board): bound request bodies and serialize watcher runs` (on `hardening/production-readiness`)
+
+**Tests:** `make check` exit 0 — 256 tests OK (skipped=2) + bridge 27 OK; `python3 -m unittest tests.test_board -v` 89 tests OK; 6 new tests were red before the fix.
+
+**Concerns:** `docs/api.md`/`docs/agent-setup.md` still describe the old body/watcher behaviour — the brief's "do not touch docs" blocked updating them (flagged in the report as follow-up). Also: `Handler.timeout` bounds socket I/O only, not handler wall-clock; chunked bodies without `Content-Length` are now `400`, not supported.
+
+**Report:** `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/t3-workflow-hardening/.superpowers/sdd/production-readiness-implementation-plan/task-3-report.md`
 
 
 ## Links
