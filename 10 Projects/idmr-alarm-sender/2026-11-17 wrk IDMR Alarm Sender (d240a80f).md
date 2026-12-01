@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "d240a80f-9497-46c8-84a4-94df8ac92b56"
 project: "idmr-alarm-sender"
-status: "completed"
-settled: true
+status: "running"
+settled: false
 provider: "opencode"
 created: "2026-11-17T03:24:03.783Z"
-updated: "2026-12-01T03:19:55.621Z"
+updated: "2026-12-01T03:45:11.282Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [wrk] IDMR Alarm Sender
 
 - Project: [[idmr-alarm-sender Index]]
-- Status: `completed`
+- Status: `running`
 - Harness: `opencode`
 
 ## Transcript
