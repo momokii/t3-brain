@@ -12,8 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `completed`
 - [[2026-12-01 Research Wazuh sender throughput (4e46efe2)]] — `completed`
+- [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `completed`
 - [[2026-11-24 Review persistent worker-lock fix (93b80dc3)]] — `completed`
 - [[2026-11-24 Audit manual-send production isolation (b24fe9e5)]] — `completed`
 - [[2026-11-24 Review explicit-send requirements (4fa5eebb)]] — `completed`
