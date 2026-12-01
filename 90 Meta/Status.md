@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-01 23:15 WIB by `tools/watch.py`.
+Updated 2026-12-01 23:30 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,7 +23,7 @@ Updated 2026-12-01 23:15 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 275 |
+| `completed` | 276 |
 | `failed` | 24 |
 | `interrupted` | 4 |
 | `running` | 2 |
@@ -32,7 +32,7 @@ Updated 2026-12-01 23:15 WIB by `tools/watch.py`.
 Running now:
 
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
-- [[2026-12-01 Implement Task 5 CI docs accuracy (d9950366)]] — Implement Task 5: CI/docs accuracy (t3-workflow)
+- [[2026-12-01 Review Task 5 CI docs (d12e85a1)]] — Review Task 5: CI/docs (t3-workflow)
 
 ## Tickets
 
@@ -46,12 +46,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 29 |
+| Pi | 30 |
 | OpenCode | 2 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 20 · unchanged 302 · pruned 0
+- written 18 · unchanged 304 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
