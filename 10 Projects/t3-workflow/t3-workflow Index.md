@@ -12,20 +12,20 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-12-01 Review Task 5 CI docs (d12e85a1)]] — `running`
-- [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-12-01 Review Task 4 health metrics (417a7868)]] — `completed`
+- [[2026-12-01 Implement Task 4 health metrics (efefd59d)]] — `completed`
+- [[2026-12-01 Review Task 3 request bounds (554357b0)]] — `completed`
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — `failed`
+- [[2026-12-01 Review Task 5 CI docs (d12e85a1)]] — `failed`
+- [[2026-12-01 Implement Task 3 request bounds (51b42809)]] — `completed`
 - [[2026-12-01 Implement Task 5 CI docs accuracy (d9950366)]] — `completed`
 - [[2026-12-01 Re-review Task 2 fix (2d07fdf5)]] — `completed`
 - [[2026-12-01 Fix Task 2 blank env path (bfa8c848)]] — `completed`
 - [[2026-12-01 Review Task 2 durable backups (207b8fed)]] — `completed`
 - [[2026-12-01 Implement Task 2 durable backups (983e93f3)]] — `completed`
 - [[2026-12-01 Implement Task 2 durable backups (6e1f383e)]] — `completed`
-- [[2026-12-01 Review Task 4 health metrics (417a7868)]] — `completed`
-- [[2026-12-01 Implement Task 4 health metrics (efefd59d)]] — `completed`
 - [[2026-12-01 Review Task 1 release metadata (03a17343)]] — `completed`
-- [[2026-12-01 Review Task 3 request bounds (554357b0)]] — `completed`
 - [[2026-12-01 Implement Task 1 release metadata (db55f35f)]] — `completed`
-- [[2026-12-01 Implement Task 3 request bounds (51b42809)]] — `completed`
 - [[2026-11-30 Production-readiness research remaining work (76511214)]] — `failed`
 - [[2026-11-30 Final security review nonce rate preview (ada3efcb)]] — `completed`
 - [[2026-11-29 Final Standards review UI attachments setup (0cc5dcd0)]] — `completed`
