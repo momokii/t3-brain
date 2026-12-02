@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-02 14:45 WIB by `tools/watch.py`.
+Updated 2026-12-02 15:00 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -26,9 +26,12 @@ Updated 2026-12-02 14:45 WIB by `tools/watch.py`.
 | `completed` | 291 |
 | `failed` | 25 |
 | `interrupted` | 4 |
+| `running` | 1 |
 | `unknown` | 37 |
 
-_No thread is running._
+Running now:
+
+- [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — [wrk] IDMR Alarm Sender (idmr-alarm-sender)
 
 ## Tickets
 
@@ -43,11 +46,11 @@ Pending approvals: **0**
 | Harness | Sessions |
 |---|---|
 | Pi | 40 |
-| OpenCode | 5 |
+| OpenCode | 6 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 10 · unchanged 312 · pruned 0
+- written 12 · unchanged 310 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
