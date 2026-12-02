@@ -12,7 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `running`
+- [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `completed`
 - [[2026-12-02 Cross-check Go sender trade-offs (635604d5)]] — `completed`
 - [[2026-12-02 Check Wazuh spike scaling options (f922f95a)]] — `completed`
 - [[2026-12-02 Review Wazuh diagnostic candidate parity (f02ce9a4)]] — `completed`
