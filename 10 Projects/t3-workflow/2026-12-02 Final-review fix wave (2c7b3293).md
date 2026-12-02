@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A6f4bd00b-3148-43d1-abc9-ed72bf5b56cc%3Adelegate-task%3A2c7b3293-29a0-4e00-9b5b-5952be934401"
 project: "t3-workflow"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-02T01:10:57.445Z"
-updated: "2026-12-02T01:15:32.369Z"
+updated: "2026-12-02T01:16:52.151Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Final-review fix wave
 
 - Project: [[t3-workflow Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -56,6 +56,23 @@ I'll start by reading the plan, ledger, and the specific code/docs locations.
 ### 2026-12-02 01:12 · assistant
 
 Now applying the code fixes.
+
+### 2026-12-02 01:16 · assistant
+
+**Status:** all six findings fixed, working tree clean, `make check` green.
+
+**Commits**
+- `1bf55dc` fix: reject blank backup paths and unify the health payload
+- `490ec13` docs: keep every artifact when restoring a snapshot
+
+**Tests:** `make check` → compileall clean, 276 tests OK (2 pre-existing skips) + 27 bridge tests OK; focused: test_backup 15 OK, test_board 102 OK (new POST-vs-GET parity, malformed-interval, blank-flag tests pass).
+
+**Concerns**
+- `--out ""` is rejected too (same `Path(".")` failure mode); `--offsite ""` still means "none".
+- `POST /healthz` kept as a legacy alias sharing the builder rather than deleted — no repo client uses it, but deletion would make old probes 501; it is now a 3-line removal if the owner confirms it's dead.
+- `before-restore-<stamp>/` is not pruned by the runbook by design (human decides), and deferred minors from earlier tasks were left untouched.
+
+**Report:** `.superpowers/sdd/production-readiness-implementation-plan/final-fix-report.md`
 
 
 ## Links
