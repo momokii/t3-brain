@@ -14,6 +14,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 - [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `failed`
 - [[2026-12-02 Check hot-client spike analysis (4773a6c2)]] — `completed`
+- [[2026-11-25 Review complete capture privacy and production safety (9f986329)]] — `completed`
+- [[2026-11-25 Review complete event capture correctness (b25594c0)]] — `completed`
 - [[2026-11-25 Verify full-capture transport and data boundaries (390206cf)]] — `completed`
 - [[2026-12-02 Review end-to-end Wazuh spike plan (34b90a34)]] — `completed`
 - [[2026-12-02 Cross-check Go sender trade-offs (635604d5)]] — `completed`
@@ -46,8 +48,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-19 QRadar recovery standards review (08e67cde)]] — `completed`
 - [[2026-11-19 Safe QRadar retry contract research (0324250c)]] — `completed`
 - [[2026-11-19 QRadar recovery API primary sources (9ab1e9f9)]] — `completed`
-- [[2026-11-25 Review complete capture privacy and production safety (9f986329)]] — `completed`
-- [[2026-11-25 Review complete event capture correctness (b25594c0)]] — `completed`
 
 ## Tickets
 
