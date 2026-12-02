@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A6f4bd00b-3148-43d1-abc9-ed72bf5b56cc%3Adelegate-task%3Aa90900e1-aa9f-47ef-9b95-51fe86803ec4"
 project: "t3-workflow"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-02T00:59:45.727Z"
-updated: "2026-12-02T01:00:08.735Z"
+updated: "2026-12-02T01:04:09.944Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Fix Task 6 report nonce
 
 - Project: [[t3-workflow Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -45,6 +45,28 @@ Report back ONLY: status, commit, one-line test summary, report path.
 ### 2026-12-02 00:59 · assistant
 
 I'll start by reading the task brief and report.
+
+### 2026-12-02 01:00 · assistant
+
+Now the fix:
+
+### 2026-12-02 01:02 · assistant
+
+Fix is applied and the test red/green is confirmed. Now the full suites:
+
+### 2026-12-02 01:03 · assistant
+
+Now append the fix report:
+
+### 2026-12-02 01:04 · assistant
+
+**Status:** fixed (red→green test, `make check` clean, working tree clean)
+
+**Commit:** `e8bdc09` — `fix(security): nonce the report HTML served by the board` (on `hardening/production-readiness`, parent `809f0e5`). The report append is not commit-able: `.superpowers/sdd/production-readiness-implementation-plan` is gitignored.
+
+**Tests:** `python3 -m unittest tests.test_board -v` → 100 tests OK; `make check` → 273 tests OK (2 skipped) + bridge 27 OK; new test fails without the `board/server.py` change (`AssertionError: unexpectedly None : live`).
+
+**Report:** `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/t3-workflow-hardening/.superpowers/sdd/production-readiness-implementation-plan/task-6-report.md` (§ "Fix report — report HTML lost its `<style>` to the strict style CSP (Important)", line 59)
 
 
 ## Links
