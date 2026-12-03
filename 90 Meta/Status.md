@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-03 21:00 WIB by `tools/watch.py`.
+Updated 2026-12-03 21:15 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -26,13 +26,15 @@ Updated 2026-12-03 21:00 WIB by `tools/watch.py`.
 | `completed` | 303 |
 | `failed` | 25 |
 | `interrupted` | 4 |
-| `running` | 2 |
+| `running` | 4 |
 | `unknown` | 37 |
 
 Running now:
 
+- [[2026-11-14 Overall Personal Public Repo (1a022144)]] — [Overall Personal Public Repo] (kelanach)
+- [[2026-11-25 Main Shirudo App (06ca204b)]] — [Main] Shirudo App (shirudo-app)
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
-- [[2026-12-03 Remediation Task 2 backup refactor (ca10dcd0)]] — Remediation Task 2: backup refactor (t3-workflow)
+- [[2026-12-03 Remediation Task 3 tests browser artifact (14478209)]] — Remediation Task 3: tests/browser artifact (t3-workflow)
 
 ## Tickets
 
@@ -46,12 +48,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 31 |
+| Pi | 34 |
 | OpenCode | 3 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 18 · unchanged 304 · pruned 0
+- written 19 · unchanged 303 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
