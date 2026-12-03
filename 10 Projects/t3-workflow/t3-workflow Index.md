@@ -12,10 +12,10 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-12-03 Re-review final minors (09f9ae3b)]] — `completed`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
-- [[2026-12-03 Final minor fixes (3626c555)]] — `completed`
 - [[2026-12-03 Record history rewrite (ba159d02)]] — `completed`
+- [[2026-12-03 Re-review final minors (09f9ae3b)]] — `completed`
+- [[2026-12-03 Final minor fixes (3626c555)]] — `completed`
 - [[2026-12-03 Final remediation review (8e67ce27)]] — `completed`
 - [[2026-12-03 Fix live report document (44027919)]] — `completed`
 - [[2026-12-03 Fix report favicon 404 (9c4f024e)]] — `completed`
