@@ -12,7 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-11-17 wrk IDMR Automation Alarm (74cc416d)]] — `completed`
+_None exported yet._
 
 ## Tickets
 
