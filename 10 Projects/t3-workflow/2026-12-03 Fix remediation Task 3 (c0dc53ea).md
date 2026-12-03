@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A3be3219f-2057-4f32-9c06-aedac79c22ce%3Adelegate-task%3Ac0dc53ea-1ab7-43e2-9914-351abf8acb6b"
 project: "t3-workflow"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T14:25:34.585Z"
-updated: "2026-12-03T14:30:32.336Z"
+updated: "2026-12-03T14:30:39.092Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Fix remediation Task 3
 
 - Project: [[t3-workflow Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -41,6 +41,24 @@ Report back: status, commit, one-line test summary, report path.
 ### 2026-12-03 14:25 · assistant
 
 I'll start by reading the brief and report.
+
+### 2026-12-03 14:30 · assistant
+
+**Status:** COMPLETE — all four findings fixed, committed, report appended.
+
+**Commit:** `7306490 test: fix browser smoke and env claim` (5 files, +59/−23; no source/CSP/backup/CI changes)
+
+**What changed**
+1. `README.md` — narrowed the claim: only `tests.test_board` and `tests.test_backup` restore their overrides; the other suites set `T3_REPORTS_DIR` and leave it set.
+2. `tests/browser/smoke.js` — shared `horizontalOverflow()` helper; the standalone report page is measured **before** the `#report-<id>` navigation; board/brain checks kept.
+3. `tests/browser/smoke.js` — `chromium.launch()` failure now prints the install command and exits `2`; `docs/browser-smoke.md` prerequisites and exit-code table updated.
+4. `tests/test_docs.py` — tracked-file assertions now `skipTest` with a stated reason when git is unavailable (existence/README checks run before the skip). `tests/test_board.py` — class assertions parse `class` tokens instead of pinning attribute order/quoting, so reordered `hint board-note`, `dialog-note` and `chip approvals` pass while a stray `dialog-note` still fails.
+
+**Tests:** `node --check` OK; `tests.test_docs` 17 OK; `tests.test_board` 103 OK; `make check` → 284 tests OK (skipped=2) + bridge 27 OK, exit 0; stub-Playwright runs proved exit 2 (no Chromium), exit 1 with standalone-report overflow, exit 0 clean.
+
+**Report:** `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/t3-workflow-hardening/.superpowers/sdd/code-review-remediation-plan/task-3-report.md` (fix-round section appended)
+
+**Skills used:** `test-driven-development` (standalone loop; findings were test/doc corrections), `verification-before-completion`.
 
 
 ## Links
