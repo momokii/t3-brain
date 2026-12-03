@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-03 22:00 WIB by `tools/watch.py`.
+Updated 2026-12-03 22:15 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,7 +23,7 @@ Updated 2026-12-03 22:00 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 313 |
+| `completed` | 316 |
 | `failed` | 25 |
 | `interrupted` | 4 |
 | `running` | 2 |
@@ -32,7 +32,7 @@ Updated 2026-12-03 22:00 WIB by `tools/watch.py`.
 Running now:
 
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
-- [[2026-12-03 Remediation Task 5 health nonce refactor (ea0b011e)]] — Remediation Task 5: health/nonce refactor (t3-workflow)
+- [[2026-12-03 Fix report favicon 404 (9c4f024e)]] — Fix report favicon 404 (t3-workflow)
 
 ## Tickets
 
@@ -46,12 +46,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 48 |
+| Pi | 53 |
 | OpenCode | 3 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 17 · unchanged 305 · pruned 0
+- written 18 · unchanged 304 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
