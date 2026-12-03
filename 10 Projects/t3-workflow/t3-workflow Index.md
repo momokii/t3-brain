@@ -12,18 +12,20 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-12-03 Remediation Task 3 tests browser artifact (14478209)]] — `running`
+- [[2026-12-03 Fix remediation Task 3 (c0dc53ea)]] — `running`
+- [[2026-12-03 Re-review tokenless POST wording (ea508d9b)]] — `completed`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-12-03 Review remediation Task 3 (be656237)]] — `completed`
+- [[2026-12-03 Finish tokenless POST docs (1a4daaf6)]] — `completed`
+- [[2026-12-03 Re-review remediation Task 1 (e14c4cd3)]] — `completed`
+- [[2026-12-03 Remediation Task 3 tests browser artifact (14478209)]] — `completed`
+- [[2026-12-03 Fix remediation Task 1 docs (a2351e7c)]] — `completed`
 - [[2026-12-03 Review remediation Task 1 (d4c7a06e)]] — `completed`
 - [[2026-12-03 Remediation Task 1 API docs (da398fbb)]] — `completed`
 - [[2026-12-03 Review remediation Task 2 (e8b63021)]] — `completed`
 - [[2026-12-03 Remediation Task 2 backup refactor (ca10dcd0)]] — `completed`
 - [[2026-12-03 Code review — Spec axis (452264c6)]] — `completed`
 - [[2026-12-03 Code review — Standards axis (22c4f245)]] — `completed`
-- [[2026-12-03 Re-review tokenless POST wording (ea508d9b)]] — `completed`
-- [[2026-12-03 Finish tokenless POST docs (1a4daaf6)]] — `completed`
-- [[2026-12-03 Re-review remediation Task 1 (e14c4cd3)]] — `completed`
-- [[2026-12-03 Fix remediation Task 1 docs (a2351e7c)]] — `completed`
 - [[2026-12-02 Re-review Cytoscape CSP hash (c2eed449)]] — `completed`
 - [[2026-12-02 Fix Cytoscape CSP hash (c2dad162)]] — `completed`
 - [[2026-12-02 Re-review final fix wave (fe50e297)]] — `completed`

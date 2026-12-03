@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A3be3219f-2057-4f32-9c06-aedac79c22ce%3Adelegate-task%3A14478209-4177-44b8-91b6-99bfedf02e07"
 project: "t3-workflow"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T14:07:26.136Z"
-updated: "2026-12-03T14:15:35.036Z"
+updated: "2026-12-03T14:21:01.779Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Remediation Task 3: tests/browser artifact
 
 - Project: [[t3-workflow Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -51,6 +51,24 @@ Now I'll write the browser smoke script.
 ### 2026-12-03 14:13 · assistant
 
 Now the test hygiene fixes in `tests/test_board.py`:
+
+### 2026-12-03 14:20 · assistant
+
+**Status:** COMPLETE
+
+**Commits:** `a2fefd9 test: make board tests hermetic and add browser smoke artifact` (base `bf06710`, branch `hardening/production-readiness`, not pushed)
+
+**Test summary:** `make check` exit 0 — 284 tests OK (2 pre-existing integration skips) + bridge 27 OK; `node --check` on the new script OK, its missing-base-URL/missing-Playwright paths exit 2, and both its happy/failure control flow verified with a throwaway stub outside the repo.
+
+**Changes:**
+- `tests/test_board.py`: `keep_env()` restores `T3_REPORTS_DIR`/`T3_BACKUPS_DIR`/`T3_ATTACHMENTS_DIR` per test (verified: unset stays unset, ambient value restored); stray no-op docstring fixed; count-of-`class="dialog-note"` replaced with source/behaviour assertions (every `board-note` also carries `hint`, every `dialog-note` sits inside a `<dialog>`) — mutation-checked both directions.
+- `tests/test_docs.py`: research/plan docs proven tracked via `git ls-files --error-unmatch`, skipping only when git cannot read the checkout; new guard that `tests/browser/smoke.js` + `docs/browser-smoke.md` exist, are tracked, and appear in neither `Makefile` nor the CI workflow.
+- `tests/browser/smoke.js` (new, optional): `T3_BASE_URL`-driven Playwright run over board, report page + report dialog, and Second Brain note dialog + graph canvas at 390/768/1440, failing on console errors, page errors, CSP violations and horizontal overflow; exits 2 with install instructions when Playwright/base URL are missing. No deps added.
+- `docs/browser-smoke.md` (new) + `README.md`: exact install/run commands, prerequisites, options, assertions, exit codes, non-CI rationale.
+
+**Concerns:** the script was not run against a real browser (installing Playwright is out of scope), so first-run timing waits are unproven; report surface SKIPs (exit 0) when no `done` ticket has a saved report.
+
+**Report:** `.superpowers/sdd/code-review-remediation-plan/task-3-report.md`
 
 
 ## Links
