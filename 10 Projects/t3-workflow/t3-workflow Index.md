@@ -12,16 +12,17 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-12-03 Final minor fixes (3626c555)]] — `running`
-- [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
+- [[2026-12-03 Fix live report document (44027919)]] — `completed`
+- [[2026-12-03 Re-review final minors (09f9ae3b)]] — `completed`
+- [[2026-12-03 Final minor fixes (3626c555)]] — `completed`
+- [[2026-12-03 Fix report favicon 404 (9c4f024e)]] — `completed`
 - [[2026-12-03 Browser smoke Chrome override (035d64ae)]] — `completed`
 - [[2026-12-03 Final remediation review (8e67ce27)]] — `completed`
 - [[2026-12-03 Review remediation Task 5 (26005e30)]] — `completed`
 - [[2026-12-03 Remediation Task 5 health nonce refactor (ea0b011e)]] — `completed`
-- [[2026-12-03 Fix live report document (44027919)]] — `completed`
 - [[2026-12-03 Re-review remediation Task 4 (73c5075d)]] — `completed`
 - [[2026-12-03 Fix remediation Task 4 (305e5bf5)]] — `completed`
-- [[2026-12-03 Fix report favicon 404 (9c4f024e)]] — `completed`
 - [[2026-12-03 Review remediation Task 4 (2b3f5bcc)]] — `completed`
 - [[2026-12-03 Remediation Task 4 CI audit (45787385)]] — `completed`
 - [[2026-12-03 Re-review remediation Task 3 (47f29c99)]] — `completed`

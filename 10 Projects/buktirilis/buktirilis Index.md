@@ -16,7 +16,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-21 Research user guide architecture for BuktiRilis (5673913d)]] — `completed`
 - [[2026-11-14 Main buktirilis (f3add040)]] — `completed`
 - [[2026-11-18 Research next move for BuktiRilis monodeploy (89483a22)]] — `completed`
-- [[2026-11-16 Standards re-review — remediation (a0f838b9)]] — `completed`
 
 ## Tickets
 
