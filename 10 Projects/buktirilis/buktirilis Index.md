@@ -21,9 +21,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-16 Spec review — hardening diff and readiness (6db67bfa)]] — `completed`
 - [[2026-11-16 Standards review — hardening diff (c9cead1a)]] — `completed`
 - [[2026-11-15 Spec review retry (f6365ac1)]] — `completed`
-- [[2026-11-15 Standards review retry (35aa5a2d)]] — `completed`
-- [[2026-11-15 Spec review — BuktiRilis brief vs implementation (7675774e)]] — `completed`
-- [[2026-11-15 Standards review — BuktiRilis full implementation (67c37404)]] — `completed`
 
 ## Tickets
 
