@@ -1,0 +1,19 @@
+---
+type: "project"
+project_id: "mcp:053694ac-a5a7-4e23-b8e6-e518227959b8"
+workspace: "/home/kelanach/cybersec/artex-lab"
+source: "t3"
+generated: true
+---
+
+# artex-lab
+
+Workspace: `/home/kelanach/cybersec/artex-lab`
+
+## Threads
+
+- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `completed`
+
+## Tickets
+
+_None exported yet._

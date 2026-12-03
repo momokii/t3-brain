@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-03 23:15 WIB by `tools/watch.py`.
+Updated 2026-12-03 23:30 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,16 +23,12 @@ Updated 2026-12-03 23:15 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 321 |
+| `completed` | 324 |
 | `failed` | 25 |
 | `interrupted` | 4 |
-| `running` | 2 |
 | `unknown` | 37 |
 
-Running now:
-
-- [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
-- [[2026-12-03 Record history rewrite (ba159d02)]] — Record history rewrite (t3-workflow)
+_No thread is running._
 
 ## Tickets
 
@@ -46,12 +42,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 66 |
+| Pi | 70 |
 | OpenCode | 3 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 12 · unchanged 310 · pruned 0
+- written 16 · unchanged 307 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

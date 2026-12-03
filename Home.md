@@ -11,6 +11,7 @@ Start here. Generated indexes point at the T3 projects; manual zones are below.
 ## Projects
 
 - [[alarm_automation Index]] — alarm_automation
+- [[artex-lab Index]] — artex-lab
 - [[boxbox-replay Index]] — boxbox-replay
 - [[brain Index]] — brain
 - [[buktirilis Index]] — buktirilis

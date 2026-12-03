@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A3be3219f-2057-4f32-9c06-aedac79c22ce%3Adelegate-task%3Aba159d02-e294-478a-ad6b-41012b59b8a3"
 project: "t3-workflow"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:09:49.344Z"
-updated: "2026-12-03T16:15:37.282Z"
+updated: "2026-12-03T16:17:59.367Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Record history rewrite
 
 - Project: [[t3-workflow Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -59,6 +59,31 @@ Now I have verified facts. Let me update the research note §3.2, table row, and
 ### 2026-12-03 16:13 · assistant
 
 Now the remediation plan rulings:
+
+### 2026-12-03 16:16 · assistant
+
+Now full `make check`:
+
+### 2026-12-03 16:17 · assistant
+
+**Status:** complete, not pushed.
+
+**Commit:** `716a939 docs: record completed history rewrite` on `hardening/production-readiness` (parent `b51c76f`), 5 files, docs + doc guards only.
+
+**Changes**
+- `docs/production-readiness-research.md` §3.2: `(resolved: rewritten 2026-12-03)` + `**Resolved.**` block with the owner-authorization, `origin` at `b51c76f` (rewritten from `fb6bbd2`), rewritten tags (`v0.1.0`/`v0.1.1` → new tag objects `5cd8254…`/`97e113c…` → new commits `310e3d2…`/`167d0d1…`), fresh-clone verification, T3 checkpoint refs retained (237 refs, 97 `HANDOFF.md`, 98 `REVIEW.md`), and a caveat that GitHub/forks/old clones/cached views keep their own copies. Old text stays as the `df9d92a` measurement; §1 table row and recommended-order item 2 marked done.
+- `docs/production-readiness-implementation-plan.md`: status block + history bullet = executed by the owner, kept as a record, not pending.
+- `docs/code-review-remediation-plan.md`: history force-push no longer deferred (executed/recorded); conditional/P3 items still deferred; commit-atomicity rulings no longer imply a pending decision.
+- `docs/public-release.md`: new `## Execution record` (date + UTC stamp, backup pattern `~/releases/t3-workflow-backup-<UTC stamp>/` with `public.bundle`/`commit-map`, force-push completed, rewritten tags, fresh clone clean, T3 refs retained by design, stale-local-tag caveat). No secrets, no email.
+- `tests/test_docs.py`: new guard for the resolved/executed wording + expanded runbook guard (Execution record, no email pattern).
+
+**Tests:** `python3 -m unittest tests.test_docs -v` → `Ran 21 tests … OK`; `make check` → `Ran 314 tests … OK (skipped=2)` + bridge `Ran 27 tests … OK`. Tree clean after commit.
+
+**Note found during verification:** this checkout's local `refs/tags/*` still point at the pre-rewrite tag objects (a normal fetch does not move an existing tag); `origin` is the source of truth — recorded in the docs, `git fetch --tags --force` fixes it locally.
+
+Report: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/t3-workflow-hardening/.superpowers/sdd/code-review-remediation-plan/history-record-report.md`
+
+Skills used: `incremental-implementation`, `verification-before-completion`.
 
 
 ## Links
