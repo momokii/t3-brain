@@ -20,7 +20,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-16 Spec re-review — readiness and backlog (08481010)]] — `completed`
 - [[2026-11-16 Spec review — hardening diff and readiness (6db67bfa)]] — `completed`
 - [[2026-11-16 Standards review — hardening diff (c9cead1a)]] — `completed`
-- [[2026-11-15 Spec review retry (f6365ac1)]] — `completed`
 
 ## Tickets
 
