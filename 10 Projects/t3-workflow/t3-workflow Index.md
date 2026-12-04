@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-27 Research verify the verification stage's assumptions (b3278015)]] — `completed`
 - [[2026-11-27 Research read-only verifier launch options (3ef3c6d4)]] — `completed`
 - [[2026-11-27 Research independent verification stage policy (c7841815)]] — `completed`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
@@ -93,7 +94,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-28 Review standards for the board reading features (8ab2a085)]] — `completed`
 - [[2026-11-28 Review spec for the board reading features (a0f0772a)]] — `completed`
 - [[2026-11-28 Research transient vs permanent failures for retry policy (ea03805e)]] — `completed`
-- [[2026-11-27 Research verify the verification stage's assumptions (b3278015)]] — `completed`
 
 ## Tickets
 
