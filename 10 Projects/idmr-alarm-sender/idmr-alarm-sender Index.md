@@ -12,10 +12,12 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `completed`
 - [[2026-12-04 Review sender error-path standards (04f4123e)]] — `completed`
-- [[2026-12-04 Review final Wazuh worker code standards (e8c094c9)]] — `completed`
 - [[2026-12-04 Review sender error-path behavior and docs (aca121ec)]] — `completed`
+- [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `completed`
+- [[2026-12-04 Final behavior check of Wazuh sender (0c3b44e9)]] — `completed`
+- [[2026-12-04 Final standards check of Wazuh sender (2544bf0a)]] — `completed`
+- [[2026-12-04 Review final Wazuh worker code standards (e8c094c9)]] — `completed`
 - [[2026-12-04 Review final Wazuh worker behavior (0c7fedd6)]] — `completed`
 - [[2026-12-04 Recheck Wazuh documentation spec (4ed87acf)]] — `completed`
 - [[2026-12-04 Recheck Wazuh documentation standards (e9cbccb6)]] — `completed`
