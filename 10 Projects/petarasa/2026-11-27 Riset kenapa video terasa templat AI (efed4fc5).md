@@ -4,9 +4,10 @@ thread_id: "thread:delegated-task:command%3Amcp%3A43f31004-5537-4328-9517-6d970f
 project: "petarasa"
 status: "completed"
 settled: true
+settled_at: "2026-11-27T16:20:39.620Z"
 provider: "pi"
 created: "2026-11-27T16:09:03.850Z"
-updated: "2026-11-27T16:50:40.584Z"
+updated: "2026-12-04T16:20:52.944Z"
 source: "t3"
 generated: true
 ---
