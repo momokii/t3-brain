@@ -12,6 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-28 Spec review Second Brain board (c016590c)]] — `completed`
+- [[2026-11-28 Standards review Second Brain board (26b86a2c)]] — `completed`
 - [[2026-11-28 Research answering a waiting thread and timezone display (4169f151)]] — `failed`
 - [[2026-11-28 Research per-card live state and tabbed list UI patterns (f5b1f975)]] — `completed`
 - [[2026-11-28 Review standards for card state, tabs and list view (c97f29f8)]] — `completed`
@@ -101,8 +103,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-29 Standards review public release (87f80d8e)]] — `completed`
 - [[2026-11-28 Spec review Second Brain feature commit (8bdc0793)]] — `completed`
 - [[2026-11-28 Standards review Second Brain feature commit (5283a73b)]] — `completed`
-- [[2026-11-28 Spec review Second Brain board (c016590c)]] — `completed`
-- [[2026-11-28 Standards review Second Brain board (26b86a2c)]] — `completed`
 
 ## Tickets
 
