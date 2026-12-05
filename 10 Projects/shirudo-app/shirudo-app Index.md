@@ -12,7 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-11-25 Main Shirudo App (06ca204b)]] — `running`
+- [[2026-11-25 Main Shirudo App (06ca204b)]] — `completed`
 
 ## Tickets
 
