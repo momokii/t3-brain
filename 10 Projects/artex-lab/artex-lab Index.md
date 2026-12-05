@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/cybersec/artex-lab`
 
 ## Threads
 
+- [[2026-12-05 Riset DeepSeek V4.1 Flash untuk ARTEX (af8629c7)]] — `running`
 - [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `completed`
 
 ## Tickets

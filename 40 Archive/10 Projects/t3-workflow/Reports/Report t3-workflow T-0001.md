@@ -3,6 +3,8 @@ type: "report"
 ticket: "T-0001"
 source: "t3-workflow"
 generated: true
+deleted_in_source: true
+archived_at: "2026-12-05T03:45:15Z"
 ---
 
 # T-0001 · Pilot: buktikan loop tiket → thread → status

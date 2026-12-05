@@ -5,11 +5,11 @@
   "counts": {
     "projects": 13,
     "threads": 300,
-    "tickets": 0,
+    "tickets": 2,
     "reports": 9
   },
   "skippedManual": [],
-  "pruned": 0,
-  "archived": 0,
-  "syncedAt": "2026-12-05T03:15:40.456503+00:00"
+  "pruned": 2,
+  "archived": 2,
+  "syncedAt": "2026-12-05T03:45:15.881180+00:00"
 }

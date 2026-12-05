@@ -19,4 +19,4 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Tickets
 
-_None exported yet._
+- [[boxbox-replay T-0002]] — `ready` · [v5] Features Research

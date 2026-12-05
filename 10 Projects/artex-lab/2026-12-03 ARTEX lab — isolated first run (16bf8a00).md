@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-05T03:28:41.485Z"
+updated: "2026-12-05T03:43:09.208Z"
 source: "t3"
 generated: true
 ---
@@ -320,6 +320,96 @@ Base URL harus berakhir `/v1` (format `openai` menambahkan `/chat/completions` s
 - **Tapi flash-tier itu risiko thrash di loop ARTEX.** Loop-nya panjang (pla
 
 … (dipotong, 6908 karakter)
+
+### 2026-12-05 03:34 · user
+
+masih tak bisa diakses, apikey ini ya oc_sk_4ba2bceee3fa_d8zcqV_lok7RWt6YlBV5lQESb5bNwoiU bisa gaskan aja rekomendasi yang kamu berikan, saya terima beres
+
+
+$research gimana kira kira performance deepseek dengan hal ini untuk urusan ini
+
+### 2026-12-05 03:35 · assistant
+
+Key-nya sudah masuk chat, jadi saya tulis ke `.env` tanpa mencetaknya lagi. **Catatan penting: key itu sekarang ada di transkrip — rotate setelah sesi ini selesai.**
+
+### 2026-12-05 03:35 · assistant
+
+Ada temuan keras: endpoint `opencode-go` menolak request non-opencode. Saya verifikasi ke dokumentasi resminya.
+
+### 2026-12-05 03:36 · assistant
+
+ARTEX v0.7.1 ternyata punya dukungan native untuk kasus ini. Saya baca detailnya lalu langsung nyalakan stack.
+
+### 2026-12-05 03:38 · assistant
+
+Build jalan di background. Sementara itu, saya delegasikan riset performa yang kamu minta.
+
+### 2026-12-05 03:42 · assistant
+
+## Kenapa belum bisa: belum ada yang listen — dan itu bukti bagus
+
+`ERR_CONNECTION_REFUSED` (bukan timeout) dari perangkatmu artinya **routing tailnet ke `100.124.184.116` sudah jalan**; yang tidak ada cuma listener-nya, karena memang belum ada container yang saya jalankan. Sekarang build sedang jalan di background.
+
+## Temuan besar soal key-mu (ini yang bikin rencana awal harus diubah)
+
+Key `oc_sk_…` valid, tapi endpoint `opencode-go` **menolak request tanpa header sesi**:
+
+```
+POST https://opencode.ai/inference/go/openai/v1/chat/completions
+http=400  {"type":"MissingSessionID","message":"Request is missing x-opencode-session and cannot be routed efficiently"}
+```
+
+Dokumentasi resminya (opencode.ai/docs/console/go) menyebut persis itu: *"Send a stable session ID in `x-opencode-session` for each conversation"*, dan halaman itu punya tabel **Validated clients** — Pi terdaftar. Jadi ini bukan celah, ini mekanisme integrasi resmi.
+
+Saya uji ulang dengan header itu:
+
+```
+http=200  time=2.02s  tool_calls=[('bash','{"cmd":"ls -la /tmp"}')]
+usage: 296 in / 42 out   billing_source: go   allowance: 4.176e-05 (list_cost 6.96e-05)
+```
+
+Tool-calling jalan, dan **ditagih ke allowance plan Go**, bukan saldo. Endpoint lain sudah saya singkirkan dengan bukti:
+
+| Endpoint | Hasil |
+|---|---|
+| `/inference/go/openai/v1` + header sesi | **200 OK**, tool_calls terisi |
+| `/inference/go/openai/v1` tanpa header | 400 `MissingSessionID` |
+| `/zen/v1` model berbayar | **402** "Your balance is empty" |
+| `/zen/v1` `deepseek-v4.1-flash-free` | **429** `FreeUsageLimitError` |
+
+Dan kabar baiknya: **ARTEX v0.7.1 sudah mendukung header ini secara native**, tidak perlu proxy tambahan:
+
+```
+db/config.go:63  SessionHeaderKey ... "the current run's session id (chat conversation / worker intent).
+                 For gateways that key prompt caching or sticky routing off a session-id header."
+server/server.go:1710  "Endpoints like opencode zen that mandate x-opencode-session return 400 without it"
+```
+
+Jadi profil LLM ARTEX nanti saya isi `session_header_key = x-opencode-session` lewat API profil (field ini **tidak** bisa di-set dari env `ARTEX_LLM_*`, hanya dari profil di DB/UI) — sudah saya petakan endpoint-nya: `POST /api/llm/profiles`, `POST /api/tasks`, `POST /api/tasks/{id}/scope`.
+
+Satu catatan yang harus kamu tahu, bukan moralisasi: dokumentasi Go menyebut plan itu untuk *"OpenCode and other coding agents"*. ARTEX bukan coding agent. Header sesi legal dikirim, tapi pemakaian di luar kategori itu keputusanmu; risikonya key ke-suspend di tengah scan.
+
+## Soal keamanan key
+
+Key sudah ada di transkrip chat ini, dan sekarang tersimpan di `artex/.env` (mode 600, tidak saya cetak ulang). **Rotate setelah sesi lab selesai** — cara paling murah: terbitkan key baru di console Go, ganti di `.env`, hapus yang lama.
+
+## Riset performa DeepSeek
+
+Sudah saya delegasikan sesuai skill `research` (background, model sama dengan thread ini): [Riset DeepSeek V4.1 Flash untuk ARTEX](t3-thread://v2/8c14fca9-f521-4b21-9fd0-0dc6e5d95099/thread:delegated-task:command%3Amcp%3A8b5fd064-3cde-404e-8d0f-fcf0a93e3f5d%3Adelegate-task%3Aaf8629c7-eb45-427e-97ae-a2063379d98d) → hasilnya ke `~/cybersec/research/deepseek-v4.1-flash-vs-artex-2026-12-05.md`.
+
+Data awal yang sudah saya punya untuk pertanyaan itu: **harness yang sedang menulis jawaban ini berjalan di `opencode-go/deepseek-v4.1-flash`** (`PI_MODEL`), jadi model ini terbukti cukup untuk satu loop agentic dengan tool call — pertanyaan sisanya apakah ia tahan di loop panjang ARTEX (planner→worker berulang), dan itu yang sedang diriset.
+
+## Status build
+
+```
+docker compose ... -f docker-compose.tailnet.yml up -d --build   (background, nohup)
+#15 golang:1.26.11  pulling layers (38MB/92MB, 51MB/64MB, ...) ≈250 KB/s
+kontainer artex: belum ada
+```
+
+Build ini mengunduh base image Go/Node + Chromium + Playwright, jadi lama di koneksi ini. Setelah selesai saya lanjut otomatis: `status.sh` → set admin password (saya simpan di file, bukan di 
+
+… (dipotong, 4225 karakter)
 
 
 ## Links
