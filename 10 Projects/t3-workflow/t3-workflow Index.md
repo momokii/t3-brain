@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-28 Research deriving a project's test command (3427ab25)]] — `completed`
 - [[2026-11-28 Review spec for the project dialog layout and context help (c3acc5e2)]] — `completed`
 - [[2026-11-28 Review standards for the project dialog layout (4b3b4195)]] — `completed`
 - [[2026-11-28 Review spec for the HTML report and attempt badge (e5b831ad)]] — `completed`
@@ -102,7 +103,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-28 Review standards for card state, tabs and list view (c97f29f8)]] — `completed`
 - [[2026-11-28 Review spec for card state, tabs and list view (bfeb8a4c)]] — `completed`
 - [[2026-11-28 Research live ticket status, heartbeat and attachments (1332d54e)]] — `completed`
-- [[2026-11-28 Research deriving a project's test command (3427ab25)]] — `completed`
 
 ## Tickets
 
