@@ -12,6 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-28 Review standards for the board reading features (8ab2a085)]] — `completed`
+- [[2026-11-28 Review spec for the board reading features (a0f0772a)]] — `completed`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
 - [[2026-12-05 Final Spec docs re-check (6106fd0c)]] — `completed`
 - [[2026-12-05 Final Standards docs re-check (2fdc73e3)]] — `completed`
@@ -101,8 +103,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-28 Review standards for the project dialog layout (4b3b4195)]] — `completed`
 - [[2026-11-28 Review spec for the HTML report and attempt badge (e5b831ad)]] — `completed`
 - [[2026-11-28 Review standards for the HTML report (14b1c3b4)]] — `completed`
-- [[2026-11-28 Review standards for the board reading features (8ab2a085)]] — `completed`
-- [[2026-11-28 Review spec for the board reading features (a0f0772a)]] — `completed`
 
 ## Tickets
 

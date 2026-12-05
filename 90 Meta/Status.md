@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-05 13:45 WIB by `tools/watch.py`.
+Updated 2026-12-05 14:00 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -42,12 +42,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 44 |
+| Pi | 43 |
 | OpenCode | 5 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 11 · unchanged 314 · pruned 0
+- written 15 · unchanged 310 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
