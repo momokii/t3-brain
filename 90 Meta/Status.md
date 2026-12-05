@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-05 13:00 WIB by `tools/watch.py`.
+Updated 2026-12-05 13:15 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,15 +23,12 @@ Updated 2026-12-05 13:00 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 347 |
+| `completed` | 348 |
 | `failed` | 25 |
 | `interrupted` | 4 |
-| `running` | 1 |
 | `unknown` | 37 |
 
-Running now:
-
-- [[2026-12-05 T-0002 · v5 Features Research (9355b3f8)]] — T-0002 · [v5] Features Research (boxbox-replay)
+_No thread is running._
 
 ## Tickets
 
@@ -46,12 +43,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 41 |
+| Pi | 42 |
 | OpenCode | 7 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 12 · unchanged 313 · pruned 0
+- written 10 · unchanged 315 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
