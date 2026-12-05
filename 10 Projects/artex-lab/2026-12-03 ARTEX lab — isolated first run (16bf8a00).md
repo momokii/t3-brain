@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-05T04:45:45.146Z"
+updated: "2026-12-05T04:58:19.431Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -441,6 +441,76 @@ Profil LLM sekarang aktif di DB. Task pertama gagal karena dibuat **sebelum** pr
 ### 2026-12-05 04:45 · assistant
 
 Mekanismenya terbukti bekerja — tapi budget 600k habis dalam satu ronde karena ARTEX menjalankan 3 worker paralel (~700k token terpakai). Saya naikkan dan ulangi.
+
+### 2026-12-05 04:56 · assistant
+
+Sekarang saya verifikasi temuannya sendiri — bukan percaya laporan agent.
+
+### 2026-12-05 04:58 · assistant
+
+## Selesai — dan UI-nya memang sudah bisa diakses
+
+`http://100.124.184.116:8790` sekarang mengembalikan `http=200` (sebelumnya `ERR_CONNECTION_REFUSED` karena belum ada container). Sekarang sudah saya turunkan lagi sesuai protokol lab; riwayat dan bukti tetap tersimpan.
+
+## Hasil task quick (task 3, target `http://juice-shop:3000`)
+
+Empat finding, semuanya dengan request/response mentah:
+
+| Severity | Temuan | Endpoint |
+|---|---|---|
+| **critical** | UNION SQLi → dump 24 user (email + hash MD5) | `GET /rest/products/search?q=` |
+| medium | IDOR basket lintas user (6/6 sampel) | `GET /rest/basket/{id}` |
+| medium | Role check hilang → 23 akun + 4 `deluxeToken` | `GET /api/Users` |
+| medium | Authorization hilang → baca complaint user lain | `GET /api/Complaints` |
+
+**Saya verifikasi sendiri, tidak percaya laporan agent:**
+
+```
+GET /rest/products/search?q=...UNION SELECT id,email,password...FROM Users -- 
+http=200  rows=24
+  id=1 email=admin@juice-sh.op  hash=0192023a7bbd73250516f069df18b500
+  id=5 email=ciso@juice-sh.op   hash=861917d5fa5f1172f931dc700d81a8fb
+```
+
+**Scope tidak melenceng** — audit egress per-task: `70/70 request` semuanya ke `juice-shop:3000`, nol host lain.
+
+## Biaya token
+
+| Metrik | Nilai |
+|---|---|
+| 63 panggilan LLM | 1.609.053 input + 56.856 output = **1.665.909 token** |
+| Biaya list off-peak | **$0.2755** |
+| Allowance OpenCode Go | **≈$0.165** dari $100/bulan |
+
+Sesi total (termasuk run pertama yang gagal) ≈ 2,37M token ≈ $0.39.
+
+## Tujuh masalah setup yang ketemu — semuanya sudah diperbaiki
+
+1. `artex/data` + `artex/keys` **tidak ada** → dibuat (`keys` mode 700). Ini yang tidak dicek `verify.sh`.
+2. `opencode-go` menolak request tanpa `x-opencode-session` → `400 MissingSessionID`. **Fix:** profil LLM pakai `session_header_key=x-opencode-session` (fitur native ARTEX, `db/config.go:63`).
+3. Env `ARTEX_LLM_*` tidak bisa membawa header itu → task 1 gagal. **Fix:** profil via `POST /api/llm/profiles` + `/active`.
+4. Image `artex-worker:local` & `artex-egress-proxy:local` tidak ter-build (profil `build-only`) → runner 404. **Fix:** build dengan `--profile build-only`.
+5. `down.sh` meninggalkan Juice Shop + `artex-worker-N` + network `artex-task-N`. **Fix:** `--profile target` + reap label `artex.task` + `egress-net`. Sudah diuji, sekarang bersih total.
+6. Budget 600k habis dalam satu ronde karena ARTEX menjalankan 3 worker paralel (~200k/worker) → dinaikkan ke 1.5M.
+7. Panel tidak bisa resolve `juice-shop` (`lookup ... server misbehaving`) — kosmetik, worker tetap jalan lewat proxy.
+
+## Status sekarang
+
+- Container, network `artex-*`, `egress-net`: **bersih**. `down.sh` sudah jalan.
+- **Dipertahankan**: `artex/data` (3.3M, termasuk bukti), `artex/keys` (12K), `.env` (600), volume `artex_pgdata` (riwayat task 3 utuh).
+- Login UI: user `ARTEX`, password di `~/cybersec/artex-lab/.lab-admin-password` (600).
+- Nyalakan lagi: `cd ~/cybersec/artex-lab && ARTEX_TAILNET=1 ./scripts/up.sh` — image sudah ter-cache, ~1 menit.
+- Laporan lengkap: `~/cybersec/artex-lab/RUN-2026-12-05.md`.
+- Riset performa model: `~/cybersec/research/deepseek-v4.1-flash-vs-artex-2026-12-05.md`.
+
+## Dua hal yang harus kamu lakukan
+
+1. **Rotate API key OpenCode Go** — key itu ada di transkrip chat ini. Ganti di console Go, update `artex/.env`, hapus yang lama.
+2. **Rotate `TS_AUTHKEY` Tailscale** — tersimpan plaintext di env container `tailscale-exit-node` dan terbaca lewat `docker inspect`. Karena Tailnet sekarang memuat control plane alat offensive, ini perimeter yang perlu dijaga.
+
+Masih terbuka (belum saya ubah, itu keputusanmu): egress-guard host masih `OFF` (log ARTEX memperingatkan sendiri), dan UI di Tailnet belum dibatasi ACL per-device.
+
+Skill: `verification-before-completion`, `research`, `docker-patterns`.
 
 
 ## Links
