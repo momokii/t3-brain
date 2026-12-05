@@ -4,9 +4,10 @@ thread_id: "thread:delegated-task:command%3Amcp%3Ab608381d-787e-4563-8098-7f9a3d
 project: "boxbox-replay"
 status: "completed"
 settled: true
+settled_at: "2026-11-28T02:28:58.748Z"
 provider: "pi"
 created: "2026-11-28T02:28:02.672Z"
-updated: "2026-11-28T02:58:59.773Z"
+updated: "2026-12-05T02:29:09.126Z"
 source: "t3"
 generated: true
 ---
