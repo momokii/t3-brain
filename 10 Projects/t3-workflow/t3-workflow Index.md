@@ -12,7 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
 - [[2026-12-05 Code review — preset fields Spec (7de7caab)]] — `completed`
 - [[2026-12-05 Code review — preset fields Standards (824ebfcd)]] — `completed`
 - [[2026-11-28 Research transient vs permanent failures for retry policy (ea03805e)]] — `completed`
