@@ -3,10 +3,11 @@ type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3Ababe239d-c52c-4f1e-b5a7-ac07cfa8a63a%3Adelegate-task%3A4169f151-6f6a-4da4-bf96-80a43664b8ad"
 project: "t3-workflow"
 status: "failed"
-settled: false
+settled: true
+settled_at: "2026-11-28T11:32:41.025Z"
 provider: "pi"
 created: "2026-11-28T11:29:31.965Z"
-updated: "2026-11-28T12:02:42.006Z"
+updated: "2026-12-05T11:33:24.181Z"
 source: "t3"
 generated: true
 ---
