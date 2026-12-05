@@ -198,4 +198,4 @@ TEST COMMAND: ./scripts/test.sh
 ## Links
 
 - Back to [[boxbox-replay Index]]
-- Ticket: [[boxbox-replay T-0002]] — `in-progress` · [v5] Features Research
+- Ticket: [[boxbox-replay T-0002]] — `done` · [v5] Features Research

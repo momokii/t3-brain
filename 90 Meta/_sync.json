@@ -6,12 +6,12 @@
     "projects": 13,
     "threads": 300,
     "tickets": 2,
-    "reports": 10
+    "reports": 11
   },
   "skippedManual": [
     "/home/kelanach/brain/10 Projects/cve-injector/Tickets/cve-injector T-0001.md"
   ],
   "pruned": 0,
   "archived": 0,
-  "syncedAt": "2026-12-05T05:45:11.269178+00:00"
+  "syncedAt": "2026-12-05T06:31:00.770254+00:00"
 }

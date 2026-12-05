@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-05 T-0002 · review · v5 Features Research (471774d5)]] — `completed`
 - [[2026-12-05 T-0002 · v5 Features Research (9355b3f8)]] — `completed`
 - [[2026-11-28 Spec review v4.7.6..HEAD (382620ab)]] — `completed`
 - [[2026-11-28 Standards review v4.7.6..HEAD (2deda16e)]] — `completed`
@@ -20,4 +21,4 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Tickets
 
-- [[boxbox-replay T-0002]] — `in-progress` · [v5] Features Research
+- [[boxbox-replay T-0002]] — `done` · [v5] Features Research
