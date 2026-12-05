@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-05T04:29:08.746Z"
+updated: "2026-12-05T04:45:45.146Z"
 source: "t3"
 generated: true
 ---
@@ -433,6 +433,14 @@ Tidak ada file di `~/cybersec/artex-lab` yang disentuh, tidak ada docker/API key
 ### 2026-12-05 03:57 · assistant
 
 Riset-nya mengubah dua hal di konfigurasi. Saya terapkan sekarang sambil build jalan.
+
+### 2026-12-05 04:37 · assistant
+
+Profil LLM sekarang aktif di DB. Task pertama gagal karena dibuat **sebelum** profil itu aktif. Saya jalankan ulang dengan scope sudah siap.
+
+### 2026-12-05 04:45 · assistant
+
+Mekanismenya terbukti bekerja — tapi budget 600k habis dalam satu ronde karena ARTEX menjalankan 3 worker paralel (~700k token terpakai). Saya naikkan dan ulangi.
 
 
 ## Links
