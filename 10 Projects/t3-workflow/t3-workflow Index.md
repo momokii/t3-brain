@@ -12,13 +12,13 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
 - [[2026-12-05 Final Spec docs re-check (6106fd0c)]] — `completed`
 - [[2026-12-05 Final Standards docs re-check (2fdc73e3)]] — `completed`
 - [[2026-12-05 Scoped Standards — docs fixes (6a7622da)]] — `completed`
 - [[2026-12-05 Scoped Spec — docs fixes (bf7de40d)]] — `completed`
 - [[2026-12-05 Code review — docs audit Standards (9543b5cc)]] — `completed`
 - [[2026-12-05 Code review — docs audit Spec (4becb424)]] — `completed`
-- [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
 - [[2026-12-05 Documentation audit research (36bdb3d7)]] — `completed`
 - [[2026-12-05 Code review — preset fields Spec (7de7caab)]] — `completed`
 - [[2026-12-05 Code review — preset fields Standards (824ebfcd)]] — `completed`

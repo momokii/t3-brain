@@ -1,12 +1,13 @@
 ---
 type: "ticket"
 ticket: "T-0002"
-status: "ready"
+status: "in-progress"
 priority: 2
 project: "boxbox-replay"
 provider: "pi"
 model: "opencode-go/deepseek-v4.1-flash"
-updated: "2026-12-05T03:36:14.036163+00:00"
+thread_id: "mcp:9355b3f8-5d16-45ff-b724-a307ae670ce8"
+updated: "2026-12-05T05:29:32.724251+00:00"
 source: "t3-workflow"
 generated: true
 ---
@@ -14,7 +15,8 @@ generated: true
 # T-0002 · [v5] Features Research
 
 - Project: [[boxbox-replay Index]]
-- Status: `ready` · priority `2`
+- Thread: [[2026-12-05 T-0002 · v5 Features Research (9355b3f8)]]
+- Status: `in-progress` · priority `2`
 
 ## Context
 

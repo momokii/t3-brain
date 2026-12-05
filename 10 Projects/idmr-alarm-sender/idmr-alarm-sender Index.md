@@ -58,8 +58,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-19 QRadar events and flows research (b31d65d1)]] — `completed`
 - [[2026-11-19 QRadar recovery spec review (4540ef93)]] — `completed`
 - [[2026-11-19 QRadar recovery standards review (08e67cde)]] — `completed`
-- [[2026-11-19 Safe QRadar retry contract research (0324250c)]] — `completed`
-- [[2026-11-19 QRadar recovery API primary sources (9ab1e9f9)]] — `completed`
 
 ## Tickets
 
