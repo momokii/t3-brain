@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-05 10:45 WIB by `tools/watch.py`.
+Updated 2026-12-05 11:00 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,17 +23,16 @@ Updated 2026-12-05 10:45 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 335 |
+| `completed` | 336 |
 | `failed` | 25 |
 | `interrupted` | 4 |
-| `running` | 3 |
+| `running` | 2 |
 | `unknown` | 37 |
 
 Running now:
 
-- [[2026-11-25 Main Shirudo App (06ca204b)]] — [Main] Shirudo App (shirudo-app)
+- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — ARTEX lab — isolated first run (artex-lab)
 - [[2026-12-05 T-0001 · v5 Features Research (7ac711ab)]] — T-0001 · [v5] Features Research (cve-injector)
-- [[2026-12-05 Riset DeepSeek V4.1 Flash untuk ARTEX (af8629c7)]] — Riset DeepSeek V4.1 Flash untuk ARTEX (artex-lab)
 
 ## Tickets
 
@@ -48,12 +47,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 18 |
+| Pi | 20 |
 | OpenCode | 7 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 19 · unchanged 306 · pruned 2
+- written 14 · unchanged 311 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

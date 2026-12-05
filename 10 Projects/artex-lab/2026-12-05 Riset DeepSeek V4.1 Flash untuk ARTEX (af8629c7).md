@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A8b5fd064-3cde-404e-8d0f-fcf0a93e3f5d%3Adelegate-task%3Aaf8629c7-eb45-427e-97ae-a2063379d98d"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-05T03:38:34.343Z"
-updated: "2026-12-05T03:45:14.223Z"
+updated: "2026-12-05T03:57:21.826Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Riset DeepSeek V4.1 Flash untuk ARTEX
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -48,6 +48,28 @@ Aturan keras:
 ### 2026-12-05 03:38 · assistant
 
 I'll start by examining the existing research folder for format conventions, then gather primary sources.
+
+### 2026-12-05 03:53 · assistant
+
+Sumber sudah lengkap. Menulis file riset.
+
+### 2026-12-05 03:57 · assistant
+
+Selesai. File: `/home/kelanach/cybersec/research/deepseek-v4.1-flash-vs-artex-2026-12-05.md` (524 baris, 28 URL unik, semua diakses 5 Des 2026).
+
+**Temuan utama dari sumber primer**
+
+1. **OpenCode Go — allowance berbasis dolar, bukan request.** `deepseek-v4.1-flash` di Go = **$100/bulan** (Go Plus $200, Teams $105), bukan $15 seperti mayoritas model. Estimasi console: 43.300 request/5 jam (Go). "Monthly limit" itu dolar — tiap response melaporkan `opencode.allowance`. Limit 5 jam = 20%, weekly = 50%. Saat habis: request diblokir (Extra Usage bisa fallback ke saldo); kode HTTP-nya **tidak disebutkan di sumber**. Model gratis **tidak bisa** dipakai ARTEX (403 untuk klien non-OpenCode).
+
+2. **DeepSeek resmi — 1M context, output 384K, thinking default `high`.** Tool calls didukung (termasuk thinking mode), tapi kalau request membawa `tools`, `reasoning_content` semua turn sebelumnya harus dikirim balik → context membengkak per turn. Harga off-peak $0,15/$0,60, peak 2× pada 01–04 & 06–10 UTC = **08–11 dan 13–17 WIB**. Benchmark 1017: Terminal-Bench 4.0 42,3, DeepSWE 77,0; angka security (CyberGym 88,1, ExploitGym 15,3) berasal dari V4.1-Flash pra-1017.
+
+3. **ARTEX sudah mendukung integrasi ini di kode**: `SessionHeaderKey` (komentar kode menyebut persis `x-opencode-session` → 400 `MissingSessionID`), UserAgent override, dan norma mengirim balik `reasoning_content`. Tidak ada rekomendasi model minimum di docs; bukti tidak langsung: #585 (model 4K → planner kosong), PR #277 (ditutup tanpa merge, "4B-class returns malformed tool calls").
+
+4. **Komunitas**: #271 (open) menjalankan benchmark Juice Shop dengan `deepseek-v4.1-flash` sebagai subject — **belum ada hasil** per 5 Des. #85 menunjukkan run nyata 338 call / 55 menit.
+
+**Penilaian**: cukup untuk satu quick task Juice Shop, tapi batas pertama yang memukul bukan model — `ARTEX_TASK_BUDGET_TOKENS=150000` hanya menyisakan ~130k setelah reserve, sementara fixture ARTEX sendiri memakai ~378k input untuk satu task kecil (README: <50k tak ada worker start, 50–70k = satu worker lalu wrap-up). Naik ke `deepseek-v4-pro` **bukan** jawaban untuk loop tool-heavy: di tabel resmi DeepSeek sendiri Pro lebih rendah di TB3.0/TB4.0/DeepSWE/ExploitGym/SEC-Bench Pro, dan allowance-nya $15 (≈26× lebih sedikit task/bulan).
+
+Tidak ada file di `~/cybersec/artex-lab` yang disentuh, tidak ada docker/API key, tidak ada commit.
 
 
 ## Links
