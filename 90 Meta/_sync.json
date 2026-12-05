@@ -9,9 +9,10 @@
     "reports": 11
   },
   "skippedManual": [
-    "/home/kelanach/brain/10 Projects/cve-injector/Tickets/cve-injector T-0001.md"
+    "/home/kelanach/brain/10 Projects/cve-injector/Tickets/cve-injector T-0001.md",
+    "/home/kelanach/brain/10 Projects/boxbox-replay/Tickets/boxbox-replay T-0002.md"
   ],
   "pruned": 0,
   "archived": 0,
-  "syncedAt": "2026-12-05T06:31:00.770254+00:00"
+  "syncedAt": "2026-12-05T06:45:27.029135+00:00"
 }
