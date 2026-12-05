@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-05 12:00 WIB by `tools/watch.py`.
+Updated 2026-12-05 12:15 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -26,16 +26,19 @@ Updated 2026-12-05 12:00 WIB by `tools/watch.py`.
 | `completed` | 345 |
 | `failed` | 25 |
 | `interrupted` | 4 |
+| `running` | 1 |
 | `unknown` | 37 |
 
-_No thread is running._
+Running now:
+
+- [[2026-12-05 T-0001 · v5 Features Research (7ac711ab)]] — T-0001 · [v5] Features Research (cve-injector)
 
 ## Tickets
 
 | Status | Tickets |
 |---|---|
+| `in-progress` | 1 |
 | `ready` | 1 |
-| `review` | 1 |
 
 Pending approvals: **0**
 
@@ -43,12 +46,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 34 |
+| Pi | 37 |
 | OpenCode | 7 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 16 · unchanged 309 · pruned 0
+- written 18 · unchanged 307 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
