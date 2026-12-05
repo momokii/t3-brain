@@ -1,7 +1,6 @@
 ---
 type: "report"
 ticket: "T-0003"
-project: "brain"
 source: "t3-workflow"
 generated: true
 ---
@@ -13,7 +12,7 @@ generated: true
 - **Model profile**: fast
 - **Priority**: 1
 - **Created**: 2026-11-28T08:58:17.861193+00:00
-- **Updated**: 2026-11-28T09:30:17.184935+00:00
+- **Updated**: 2026-11-28T09:30:17.187020+00:00
 - **Thread**: `mcp:dc80cd16-bca0-4965-a56b-8df2b39eab2e`
 
 ## Test command
@@ -88,8 +87,8 @@ The core audit findings are real and verified: the link-form false positive, the
 | 2026-11-28T09:30:17 | pr-body | /home/kelanach/.local/state/t3-workflow/reports/T-0003.pr.md |
 | 2026-11-28T09:30:17 | branch | ticket/t-0003-brain-research |
 | 2026-11-28T09:30:17 | moved | review → done release: pushed ticket/t-0003-brain-research to origin |
+| 2026-11-28T09:30:17 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0003.md |
 
 ## Links
 
-- Ticket: [[brain T-0003]]
-- Project: [[brain Index]]
+- Project: [[t3-workflow Index]]

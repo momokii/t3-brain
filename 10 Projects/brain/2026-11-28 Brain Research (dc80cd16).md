@@ -4,9 +4,10 @@ thread_id: "mcp:dc80cd16-bca0-4965-a56b-8df2b39eab2e"
 project: "brain"
 status: "completed"
 settled: true
+settled_at: "2026-12-05T02:57:56.189Z"
 provider: "pi"
 created: "2026-11-28T08:59:12.980Z"
-updated: "2026-11-28T09:52:56.758Z"
+updated: "2026-12-05T02:57:56.189Z"
 source: "t3"
 generated: true
 ---
@@ -110,4 +111,3 @@ live: timer reinstall → OnCalendar=*:00/15, archived note ter-commit,
 ## Links
 
 - Back to [[brain Index]]
-- Ticket: [[brain T-0003]] — `done` · Brain Research

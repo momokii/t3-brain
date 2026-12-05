@@ -4,9 +4,10 @@ thread_id: "mcp:c033f178-e49f-4fc4-a9ec-d3c54d72dbd9"
 project: "brain"
 status: "completed"
 settled: true
+settled_at: "2026-12-05T02:57:55.111Z"
 provider: "pi"
 created: "2026-11-28T09:26:12.342Z"
-updated: "2026-11-28T09:59:11.351Z"
+updated: "2026-12-05T02:57:55.111Z"
 source: "t3"
 generated: true
 ---
