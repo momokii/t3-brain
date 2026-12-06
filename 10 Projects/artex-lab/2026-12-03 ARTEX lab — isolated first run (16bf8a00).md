@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-06T01:30:32.857Z"
+updated: "2026-12-06T01:38:40.652Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -811,6 +811,185 @@ $verification-before-completion
 ### 2026-12-06 01:30 · assistant
 
 Beberapa hal bisa saya buktikan dari kode sekarang, sisanya saya delegasikan. Mulai dari kredensial dan apakah ada CLI.
+
+### 2026-12-06 01:31 · assistant
+
+## 1. Kredensial login
+
+| | Nilai | Sumber |
+|---|---|---|
+| Username | **`ARTEX`** (huruf besar, hardcoded) | `server/auth.go:654` — `if req.Username != "ARTEX"` |
+| Password | isi file `~/cybersec/artex-lab/.lab-admin-password` | 24 byte, mode `600` |
+
+```bash
+cat ~/cybersec/artex-lab/.lab-admin-password
+```
+
+Password-nya **tidak saya cetak di sini** dengan sengaja: transkrip ini sudah pernah kemasukan API key, dan saya tidak mau mengulanginya. Kalau kamu mau password yang kamu pilih sendiri (lebih mudah diingat), bilang saja — saya reset lewat `POST /api/auth/change-password` dan simpan lagi ke file itu.
+
+## 2. UI atau CLI?
+
+**Tidak ada CLI untuk menjalankan task.** Ini bukti dari kode, bukan dugaan:
+
+```
+$ grep -E 'flag\.(String|Int|Bool)' cmd/artex/main.go
+-addr  -data  -proxy  -exec-uid  -exec-gid  -shared-browser
+-dev-no-isolation  -rotate-secrets  -rotate-old-secret-file  -rotate-new-secret-file
+$ grep -E 'os.Args\[1\]|subcommand' cmd/artex/main.go   -> kosong
+```
+
+Binari `artex` itu **server-nya sendiri**. Binari lain (`artex-runner`, `artex-egress-proxy`, `artex-exec-wrap`, `artex-archive-check`) semuanya infrastruktur. Tidak ada `artex run <task>`.
+
+Jadi pilihannya:
+
+| Cara | Status |
+|---|---|
+| **UI web** | antarmuka utama dan satu-satunya yang lengkap |
+| **HTTP API** | lengkap: `POST /api/tasks`, `POST /api/tasks/{id}/scope`, `POST /api/tasks/{id}/control` |
+| **"CLI"** | hanya via `curl` ke API itu — bukan fitur resmi produk |
+
+**Soal report — ini yang menarik.** Ada endpoint export yang menghasilkan file:
+
+```
+GET /api/exploration/findings/export?format=md-single   -> text/markdown  findings-<stamp>.md
+GET /api/exploration/findings/export?format=md-zip      -> application/zip findings-<stamp>.zip
+GET /api/exploration/findings/export?format=csv         -> text/csv       findings-<stamp>.csv
+GET /api/exploration/findings/export?format=json        -> application/json findings-<stamp>.json
+```
+
+(scope: `all` / `filtered` / `selected&ids=1,2`; butuh auth — tanpa token `http=401`.)
+
+Jadi alur "CLI + report" **bisa** dibangun: curl buat task → tunggu → curl export `md-single`/`md-zip` → simpan ke disk. Itu bukan CLI resmi, tapi semua bahannya ada. Kalau kamu mau, saya buatkan `scripts/artex-task.sh` (buat task + scope + tunggu + export) supaya satu perintah.
+
+## 3. Report otomatis masuk dashboard?
+
+**Tidak — tidak otomatis ke dashboard eksternal.** Bukti:
+
+```
+GET /metrics -> http=200, Content-Type: text/html, isinya <!DOCTYPE html><html id="__next_error__">
+```
+
+Itu halaman error Next.js, bukan payload Prometheus. Grep handler `/metrics` di seluruh `server/` dan `cmd/`: kosong. Grep `webhook` di `server/` dan `cmd/`: kosong.
+
+Yang **ada**:
+
+| Ada | Keterangan |
+|---|---|
+| Dashboard ARTEX sendiri | findings otomatis masuk tabel `findings` dan tampil di UI (`/api/exploration/findings`, `/stats`, `/groups`, `/asset-tree`) — 4 finding task 3 terbukti ada di tabel |
+| Export file | `md-single`, `md-zip`, `csv`, `json` (di atas) |
+| API JSON untuk di-poll | `/api/exploration/findings*` — ini yang bisa dipakai Grafana kalau kamu tulis poller/plugin sendiri |
+
+Yang **tidak ada**: Prometheus, OpenTelemetry, webhook, syslog forwarder, atau sinkronisasi otomatis ke dashboard mana pun. Jadi kalau "on-premise otomatis masuk dashboarding" maksudnya report ARTEX muncul sendiri di Grafana/board-mu: **tidak**, harus ada jembatan yang kamu tulis (poller ke API JSON itu, atau push hasil export).
+
+Riset lengkap soal ini sedang jalan di background (model sama dengan thread ini) → hasilnya ke `~/cybersec/research/artex-cli-vs-ui-dan-reporting-2026-12-05.md`. Kalau ada dokumen resmi yang menyebut jalur integrasi yang saya lewatkan, di situ akan muncul.
+
+## 4. Apa yang kurang dari setup sekarang
+
+Semua baris di bawah ini punya bukti dari perintah, bukan perasaan.
+
+### Keamanan — 4 hal
+| Kurang | Bukti |
+|---|---|
+| Egress-guard host mati | `docker logs artex-artex-1 \| grep -c 'EGRESS ENFORCEMENT IS OFF'` → `1` |
+| UI di Tailnet tanpa bat
+
+… (dipotong, 6683 karakter)
+
+### 2026-12-06 01:38 · user
+
+Delegated task node:delegated-task:command%3Amcp%3A18bb9344-6c8c-45b6-8878-263e93bdadfa%3Adelegate-task%3Afd414ed7-269a-4f02-896b-b9c7a994414d (Riset CLI vs UI + alur report ARTEX) [completed]:
+Selesai. File: `/home/kelanach/cybersec/research/artex-cli-vs-ui-dan-reporting-2026-12-05.md` (247 baris, 18,8 KB). `git status --porcelain` di checkout ARTEX bersih — tidak ada perubahan di sana; tidak menjalankan docker, tidak membuka `.env`, tidak memakai API key, tidak commit.
+
+## Jawaban ringkas
+
+**1. Antarmuka** — tidak ada CLI task. Hanya **HTTP API** (`/api/*`); UI web adalah klien API itu.
+- `cmd/artex/main.go:111-128` flag server saja; `:92` mode argv satu-satunya = exec-shim.
+- Backend bisa jalan tanpa UI (`docs/OPS.md:17-21`, `README.md:1023`; build non-`embedui` → route UI 404 di `server/server.go:1136-1138`), tapi tetap server.
+- **Ada jalur headless yang terbukti jalan**, bukan dokumentasi produk: `scripts/benchmark/run_bench.py:58-93` (`mint_jwt` dari `jwt.key`), `:137-172` (`POST /api/companies` + `POST /api/tasks`), `:175-200` (poll `GET /api/tasks/{id}` → `GET /api/exploration/findings?task=`); kontrak env di `scripts/benchmark/README.md:63-72`.
+- Task auto-start setelah dibuat (`server/server.go:1968-1969`). Tidak ada `docker run` sekali-jalan; tidak ada OpenAPI/Swagger; auth hanya JWT 7 hari (`server/auth.go:31`), tanpa API key.
+
+**2. Export findings** — 4 format, semuanya HTTP download, tanpa penjadwalan (`server/server.go:2583-2676`): `md-single`, `md-zip` (+ body bukti traffic), `csv`, `json`; `scope=selected|all|filtered`. `md` menyertakan report detail (`report/findings.go:90`), CSV tidak.
+
+**3. Report disimpan di DB** — `findings.report` (`db/schema.sql:1222`), ditulis `update_finding_report` (`db/finding_traffic.go:716`); report level task dirender on-demand di `GET /api/report` (`server/server.go:4741-4781`, tanpa persist). Tidak ada file report yang ditulis server ke `data/`.
+
+**4. Findings otomatis di dashboard** — ya, dibuktikan jalur tulis → tabel → API → UI: `db/finding_traffic.go:442-443` (INSERT) + `:446-459` (event notifikasi di transaksi yang sama) → `server/server.go:920/923` → `web/.../findings/page.tsx`.
+
+**5. Integrasi eksternal — tidak ada di v0.7.1.** Tidak ada `/metrics`, Prometheus, OTel, Grafana, StatsD, syslog, ekspor berkala. Paling dekat: generic webhook per-event (`notify/webhook.go:12-18,44-62`; realtime/digest 30 menit), endpoint JSON untuk di-poll (`/api/exploration/findings/stats`, `/api/stats`, `/api/tasks`), dan SSE activity per task.
+
+**6. On-prem** — `docs/OPS.md:49-66` + `docs/local-systemd-deployment.md:1-187` hanya membahas backup DB/`data/`/`keys/`. Archive task = workspace `.tar.zst` (`docs/task-archive-storage.md:108-117`), bukan report, dan tanpa route unduh. Cara laporan dikonsumsi/diarsipkan secara operasional: **tidak disebutkan di sumber**.
+
+### 2026-12-06 01:38 · assistant
+
+Riset membantah satu klaim saya. Saya verifikasi dulu sebelum menerima.
+
+### 2026-12-06 01:38 · assistant
+
+## Koreksi: klaim saya kemarin salah, dan ini buktinya
+
+Saya bilang **"tidak ada notifikasi keluar"**. Itu salah — grep saya hanya menyentuh `server/` dan `cmd/`, tidak pernah `notify/`. Kenyataannya:
+
+```
+$ ls notify/
+webhook.go  telegram.go  email.go  feishu.go  wecom.go  dingtalk.go
+            channel.go  event.go   filter.go  render.go  mask.go  sign.go
+
+notify/webhook.go:14  "webhookChannel is the generic webhook adapter: the user defines
+                       the URL, method, request headers, and JSON template. Its existence
+                       means this feature does not need a separate implementation for
+                       Slack / Mattermost / Discord / self-hosted systems"
+
+server/server.go:978-982  GET/POST /api/notify/channels
+                          PATCH/DELETE /api/notify/channels/{id}
+                          POST /api/notify/channels/{id}/test
+```
+
+Jadi ARTEX punya **webhook generik** (URL + method + header + template JSON, dengan masking URL/header sebagai secret) plus Telegram, email, Feishu, WeCom, DingTalk. Yang kurang bukan fiturnya, tapi **belum dikonfigurasi**:
+
+```
+$ curl -H "Authorization: Bearer $JWT" .../api/notify/channels
+{"channels":[]}
+```
+
+Dua koreksi lain dari riset yang juga saya verifikasi sendiri:
+
+| Klaim riset | Verifikasi saya |
+|---|---|
+| Report disimpan di DB, bukan file | `db/schema.sql:1227` `findings.report TEXT`, `:1281` `report_state` — benar |
+| Ada endpoint report level task | `server/server.go:990` `GET /api/report` → `s.getReport` — benar |
+| Ada jalur headless di repo | `scripts/benchmark/run_bench.py:82` `mint_jwt`, `:165` `POST /api/tasks`, `:189` findings — benar |
+
+## Jadi jawaban yang benar untuk tiga pertanyaanmu
+
+**1. CLI?** Tidak ada CLI produk, tapi **ada jalur headless yang sudah terbukti di repo**: `scripts/benchmark/run_bench.py` membuat JWT dari `keys/jwt.key`, `POST /api/tasks`, polling status, lalu menarik findings + traffic. Kontraknya:
+
+```
+ARTEX_BASE, ARTEX_TOKEN | ARTEX_JWT_KEY
+--subject-model, --llm-profiles, --target-host
+```
+
+Jadi "CLI lalu report" itu **nyata**, bukan akal-akalan. Yang tidak ada: OpenAPI spec, API key (auth hanya JWT 7 hari, `server/auth.go:31`), dan `docker run` sekali-jalan.
+
+**2. Report otomatis masuk dashboard?** Sekarang jawabannya berubah:
+
+| Jalur | Status |
+|---|---|
+| Dashboard ARTEX sendiri | **otomatis** — findings ditulis ke tabel + event notifikasi dalam transaksi yang sama, tampil di UI |
+| Export file | `md-single`, `md-zip` (ikut bukti traffic), `csv`, `json` — on-demand, tanpa penjadwalan |
+| Report level task | `GET /api/report`, dirender on-demand dari DB |
+| **Dashboard eksternal** | **bisa otomatis lewat generic webhook** — tinggal daftarkan channel ke endpoint-mu |
+| Grafana/Prometheus | **tidak** — `/metrics` balik HTML; tidak ada OTel/StatsD. Untuk Grafana harus lewat receiver webhook atau poller ke `/api/exploration/findings/stats` |
+
+**3. Yang kurang dari setup** — daftar saya kemarin perlu satu koreksi: bukan "tidak ada notifikasi", tapi **"channel notifikasi kosong"**. Sisanya tetap: egress-guard mati, `artex` tanpa healthcheck/`mem_limit`, tidak ada backup `pgdata`+`keys`, tidak ada retensi `traffic`/`egress-audit`, key belum di-rotate, ACL Tailscale belum membatasi 8790, dan `shellcheck` tidak terpasang.
+
+## Tiga langkah konkret yang bisa saya kerjakan sekarang
+
+| Opsi | Yang saya buat | Hasil |
+|---|---|---|
+| **A. Webhook → dashboard-mu** | daftarkan channel `POST /api/notify/channels` (webhook, template JSON) ke endpoint yang kamu punya; kalau board `:8787` belum punya route penerima, saya tulis `scripts/findings-receiver.py` (HTTP kecil → JSONL, bisa di-scrape Grafana) | finding baru otomatis terkirim saat terjadi, bukan menunggu export |
+| **B. Headless run + report** | `scripts/artex-run.sh`: buat task + scope + tunggu selesai + `export?format=md-zip` ke `~/cybersec/artex-lab/reports/` | satu perintah, tanpa buka UI, report tersimpan sebagai file |
+| **C. Hardening sisa** | tambah `healthc
+
+… (dipotong, 4549 karakter)
 
 
 ## Links

@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-06 08:30 WIB by `tools/watch.py`.
+Updated 2026-12-06 08:45 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,18 +23,19 @@ Updated 2026-12-06 08:30 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 352 |
+| `completed` | 357 |
 | `failed` | 25 |
 | `interrupted` | 4 |
-| `running` | 4 |
+| `running` | 3 |
 | `unknown` | 37 |
 
 Running now:
 
+- [[2026-11-25 Main Shirudo App (06ca204b)]] — [Main] Shirudo App (shirudo-app)
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
-- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — ARTEX lab — isolated first run (artex-lab)
-- [[2026-12-06 Scoped Spec — report fixes (d1498b57)]] — Scoped Spec — report fixes (t3-workflow)
-- [[2026-12-06 Scoped Standards — report fixes (58e3c262)]] — Scoped Standards — report fixes (t3-workflow)
+- [[2026-12-06 Act as the review sub-agent for this task. Verify the final one-line.. (46246f3a)]] — Act as the review sub-agent for this task.
+
+Verify the final (t3-workflow)
 
 ## Tickets
 
@@ -48,12 +49,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 51 |
+| Pi | 60 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 17 · unchanged 308 · pruned 0
+- written 23 · unchanged 302 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

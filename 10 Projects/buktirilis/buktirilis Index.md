@@ -14,7 +14,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 - [[2026-11-22 Research annotated screenshots for the user guide (9fff8380)]] — `completed`
 - [[2026-11-21 Research user guide architecture for BuktiRilis (5673913d)]] — `completed`
-- [[2026-11-14 Main buktirilis (f3add040)]] — `completed`
 
 ## Tickets
 
