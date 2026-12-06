@@ -51,7 +51,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-20 Historical 404 auto-recovery standards review (9973e49f)]] — `completed`
 - [[2026-11-20 Snapshot visibility spec review (1f976833)]] — `completed`
 - [[2026-11-20 Snapshot visibility standards review (923885f0)]] — `completed`
-- [[2026-11-20 Insert-only snapshot collection contract (34508a75)]] — `completed`
 
 ## Tickets
 

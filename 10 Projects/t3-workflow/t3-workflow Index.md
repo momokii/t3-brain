@@ -12,15 +12,17 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-12-06 Act as the review sub-agent for this task. Verify the final one-line.. (46246f3a)]] — `running`
+- [[2026-12-06 Final code review — report Spec (9d3a6356)]] — `running`
+- [[2026-12-06 Final code review — report Standards (460e07ac)]] — `running`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
+- [[2026-12-06 Code review — report outcome Standards (d0282ec8)]] — `completed`
+- [[2026-12-06 Code review — report outcome Spec (a13cf013)]] — `completed`
+- [[2026-12-06 Act as the review sub-agent for this task. Verify the final one-line.. (46246f3a)]] — `completed`
 - [[2026-12-06 Act as the review sub-agent for this task. Final scoped verification.. (cf076a5a)]] — `completed`
 - [[2026-12-06 Final scoped report review (d6828ccf)]] — `completed`
 - [[2026-12-06 Report outcome research T-0001 T-0002 (df1c1bb7)]] — `completed`
 - [[2026-12-06 Scoped Standards — report fixes (58e3c262)]] — `completed`
 - [[2026-12-06 Scoped Spec — report fixes (d1498b57)]] — `completed`
-- [[2026-12-06 Code review — report outcome Standards (d0282ec8)]] — `completed`
-- [[2026-12-06 Code review — report outcome Spec (a13cf013)]] — `completed`
 - [[2026-11-29 Spec review public release (97f9b463)]] — `completed`
 - [[2026-11-29 Standards review public release (87f80d8e)]] — `completed`
 - [[2026-11-28 Spec review Second Brain feature commit (8bdc0793)]] — `completed`

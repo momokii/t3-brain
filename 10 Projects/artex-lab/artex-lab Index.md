@@ -12,7 +12,8 @@ Workspace: `/home/kelanach/cybersec/artex-lab`
 
 ## Threads
 
-- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `completed`
+- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `running`
+- [[2026-12-06 Riset provenance + efektivitas ARTEX v0.7.1 (5fec7208)]] — `running`
 - [[2026-12-06 Riset CLI vs UI + alur report ARTEX (fd414ed7)]] — `completed`
 - [[2026-12-06 Review spec — kecocokan dengan HANDOFF README (35be8651)]] — `completed`
 - [[2026-12-06 Review standards — skrip lab ARTEX (ba28e5ff)]] — `completed`
