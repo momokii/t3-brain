@@ -12,6 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-06 Report outcome research T-0001 T-0002 (df1c1bb7)]] — `running`
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — `running`
 - [[2026-11-28 Spec review Second Brain feature commit (8bdc0793)]] — `completed`
 - [[2026-11-28 Standards review Second Brain feature commit (5283a73b)]] — `completed`
 - [[2026-11-28 Spec review Second Brain board (c016590c)]] — `completed`
@@ -28,7 +30,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-28 Review standards for the HTML report (14b1c3b4)]] — `completed`
 - [[2026-11-28 Review standards for the board reading features (8ab2a085)]] — `completed`
 - [[2026-11-28 Review spec for the board reading features (a0f0772a)]] — `completed`
-- [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
 - [[2026-12-05 Final Spec docs re-check (6106fd0c)]] — `completed`
 - [[2026-12-05 Final Standards docs re-check (2fdc73e3)]] — `completed`
 - [[2026-12-05 Scoped Standards — docs fixes (6a7622da)]] — `completed`
