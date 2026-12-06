@@ -12,11 +12,11 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-06 Final regression review (30ede49f)]] — `completed`
+- [[2026-12-06 Final readiness review (9aa73017)]] — `completed`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
 - [[2026-12-06 Final code review — report Standards (460e07ac)]] — `completed`
 - [[2026-12-06 Final code review — report Spec (9d3a6356)]] — `completed`
-- [[2026-12-06 Final regression review (30ede49f)]] — `completed`
-- [[2026-12-06 Final readiness review (9aa73017)]] — `completed`
 - [[2026-12-06 Act as the review sub-agent for this task. Verify the final one-line.. (46246f3a)]] — `completed`
 - [[2026-12-06 Act as the review sub-agent for this task. Final scoped verification.. (cf076a5a)]] — `completed`
 - [[2026-12-06 Final scoped report review (d6828ccf)]] — `completed`
