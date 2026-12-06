@@ -48,9 +48,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-24 Research QRadar explicit-offense send contract (74bdda96)]] — `completed`
 - [[2026-11-23 Verify QRadar timestamp semantics (1c046023)]] — `completed`
 - [[2026-11-20 Historical 404 auto-recovery spec review (7fdac627)]] — `completed`
-- [[2026-11-20 Historical 404 auto-recovery standards review (9973e49f)]] — `completed`
-- [[2026-11-20 Snapshot visibility spec review (1f976833)]] — `completed`
-- [[2026-11-20 Snapshot visibility standards review (923885f0)]] — `completed`
 
 ## Tickets
 

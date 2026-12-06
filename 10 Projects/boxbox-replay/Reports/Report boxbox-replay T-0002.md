@@ -13,11 +13,10 @@ generated: true
 - **Model profile**: (default config)
 - **Priority**: 2
 - **Created**: 2026-12-05T03:36:10.423149+00:00
-- **Updated**: 2026-12-06T01:34:15.606913+00:00
+- **Updated**: 2026-12-06T02:23:12.683815+00:00
 - **Thread**: `mcp:9355b3f8-5d16-45ff-b724-a307ae670ce8`
 - **Branch**: `ticket/t-0002-v5-features-research`
 - **Changed files**: 17 files changed, 1370 insertions(+), 72 deletions(-)
-- **Live thread**: [/#live-T-0002](/#live-T-0002)
 - **Compare / PR**: https://github.com/momokii/boxbox-replay/compare/main...ticket/t-0002-v5-features-research?expand=1
 
 ## Test command
@@ -36,7 +35,7 @@ no rush no mistakes. Pastikan lakukan dengan proper dan e2e
 
 ### Run `run:thread:mcp%3A9355b3f8-5d16-45ff-b724-a307ae670ce8:ordinal:1`
 
-## Ringkasan
+##### Ringkasan
 
 Ticket **T-0002** selesai. Saya kerjakan dua bagian: **(1) audit keamanan + E2E menyeluruh** pada setup v4.7.6, dan **(2) riset fitur major v5** dengan sumber primer. Tidak ada commit/deploy — semua perubahan ada di working tree, siap direview.
 
@@ -44,9 +43,9 @@ Skill yang saya baca dan pakai: `security-and-hardening`, `research`, `spec-driv
 
 ---
 
-## 1. Audit keamanan & E2E
+##### 1. Audit keamanan & E2E
 
-### Baseline (sebelum perubahan)
+###### Baseline (sebelum perubahan)
 
 | Gate | Hasil |
 |---|---|
@@ -59,7 +58,7 @@ Skill yang saya baca dan pakai: `security-and-hardening`, `research`, `spec-driv
 | `gitleaks` (202 commits) | no leaks |
 | Public route | 200, HSTS 30 hari, CSP/`nosniff`/`DENY`/referrer/permissions aktif |
 
-### Temuan yang diperbaiki
+###### Temuan yang diperbaiki
 
 | ID | Severity | Temuan | Bukti |
 |---|---|---|---|
@@ -81,7 +80,7 @@ Skill yang saya baca dan pakai: `security-and-hardening`, `research`, `spec-driv
 
 Setelah fix: 3 key bogus pertama tetap 3,3 s (6 request upstream, by design), kedua **0,0024 s**, dan **0 file/0 direktori** dibuat. `/session/info?session_key=0` → 404. `pit-call` negatif/NaN → 422. Docs production → 404.
 
-### E2E browser
+###### E2E browser
 
 T3 preview diblokir AppArmor, jadi saya jalankan Chromium Playwright yang sudah terpasang dengan `--no-sandbox` (test-only, di luar repo). Sesi **2024 Bahrain Race (9472)**:
 
@@ -91,7 +90,7 @@ T3 preview diblokir AppArmor, jadi saya jalankan Chromium Playwright yang sudah 
 - 3D dengan SwiftShader: 6 canvas, marker 3D muncul, **0 console/page error**.
 - Label baru terverifikasi: “Recorded position changes”, “NOR ahead of ALO for P6”.
 
-### Residual (belum diubah, tercatat)
+###### Residual (belum diubah, tercatat)
 
 - **SEC-06:** enumerasi key unik masih bisa menghabiskan kuota OpenF1 30/menit. Mitigasi: Cloudflare rate limit `/api/*`, lalu cold-miss budget per client.
 - **SEC-07:** limiter in-memory; aman selama 1 worker, bahaya jika scale-out.
@@ -105,7 +104,7 @@ Detail lengkap: `docs/V5_SECURITY_AUDIT.md`.
 
 ---
 
-## 2. Riset v5 — rekomendasi
+##### 2. Riset v5 — rekomendasi
 
 Fakta sumber (akses 2026-12-05, URL lengkap di `docs/V5_RESEARCH.md`):
 
@@ -134,13 +133,13 @@ Pertanyaan yang perlu keputusan Anda: default 60 detik atau 45 detik? Radio opt-
 
 ---
 
-## 3. File yang berubah
+##### 3. File yang berubah
 
 **Kode/perbaikan:** `api/main.py`, `data_loader.py`, `tests/test_api.py`, `tests/test_data_loader.py`, `web/src/components/{BattlePanel,DriverCard,DriverDetails}.tsx`, `SECURITY.md`, `README.md`, `CLAUDE.md`, `.claude/state/{CURRENT_STATUS,TASK_QUEUE}.md`.
 
 **Dokumen baru:** `docs/V5_RESEARCH.md`, `docs/V5_PLAN.md`, `docs/V5_SECURITY_AUDIT.md`.
 
-## 4. Verifikasi final
+##### 4. Verifikasi final
 
 ```
 pytest          111 passed
@@ -363,9 +362,7 @@ The honesty fix is only half-applied; the DATA-01 numbers are still presented as
 | 2026-12-05T06:16:03 | proof | pass |
 | 2026-12-05T06:16:03 | moved | testing → review test passed |
 | 2026-12-05T06:18:04 | verify-started | attempt 1 · pi/opencode-go/deepseek-v4.1-flash · run run:thread:mcp%3A471774d5-dad4-42ba-a0ac-6d54cc757b7c:ordinal:1 |
-| 2026-12-05T06:24:07 | verify-accept | ## Review axes
-- **Skills used:** `code-review` (two-axis). Sub-agents deliberately skipped (model lock); the review ran in this thread.
-- **Spec source:** the ticket itself + the three new docs (`doc |
+| 2026-12-05T06:24:07 | verify-accept | ## Review axes / - **Skills used:** `code-review` (two-axis). Sub-agents deliberately skipped (model lock); the review ran in this thread. / - **Spec source:** the ticket itself + the three new docs (`doc |
 | 2026-12-05T06:24:10 | pr-body | /home/kelanach/.local/state/t3-workflow/reports/T-0002.pr.md |
 | 2026-12-05T06:24:10 | branch | ticket/t-0002-v5-features-research |
 | 2026-12-05T06:24:10 | moved | review → done release: pushed ticket/t-0002-v5-features-research to origin |
@@ -379,6 +376,11 @@ The honesty fix is only half-applied; the DATA-01 numbers are still presented as
 | 2026-12-06T01:25:51 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
 | 2026-12-06T01:27:13 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
 | 2026-12-06T01:34:15 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T01:46:49 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T02:19:20 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T02:20:20 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T02:21:47 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T02:23:12 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
 
 ## Links
 
