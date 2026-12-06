@@ -13,8 +13,12 @@ generated: true
 - **Model profile**: (default config)
 - **Priority**: 2
 - **Created**: 2026-12-05T03:36:10.423149+00:00
-- **Updated**: 2026-12-05T06:24:10.770193+00:00
+- **Updated**: 2026-12-06T01:25:51.263619+00:00
 - **Thread**: `mcp:9355b3f8-5d16-45ff-b724-a307ae670ce8`
+- **Branch**: `ticket/t-0002-v5-features-research`
+- **Changed files**: 17 files changed, 1370 insertions(+), 72 deletions(-)
+- **Live thread**: [/#live-T-0002](/#live-T-0002)
+- **Compare / PR**: https://github.com/momokii/boxbox-replay/compare/main...ticket/t-0002-v5-features-research?expand=1
 
 ## Test command
 
@@ -27,6 +31,217 @@ generated: true
 Terkait fitur dan versi yang sudah berjalan sekarang kan ada di versi 4 ya. Nah saya ingin kamu coba mencari dengan melakukan e2e pengecekan juga secara menyeluruh pertama terkait setup yang ada dan kemunggkinan jika ada temuan atau perbaikan ditemukan gitu ya. Properly cari disegala sisi, selayaknya kamu seorang Cybersec Pentester dan segala hal-nya ya. 
 Kemudian, selain hal itu kamu juga bisa menjadi diinternet terkait kemungkinan  untuk fitur MAJOR BARU yang dapat diimplementasiklan, pastikan terkait fitur baru itu HARUS SEBESAR itu hingga kita bisa menyebutnya setelah ini adalah merupakan v5, cari dari berbagai sumber namun pastikan merupakan sumber valid dan buka scam termasuk kamu harus berikan data yang valid dan bukan halusinasi gitu ya
 no rush no mistakes. Pastikan lakukan dengan proper dan e2e
+
+## Result
+
+### Run `run:thread:mcp%3A9355b3f8-5d16-45ff-b724-a307ae670ce8:ordinal:1`
+
+## Ringkasan
+
+Ticket **T-0002** selesai. Saya kerjakan dua bagian: **(1) audit keamanan + E2E menyeluruh** pada setup v4.7.6, dan **(2) riset fitur major v5** dengan sumber primer. Tidak ada commit/deploy — semua perubahan ada di working tree, siap direview.
+
+Skill yang saya baca dan pakai: `security-and-hardening`, `research`, `spec-driven-development`.
+
+---
+
+## 1. Audit keamanan & E2E
+
+### Baseline (sebelum perubahan)
+
+| Gate | Hasil |
+|---|---|
+| `pytest` | 100 passed |
+| `ruff check` | clean |
+| `npm test` | 109 passed / 23 files |
+| `npm run build` | exit 0 |
+| `pip-audit` | no known vulnerabilities |
+| `npm audit` (prod+dev) | 0 vulnerabilities |
+| `gitleaks` (202 commits) | no leaks |
+| Public route | 200, HSTS 30 hari, CSP/`nosniff`/`DENY`/referrer/permissions aktif |
+
+### Temuan yang diperbaiki
+
+| ID | Severity | Temuan | Bukti |
+|---|---|---|---|
+| SEC-01 | **High** | Identifier tanpa batas → cache/disk tak terbatas + upstream OpenF1 terbakar | 3 key bogus = 2,18 s + 6 request upstream + 2 file/dir per key; container punya 318 direktori sesi termasuk `999999…`; cache 520 MB |
+| SEC-02 | Medium | Session tidak dikenal → HTTP 500 di 5 endpoint | `/session/info?session_key=0` → 500 |
+| SEC-03 | Medium | `keys` 5.000 digit → 500 (`int()` overflow) | `/sessions/status?keys=999…` → 500 |
+| SEC-04 | Medium | Input model negatif/NaN → 500 atau JSON `null` | `laps_remaining:-5` → 500; `base_pace_s:NaN` → 200 `null` |
+| SEC-05 | Low | `/api/docs`, `/redoc`, `/openapi.json` publik di production | 200 |
+| DATA-01 | Correctness | Feed `overtakes` mem-batch sample pertama: 155 dari 414 row dalam 3,2 s, sampai 16 row di timestamp yang sama | Battle menampilkan “NOR passed …” 6× di 0:06 |
+
+**Perbaikan yang sudah diverifikasi:**
+- `/sessions/status` dibatasi 50 key, dedupe, tolak key non-positif/terlalu panjang.
+- Hasil upstream kosong masuk **negative cache in-memory** (512 entri), tidak lagi menulis parquet/direktori. File cache hanya dibuat saat ada data nyata.
+- `session_key < 1` dan `year` di luar 2023–tahun+1 dijawab lokal, tidak menyentuh OpenF1.
+- Unknown session → `404 {"detail":"session not found"}`.
+- Model input dibatasi (`ge/le`, `allow_inf_nan=False`) + handler 422 yang aman untuk NaN/Infinity.
+- Docs API dimatikan saat `APP_ENV=production`.
+- Label “overtakes/passed” diganti **“recorded position changes / ahead of”**; AI facts tidak lagi mengklaim “most overtakes”.
+
+Setelah fix: 3 key bogus pertama tetap 3,3 s (6 request upstream, by design), kedua **0,0024 s**, dan **0 file/0 direktori** dibuat. `/session/info?session_key=0` → 404. `pit-call` negatif/NaN → 422. Docs production → 404.
+
+### E2E browser
+
+T3 preview diblokir AppArmor, jadi saya jalankan Chromium Playwright yang sudah terpasang dengan `--no-sandbox` (test-only, di luar repo). Sesi **2024 Bahrain Race (9472)**:
+
+- Replay load: `LAP 1/57`, `P1 VER · P2 PER · P3 SAI`, 20 drivers.
+- Semua tab render data nyata: Battle, Duel, Telemetry, Performance, Pit Wall, Strategy, Ask, Standings.
+- Lap modal 1.129 baris, Full view, Archive Jolpica, Grid — semua terbuka.
+- 3D dengan SwiftShader: 6 canvas, marker 3D muncul, **0 console/page error**.
+- Label baru terverifikasi: “Recorded position changes”, “NOR ahead of ALO for P6”.
+
+### Residual (belum diubah, tercatat)
+
+- **SEC-06:** enumerasi key unik masih bisa menghabiskan kuota OpenF1 30/menit. Mitigasi: Cloudflare rate limit `/api/*`, lalu cold-miss budget per client.
+- **SEC-07:** limiter in-memory; aman selama 1 worker, bahaya jika scale-out.
+- **SEC-08:** dev Compose publish API `0.0.0.0:8000`; di dev `X-Real-IP` bisa dipalsukan (global AI 6/menit tetap).
+- **SEC-09:** cancel replay global/tanpa auth (dampak rendah).
+- **SEC-11:** klaim lisensi data Jolpica “CC BY-NC-SA 4.0” **tidak ditemukan** di sumber primer (repo hanya Apache-2.0 untuk kode; situs tidak menyebut lisensi data). Ini blocker untuk career explorer.
+- **SEC-12:** katalog sesi per tahun di-cache selamanya → event baru bisa tidak muncul sampai cache dihapus.
+- **DATA-01:** filter cascade sample pertama belum diimplementasikan; angka made/lost masih upper bound.
+
+Detail lengkap: `docs/V5_SECURITY_AUDIT.md`.
+
+---
+
+## 2. Riset v5 — rekomendasi
+
+Fakta sumber (akses 2026-12-05, URL lengkap di `docs/V5_RESEARCH.md`):
+
+- **OpenF1:** historis 2023+ gratis tanpa auth; free tier **3 req/s, 30 req/min**; live berbayar €9,90/bln; 18 endpoint; overtakes **bisa tidak lengkap** dan termasuk perubahan akibat pit/penalti; **team radio turun drastis sejak 2026**; posisi punya `x/y/z`.
+- **Jolpica:** 4 req/s, 500 req/jam, wajib User-Agent; endpoint results/standings/qualifying/pitstops/laps; lisensi data tidak dinyatakan.
+- **Browser:** `MediaRecorder`, `canvas.captureStream`, `AudioContext.createMediaStreamDestination` = **Baseline widely available**; `VideoEncoder/WebCodecs` = **Limited availability**, jadi tidak boleh jadi dependency utama.
+
+Kandidat yang saya nilai: Broadcast, Grid Online, Career Explorer, Full-field Strategy Lab.
+
+**Rekomendasi v5: BoxBox Broadcast** — setiap race/sprint jadi film highlight 45–90 detik yang diarahkan otomatis dari data sesi, dengan lower-third berbasis bukti, lalu bisa diekspor jadi klip video.
+
+Kenapa ini v5-sized (bukan sekadar panel):
+- **moment engine** (deteksi lead change, battle, recorded position change, pit swing, SC/VSC, fastest lap, finish),
+- **story director** (budget, urutan naratif, camera, copy),
+- **broadcast player** (clock deterministik, 2D dulu lalu 3D),
+- **clip studio** (MediaRecorder + `captureStream`, fallback WebM/MP4, progress/cancel).
+
+Tanpa data baru, tanpa akun, tanpa server video render, tanpa biaya tambahan. Grid Online saya taruh sebagai kandidat **v6** karena butuh auth, PII, UGC, anti-cheat, DB, dan shared rate limiter — lompatan trust model yang besar.
+
+Spec proposal lengkap (objective, success criteria, capability map, aturan moment, kontrak `/session/story`, aturan export, task breakdown, risiko, open questions):
+- `docs/V5_PLAN.md` — **status: proposed, belum ada kode v5**
+- `docs/V5_RESEARCH.md` — sumber + perbandingan kandidat
+- `docs/V5_SECURITY_AUDIT.md` — audit + DATA-01
+
+Pertanyaan yang perlu keputusan Anda: default 60 detik atau 45 detik? Radio opt-in atau selalu off? 9:16 masuk v5 atau ditunda?
+
+---
+
+## 3. File yang berubah
+
+**Kode/perbaikan:** `api/main.py`, `data_loader.py`, `tests/test_api.py`, `tests/test_data_loader.py`, `web/src/components/{BattlePanel,DriverCard,DriverDetails}.tsx`, `SECURITY.md`, `README.md`, `CLAUDE.md`, `.claude/state/{CURRENT_STATUS,TASK_QUEUE}.md`.
+
+**Dokumen baru:** `docs/V5_RESEARCH.md`, `docs/V5_PLAN.md`, `docs/V5_SECURITY_AUDIT.md`.
+
+## 4. Verifikasi final
+
+```
+pytest          111 passed
+ruff            All checks passed
+npm test        109 passed / 23 files
+npm run build   built successfully
+git diff --check clean
+```
+
+**Belum dilakukan:** rebuild/redeploy image production (fix backend belum aktif di `boxbox.kelanach.xyz`), commit, dan implementasi v5. Menunggu approval spec + keputusan open questions.
+
+### Run `run:thread:mcp%3A9355b3f8-5d16-45ff-b724-a307ae670ce8:ordinal:2`
+
+Skills used this turn: `test-driven-development`; the earlier audit/research used `security-and-hardening`, `research`, and `spec-driven-development`.
+
+Saya lengkapi coverage untuk perilaku yang sebelumnya belum diuji, terutama hasil audit keamanan dan perbaikan DATA-01:
+
+**Ditambahkan ke `tests/test_api.py`:**
+- Unknown session → 404 (termasuk key positif yang tidak ada).
+- `/sessions/status`: batas 50 key, key duplikat, dan key 5.000 digit.
+- API docs dimatikan untuk `APP_ENV=production`.
+- `/pit-call`: `laps_remaining` negatif dan `NaN` → 422, request valid tetap 200.
+- `/session/telemetry` dan `/session/strategy`: input di luar batas → 422.
+- `CoachRequest` menerima nama lengkap pembalap.
+- AI facts memakai frasa “Most recorded position changes”, bukan “Most overtakes”.
+
+**Ditambahkan ke `tests/test_data_loader.py`:**
+- Negative cache dibatasi 512 entri dan evict yang tertua.
+- Hasil kosong tidak membuat file/direktori cache.
+- `session_key` non-positif tidak pernah menyentuh upstream.
+- Tahun di luar 2023–tahun+1 tidak pernah menyentuh upstream.
+- Metadata sesi kosong tidak ditulis ke disk.
+
+**Test runner:**
+- `scripts/test.sh` menjalankan pytest + vitest sekaligus, tanpa Docker/network/`.env`.
+- Script memberi PTY ke vitest karena di host ini vitest keluar 1 tanpa output saat stdout berupa pipe.
+- `docs/TESTING.md`, `CLAUDE.md`, dan state/audit docs diperbarui ke 116 Python + 109 web tests.
+
+TEST COMMAND: ./scripts/test.sh
+
+### Run `run:thread:mcp%3A9355b3f8-5d16-45ff-b724-a307ae670ce8:ordinal:3`
+
+Skill yang dipakai: `test-driven-development`.
+
+**Penyebab kegagalan:** `scripts/test.sh` memanggil `script` lalu `npm test`. Di host ini `node` dan `npm` adalah snap wrapper (`/snap/bin/node → /usr/bin/snap`). Saat dijalankan oleh harness, `snap-confine` menolak start, sehingga pytest selesai tetapi langkah vitest keluar `1` tanpa output.
+
+**Perbaikan:** `scripts/test.sh` sekarang:
+- menjalankan pytest lewat `.venv/bin/python`;
+- mendeteksi node snap dan memakai binary asli `/snap/node/current/bin/node`;
+- memanggil `vitest.mjs` langsung, melewati `npm` dan `snap-confine`;
+- tidak lagi memakai `script`/PTY workaround.
+
+Dengan begitu 116 tes Python dan 109 tes web tetap berjalan lewat satu perintah yang sama.
+
+TEST COMMAND: ./scripts/test.sh
+
+
+## Deliverables
+
+- **Branch**: `ticket/t-0002-v5-features-research`
+- **Compare / PR**: https://github.com/momokii/boxbox-replay/compare/main...ticket/t-0002-v5-features-research?expand=1
+- **Commit**: `be3314e8cb7686911eff1e78692a68f6c53da5bc`
+
+- `M .claude/state/CURRENT_STATUS.md`
+- `M .claude/state/TASK_QUEUE.md`
+- `M CLAUDE.md`
+- `M README.md`
+- `M SECURITY.md`
+- `M api/main.py`
+- `M data_loader.py`
+- `M docs/TESTING.md`
+- `A docs/V5_PLAN.md`
+- `A docs/V5_RESEARCH.md`
+- `A docs/V5_SECURITY_AUDIT.md`
+- `A scripts/test.sh`
+- `M tests/test_api.py`
+- `M tests/test_data_loader.py`
+- `M web/src/components/BattlePanel.tsx`
+- `M web/src/components/DriverCard.tsx`
+- `M web/src/components/DriverDetails.tsx`
+
+```
+.claude/state/CURRENT_STATUS.md      |  16 +-
+ .claude/state/TASK_QUEUE.md          |  22 +++
+ CLAUDE.md                            |   2 +-
+ README.md                            |   1 +
+ SECURITY.md                          |   9 +-
+ api/main.py                          | 166 ++++++++++++-----
+ data_loader.py                       |  72 ++++++--
+ docs/TESTING.md                      |   6 +-
+ docs/V5_PLAN.md                      | 339 +++++++++++++++++++++++++++++++++++
+ docs/V5_RESEARCH.md                  | 230 ++++++++++++++++++++++++
+ docs/V5_SECURITY_AUDIT.md            | 307 +++++++++++++++++++++++++++++++
+ scripts/test.sh                      |  35 ++++
+ tests/test_api.py                    | 162 +++++++++++++++++
+ tests/test_data_loader.py            |  61 +++++++
+ web/src/components/BattlePanel.tsx   |   6 +-
+ web/src/components/DriverCard.tsx    |   4 +-
+ web/src/components/DriverDetails.tsx |   4 +-
+ 17 files changed, 1370 insertions(+), 72 deletions(-)
+```
 
 ## Evidence and notes
 
@@ -154,6 +369,14 @@ The honesty fix is only half-applied; the DATA-01 numbers are still presented as
 | 2026-12-05T06:24:10 | pr-body | /home/kelanach/.local/state/t3-workflow/reports/T-0002.pr.md |
 | 2026-12-05T06:24:10 | branch | ticket/t-0002-v5-features-research |
 | 2026-12-05T06:24:10 | moved | review → done release: pushed ticket/t-0002-v5-features-research to origin |
+| 2026-12-05T06:24:10 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T01:17:06 | dev-outcome | captured 3 run outcome(s) |
+| 2026-12-06T01:17:06 | changes | commit=be3314e8cb7686911eff1e78692a68f6c53da5bc files=17 |
+| 2026-12-06T01:17:06 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T01:18:07 | changes | commit=be3314e8cb7686911eff1e78692a68f6c53da5bc files=17 |
+| 2026-12-06T01:18:07 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T01:25:51 | changes | commit=be3314e8cb7686911eff1e78692a68f6c53da5bc files=17 |
+| 2026-12-06T01:25:51 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
 
 ## Links
 

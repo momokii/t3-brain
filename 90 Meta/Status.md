@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-06 08:15 WIB by `tools/watch.py`.
+Updated 2026-12-06 08:30 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,16 +23,18 @@ Updated 2026-12-06 08:15 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 350 |
+| `completed` | 352 |
 | `failed` | 25 |
 | `interrupted` | 4 |
-| `running` | 2 |
+| `running` | 4 |
 | `unknown` | 37 |
 
 Running now:
 
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — [Main] t3-workflow (t3-workflow)
 - [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — ARTEX lab — isolated first run (artex-lab)
+- [[2026-12-06 Scoped Spec — report fixes (d1498b57)]] — Scoped Spec — report fixes (t3-workflow)
+- [[2026-12-06 Scoped Standards — report fixes (58e3c262)]] — Scoped Standards — report fixes (t3-workflow)
 
 ## Tickets
 
@@ -46,12 +48,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 46 |
+| Pi | 51 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 16 · unchanged 309 · pruned 0
+- written 17 · unchanged 308 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

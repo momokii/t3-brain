@@ -52,8 +52,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-20 Snapshot visibility spec review (1f976833)]] — `completed`
 - [[2026-11-20 Snapshot visibility standards review (923885f0)]] — `completed`
 - [[2026-11-20 Insert-only snapshot collection contract (34508a75)]] — `completed`
-- [[2026-11-19 QRadar visibility factual review (edd5b5b9)]] — `completed`
-- [[2026-11-19 QRadar enrichment and semantics research (4f4288b6)]] — `completed`
 
 ## Tickets
 
