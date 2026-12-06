@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-06T02:00:17.986Z"
+updated: "2026-12-06T02:14:40.166Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -1012,6 +1012,119 @@ Saya mulai dari yang bisa dibuktikan lokal, dan mendelegasikan verifikasi proven
 ### 2026-12-06 01:59 · assistant
 
 Sekarang retention (dry-run default) dan runner headless yang menjawab "CLI + report":
+
+### 2026-12-06 02:00 · assistant
+
+Sekarang siklus E2E penuh dari keadaan mati. Saya jalankan bertahap dengan bukti tiap langkah.
+
+### 2026-12-06 02:01 · assistant
+
+Bug nyata ketemu oleh E2E: runner headless memakai URL profil default. Saya perbaiki dulu, bukan sekadar menambah flag.
+
+### 2026-12-06 02:04 · assistant
+
+Ketemu akar masalahnya: `getent` di host tidak bisa me-resolve `juice-shop`, jadi baris CIDR tidak pernah ditambahkan → proxy egress menolak target privat. Saya perbaiki resolusi + tambah diagnosa.
+
+### 2026-12-06 02:09 · assistant
+
+Export saya pakai `scope=all` — itu mengabaikan filter task. Saya cek dan perbaiki.
+
+### 2026-12-06 02:10 · user
+
+Delegated task node:delegated-task:command%3Amcp%3A18bb9344-6c8c-45b6-8878-263e93bdadfa%3Adelegate-task%3A5fec7208-ef7e-4f2d-8b00-a8e792b0e7c5 (Riset provenance + efektivitas ARTEX v0.7.1) [completed]:
+Riset selesai. File: `/home/kelanach/cybersec/research/artex-provenance-dan-efektivitas-2026-12-05.md` (220 baris, gaya sama dengan `artex-2026-12-03.md`).
+
+**Temuan kunci**
+
+1. **Proper, tapi bukan GitHub fork.** Root commit `0ef8561` (26 Jul 2026, Autumn-27) masih ada dan satu-satunya root; 2.196 commit (BaaRai 1.246, Autumn-27+Autumn 381). Repo dibuat `2026-10-08T21:14:39Z` — hari yang sama upstream tutup — `fork:false`, tanpa parent, tag tertua v0.4.0. Jadi riwayatnya asli tapi di-push ulang, bukan kelanjutan repo Autumn-27.
+2. **v0.7.1 terverifikasi**: tag → `6479ed7`, GitHub `verified: true (valid)`, 7 asset (5 binary + SBOM CycloneDX 717 KB + SHA256SUMS), semua ber-`digest: sha256:…`. `main` sudah **411 commit di depan tag** — jangan pakai main.
+3. **Red flags: bersih pada level grep.** "Telemetry" = baris context di Postgres lokal (`llmrec/context_telemetry.go:21-26`), bukan phone-home; tidak ada `artex.lol`/`artex.sh` di kode; kredensial hanya sintetis di test. Dua catatan: `go.mod:83` me-replace `Autumn-27/norma` → `BaaRai/Norma` (maintainer kontrol dua sisi), dan `install.sh:112` `curl get.docker.com | sh` (unpinned). "Killswitch" ternyata child subreaper, bukan remote kill.
+4. **Efektivitas: capability ada, angka tidak.** Harness 8 entri GT + judge independen + Wilson CI + gate POE≥L3/kutipan verbatim/retest (`server/finding_verification.go:24-31,140`). Tapi **nol skor dipublikasikan**: tidak ada `BENCHMARKS.md`/`results.json`, dan **#271 masih OPEN** (rencana disetujui 16 Nov, belum ada hasil). #619 (closed) justru menemukan bug skor `bench-v1` → naik `bench-v2`.
+5. **Q3:** v0.7.x hanya di BaaRai. RuoJi6 v0.3.35 (aktif, klaim "original developer" tak terverifikasi), jiwoochris v0.3.15 (stagnan sejak Nov), Strix v1.8.0 (30 Nov, Apache-2.0, 79k stars) sebagai pembanding resmi.
+
+**Koreksi penting atas brief:** checkout `~/cybersec/artex-lab/artex` adalah **shallow clone depth=1** (`.git/shallow`), jadi `git log --format='%an' | sort | uniq -c` di sana hanya menghasilkan **1 commit** — itu artefak clone, bukan bukti repo kosong. Saya memverifikasi riwayat lewat clone bare `--filter=blob:none` di `/tmp` (sudah dihapus).
+
+**Tidak dilakukan:** `.env` tidak dibaca/ditulis, tidak ada docker/API key/commit; `git status` checkout tetap bersih di `6479ed70`. Skill: `research` (dibaca, output sudah sesuai kontraknya: sumber primer + sitasi per klaim + file tunggal di direktori notes yang ada).
+
+### 2026-12-06 02:11 · assistant
+
+Riset selesai. Klaim provenance-nya saya verifikasi sendiri dulu.
+
+### 2026-12-06 02:13 · assistant
+
+Ada task tak terduga yang jalan (`artex-worker-4`). Saya periksa sebelum hal lain.
+
+### 2026-12-06 02:13 · assistant
+
+**Berhenti dulu.** Ada task 4 yang menyerang board T3 di IP tailnet, scope-nya ditambahkan agent (`approved_by_operator=f`), dan sudah membakar 995k token. Saya hentikan sekarang.
+
+### 2026-12-06 02:14 · assistant
+
+## ⚠️ Duluan: ada task tak terduga yang menyerang board T3 — sudah saya hentikan
+
+Ini bukan bagian dari pekerjaan saya, dan saya menemukannya saat cek akhir:
+
+| Fakta | Bukti |
+|---|---|
+| Task **#4**, deskripsi `T3 Dashboard Ticket`, dibuat `2026-12-06 02:00:47Z` | `select id,status,descr,created_at from tasks` |
+| Goal-nya: *"Mencari Titik Vuln dari T3 Dashboard Ticketing … boardnya ada di http://100.124.184.116:8787/#board"* | kolom `goal` |
+| Scope ditambahkan **agent**, bukan operator: `ip 100.124.184.116/32` + `cidr 100.124.184.116/32`, `approved_by_operator = f` | tabel `task_scope` |
+| Sudah membakar **995.317 token** (40 turn) | log `[budget] task 4 restored 995317 tokens / 40 turns` |
+| **Sandbox menahan semuanya**: 5 percobaan ke `100.124.184.116:8787`, **5 deny, 0 allow** | `egress-audit/4/egress.jsonl` |
+| Status sekarang | `paused` (saya pause, **tidak** saya hapus) |
+
+Jadi kontrolnya bekerja sesuai desain: scope yang ditambahkan agent bersifat *coverage-only*, jadi proxy per-task menolak, dan **tidak ada satu pun request yang sampai ke board-mu**. Tapi task itu tetap menghabiskan ~995k token untuk request yang semuanya ditolak.
+
+**Dua pertanyaan untukmu:** (1) apakah kamu yang membuat task 4 lewat UI? (2) mau saya **hapus** task itu (destruktif, jadi saya tidak lakukan tanpa izin) atau biarkan paused?
+
+---
+
+## 1. Apakah ini ARTEX yang "proper"?
+
+**Ya — asli, bukan tiruan, dan terbukti bisa menemukan sesuatu.** Tapi dengan tiga catatan yang harus kamu tahu.
+
+### Provenance (yang saya verifikasi sendiri)
+
+| Cek | Hasil |
+|---|---|
+| Root commit | `0ef8561` (2026-07-26, Autumn-27) masih ada — riwayat asli, bukan repo baru |
+| Tag → commit | `v0.7.1` annotated `3fc31cc8…` → commit `6479ed70…` = **HEAD checkout kita** |
+| Release | 2026-12-01, 7 asset, semua ber-`digest: sha256:…` (5 binary + SBOM CycloneDX 717 KB + `SHA256SUMS`) |
+| `main` | **411 commit di depan tag** → memakai `main` berarti keluar dari pin. Kita benar: di tag |
+| Working tree | `git status --porcelain` → **0** baris |
+
+### Tiga catatan yang tidak menyenangkan
+
+1. **Repo ini di-push ulang, bukan GitHub fork.** `fork: false`, tanpa parent, dan repo dibuat **2026-10-08** — hari yang sama upstream asli ditutup. Riwayatnya asli, tapi bukan kelanjutan objek repo Autumn-27.
+2. **`go.mod:83`**: `replace github.com/Autumn-27/norma => github.com/BaaRai/Norma v0.4.13`. Satu pihak mengontrol ARTEX **dan** SDK agent yang menjalankannya. Ini titik kepercayaan tunggal.
+3. **`install.sh:112`** memakai `curl -fsSL https://get.docker.com | sh` tanpa pin. Lab ini tidak memakainya (langsung compose).
+
+### Efektivitas: bukan klaim, sudah dibuktikan di lab ini
+
+Tidak ada skor benchmark yang dipublikasikan (issue #271 masih OPEN), jadi saya tidak bisa mengutip angka. **Yang bisa saya tunjukkan adalah hasil nyata**, dan tiga di antaranya saya reproduksi sendiri di luar ARTEX:
+
+| Temuan task 6 | Verifikasi independen saya |
+|---|---|
+| UNION SQLi `/rest/products/search?q=` | `rows=24`, `admin@juice-sh.op`, hash `0192023a…` |
+| SQLi `/rest/user/login` → bypass admin | `POST` → **token admin@juice-sh.op** |
+| Directory listing `/ftp/` (KeePass DB) | `http=200`, `acquisitions.md`, `coupons_2013.md.bak`, `quarantine` |
+| JWT `alg=none`/HS256-pubkey, null-byte bypass, verbose errors | belum saya reproduksi; ada bukti request/response |
+
+Artinya: **bukan mainan**, tapi juga **bukan alat yang sudah diaudit**. Perlakukan sebagai pihak ketiga yang harus dipin dan diisolasi — persis seperti yang sudah dilakukan lab ini.
+
+## 2. E2E: apa yang dijalankan dan hasilnya
+
+| Langkah | Hasil |
+|---|---|
+| `down.sh` | `Verified: no lab containers left.` |
+| `verify.sh` (stack mati) | exit 0 |
+| `bootstrap.sh` | idempotent, `.env` md5 tidak berubah |
+| `up.sh` | 3 container, **semua `(healthy)`** |
+| `api-setup.sh` | idempotent (`update`, bukan `create`), LLM test `ok:True` |
+| `target.sh` | juice-shop jalan, `http=200`, tanpa port host |
+| `artex-run.sh` (headless) | **task 6 → 6 finding**,
+
+… (dipotong, 7968 karakter)
 
 
 ## Links

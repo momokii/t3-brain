@@ -3,7 +3,7 @@
   "ticketsSource": "/home/kelanach/.local/state/t3-workflow/tickets.sqlite",
   "reportsSource": "/home/kelanach/.local/state/t3-workflow/reports",
   "counts": {
-    "projects": 13,
+    "projects": 14,
     "threads": 300,
     "tickets": 2,
     "reports": 11
@@ -14,5 +14,5 @@
   ],
   "pruned": 0,
   "archived": 0,
-  "syncedAt": "2026-12-05T06:45:27.029135+00:00"
+  "syncedAt": "2026-12-06T02:15:26.291574+00:00"
 }

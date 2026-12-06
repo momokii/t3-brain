@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A18bb9344-6c8c-45b6-8878-263e93bdadfa%3Adelegate-task%3A5fec7208-ef7e-4f2d-8b00-a8e792b0e7c5"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-06T01:57:21.876Z"
-updated: "2026-12-06T01:59:52.963Z"
+updated: "2026-12-06T02:10:43.308Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Riset provenance + efektivitas ARTEX v0.7.1
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -88,6 +88,42 @@ Key: module path still `github.com/Autumn-27/artex`, with a `replace` to maintai
 ### 2026-12-06 01:59 · assistant
 
 HEAD commit is a "darwin-build-killswitch" fix — worth inspecting, plus filesystem/credential access patterns.
+
+### 2026-12-06 02:03 · assistant
+
+All facts gathered. Verifying timestamp and writing the report.
+
+### 2026-12-06 02:04 · assistant
+
+324 lines — over the 220 limit. Rewriting tighter.
+
+### 2026-12-06 02:05 · assistant
+
+Still 268. Compressing further.
+
+### 2026-12-06 02:09 · assistant
+
+219 lines — within limit. Final read-through for correctness.
+
+### 2026-12-06 02:10 · assistant
+
+Let me check the `research` skill I should have loaded, to confirm the output meets its contract.
+
+### 2026-12-06 02:10 · assistant
+
+Riset selesai. File: `/home/kelanach/cybersec/research/artex-provenance-dan-efektivitas-2026-12-05.md` (220 baris, gaya sama dengan `artex-2026-12-03.md`).
+
+**Temuan kunci**
+
+1. **Proper, tapi bukan GitHub fork.** Root commit `0ef8561` (26 Jul 2026, Autumn-27) masih ada dan satu-satunya root; 2.196 commit (BaaRai 1.246, Autumn-27+Autumn 381). Repo dibuat `2026-10-08T21:14:39Z` — hari yang sama upstream tutup — `fork:false`, tanpa parent, tag tertua v0.4.0. Jadi riwayatnya asli tapi di-push ulang, bukan kelanjutan repo Autumn-27.
+2. **v0.7.1 terverifikasi**: tag → `6479ed7`, GitHub `verified: true (valid)`, 7 asset (5 binary + SBOM CycloneDX 717 KB + SHA256SUMS), semua ber-`digest: sha256:…`. `main` sudah **411 commit di depan tag** — jangan pakai main.
+3. **Red flags: bersih pada level grep.** "Telemetry" = baris context di Postgres lokal (`llmrec/context_telemetry.go:21-26`), bukan phone-home; tidak ada `artex.lol`/`artex.sh` di kode; kredensial hanya sintetis di test. Dua catatan: `go.mod:83` me-replace `Autumn-27/norma` → `BaaRai/Norma` (maintainer kontrol dua sisi), dan `install.sh:112` `curl get.docker.com | sh` (unpinned). "Killswitch" ternyata child subreaper, bukan remote kill.
+4. **Efektivitas: capability ada, angka tidak.** Harness 8 entri GT + judge independen + Wilson CI + gate POE≥L3/kutipan verbatim/retest (`server/finding_verification.go:24-31,140`). Tapi **nol skor dipublikasikan**: tidak ada `BENCHMARKS.md`/`results.json`, dan **#271 masih OPEN** (rencana disetujui 16 Nov, belum ada hasil). #619 (closed) justru menemukan bug skor `bench-v1` → naik `bench-v2`.
+5. **Q3:** v0.7.x hanya di BaaRai. RuoJi6 v0.3.35 (aktif, klaim "original developer" tak terverifikasi), jiwoochris v0.3.15 (stagnan sejak Nov), Strix v1.8.0 (30 Nov, Apache-2.0, 79k stars) sebagai pembanding resmi.
+
+**Koreksi penting atas brief:** checkout `~/cybersec/artex-lab/artex` adalah **shallow clone depth=1** (`.git/shallow`), jadi `git log --format='%an' | sort | uniq -c` di sana hanya menghasilkan **1 commit** — itu artefak clone, bukan bukti repo kosong. Saya memverifikasi riwayat lewat clone bare `--filter=blob:none` di `/tmp` (sudah dihapus).
+
+**Tidak dilakukan:** `.env` tidak dibaca/ditulis, tidak ada docker/API key/commit; `git status` checkout tetap bersih di `6479ed70`. Skill: `research` (dibaca, output sudah sesuai kontraknya: sumber primer + sitasi per klaim + file tunggal di direktori notes yang ada).
 
 
 ## Links
