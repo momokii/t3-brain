@@ -13,6 +13,8 @@ Workspace: `/home/kelanach/cybersec/artex-lab`
 ## Threads
 
 - [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `running`
+- [[2026-12-06 Review spec — kecocokan dengan HANDOFF README (35be8651)]] — `completed`
+- [[2026-12-06 Review standards — skrip lab ARTEX (ba28e5ff)]] — `completed`
 - [[2026-12-05 Riset DeepSeek V4.1 Flash untuk ARTEX (af8629c7)]] — `completed`
 
 ## Tickets
