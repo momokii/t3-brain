@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-06T02:30:51.481Z"
+updated: "2026-12-06T02:38:04.673Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -1284,6 +1284,66 @@ Sumber primer dibaca: `OPS.md`, `SANDBOX.md`, `local-systemd-deployment.md`, `RE
 ### 2026-12-06 02:30 · assistant
 
 Sekarang blocker P0: guard scope di `artex-run.sh`.
+
+### 2026-12-06 02:37 · assistant
+
+Verifikasi menemukan hal yang benar: 3 snapshot lama **tidak bisa dipulihkan** (dibuat sebelum `.env` ikut di-backup). Saya pisahkan, bukan hapus.
+
+### 2026-12-06 02:37 · assistant
+
+## Jawaban: ya — dan sekarang klaimnya bisa dipertanggungjawabkan, karena review menemukan 4 cacat serius yang sudah saya perbaiki
+
+Tanpa putaran review ini, jawaban "siap" saya akan salah. Yang ditemukan bukan hal kosmetik.
+
+## Standards (sumbu 1)
+
+| Temuan | Status |
+|---|---|
+| `backup.sh --keep 0` menghapus snapshot yang baru dibuat **lalu mencetak "Backup ok"** | **diperbaiki** — `--keep >= 1` wajib, pruning butuh `--prune`; uji: `FAIL: --keep must be at least 1` |
+| `prune.sh --apply` menghapus `data/traffic/_ca`, `_index`, `_blobs` (satu store: CA MITM + index + blob) | **diperbaiki** — traffic tidak pernah dipangkas skrip; hanya `egress-audit/<task>/`; output menyebut alasannya |
+| `ui_url` menelan kegagalan → `UI="http://:8790"`, skrip lanjut | **diperbaiki** — `require_env` mengembalikan non-zero, `ui_url` meneruskan; uji tanpa env → exit 1 |
+| `--verify-only` salah diagnosa saat postgres mati | **diperbaiki** — checksum+arsip selalu, `pg_restore -l` di-skip dengan catatan |
+| `tar --exclude=./data/exec-home` tidak cocok nama member | **diperbaiki** — `--exclude=data/exec-home`; uji: `exec-home entries: 0` |
+| `docker compose` mentah di `target.sh`/`backup.sh`/`prune.sh` (melanggar "one definition") | **diperbaiki** — semua lewat `dc` |
+| `down.sh` `wc -l` tanpa stderr saat daemon mati | **diperbaiki** — cek `docker info` dulu, gagal dengan pesan |
+| Healthcheck hanya liveness (tanpa DB/runner) | **dibiarkan** — judgement call; menambah `depends_on: service_healthy` ke overlay bisa memperlambat start. Dicatat di READINESS |
+| `container_name` global, `down.sh` reap daemon-global | **dibiarkan** — hanya relevan bila ada instance ARTEX kedua di host ini |
+
+## Spec (sumbu 2)
+
+| Temuan | Status |
+|---|---|
+| **BLOCKER: `artex-run.sh` auto-approve target apa pun** — `--target http://100.124.184.116:8790` akan jadi `approved_by_operator=true`, persis jalur yang tadi ditahan sandbox | **diperbaiki** — allowlist `juice-shop` + guard alamat yang tidak bisa di-override. Uji: `--allow-host 100.124.184.116` tetap → `FAIL: refusing to approve … (Tailscale/CGNAT)` |
+| `--cidr` menerima `/16` padahal README bilang `/32` | **diperbaiki** — `/32` wajib, divalidasi |
+| JWT di argv curl (bisa dibaca `ps`) | **diperbaiki** — `curl -K` dengan file 600 |
+| `artex/.env` tidak ikut backup → **dump tak bisa dipulihkan** | **diperbaiki** — `env.backup` (600) + diverifikasi; 3 snapshot lama dipindah ke `backups/incomplete/` |
+| `api-setup.sh` menghardcode provider/model (melanggar langkah 3 HANDOFF) | **diperbaiki** — dibaca dari `ARTEX_LLM_PROVIDER/MODEL/BASE_URL` |
+| `verify.sh` tidak cek tree bersih, mode `.lab-jwt`, port service lain | **diperbaiki** — ketiganya ditambahkan (`verify: no-other-service-publishes`) |
+| HANDOFF vs README soal Tailnet masih bertentangan | **diperbaiki** — aturan keras sekarang merujuk ke bagian Deviasi |
+
+## Bukti verifikasi sekarang (dijalankan ulang semuanya)
+
+```
+shellcheck (11 skrip)          exit=0
+bash -n + py_compile           ok
+guard negatif --target tailnet exit=1  (FAIL: scope must not go outside the lab target)
+verify.sh (tailnet)            runtime ui=100.124.184.116:8790 wildcard-bind=no
+                               source=6479ed7 env=600 sandbox=required compose=valid
+verify: no-other-service-publishes
+backup --verify-only           ok 20261206-023045Z (checksums + archives + pg_restore -l)
+prune dry-run                  traffic: never pruned here; egress-audit: 0; tasks: never
+health                         artex / postgres / runner → semua (healthy)
+UI                             http=200
+regresi E2E penuh              task 7 → 5 finding · Egress: allow=73 · report 16K · exit 0
+laporan task 7                 tepat 5 berkas .md (satu per finding)
+restore nyata                 70 tabel · 10 findings · 6 tasks · 0 ERROR
+```
+
+## Apakah ARTEX-nya proper?
+
+**Ya**, dan inilah dasarnya: root commit asli Autumn-27 (`0ef8561`), tag `v0.7.1` → `6479ed70…` = HEAD kita, release 2026-12-01 dengan `SHA256SU
+
+… (dipotong, 5455 karakter)
 
 
 ## Links

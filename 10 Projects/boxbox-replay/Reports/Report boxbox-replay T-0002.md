@@ -13,7 +13,7 @@ generated: true
 - **Model profile**: (default config)
 - **Priority**: 2
 - **Created**: 2026-12-05T03:36:10.423149+00:00
-- **Updated**: 2026-12-06T02:23:12.683815+00:00
+- **Updated**: 2026-12-06T02:38:38.378557+00:00
 - **Thread**: `mcp:9355b3f8-5d16-45ff-b724-a307ae670ce8`
 - **Branch**: `ticket/t-0002-v5-features-research`
 - **Changed files**: 17 files changed, 1370 insertions(+), 72 deletions(-)
@@ -33,7 +33,7 @@ no rush no mistakes. Pastikan lakukan dengan proper dan e2e
 
 ## Result
 
-### Run `run:thread:mcp%3A9355b3f8-5d16-45ff-b724-a307ae670ce8:ordinal:1`
+### Run 1
 
 ##### Ringkasan
 
@@ -151,7 +151,7 @@ git diff --check clean
 
 **Belum dilakukan:** rebuild/redeploy image production (fix backend belum aktif di `boxbox.kelanach.xyz`), commit, dan implementasi v5. Menunggu approval spec + keputusan open questions.
 
-### Run `run:thread:mcp%3A9355b3f8-5d16-45ff-b724-a307ae670ce8:ordinal:2`
+### Run 2
 
 Skills used this turn: `test-driven-development`; the earlier audit/research used `security-and-hardening`, `research`, and `spec-driven-development`.
 
@@ -180,7 +180,7 @@ Saya lengkapi coverage untuk perilaku yang sebelumnya belum diuji, terutama hasi
 
 TEST COMMAND: ./scripts/test.sh
 
-### Run `run:thread:mcp%3A9355b3f8-5d16-45ff-b724-a307ae670ce8:ordinal:3`
+### Run 3
 
 Skill yang dipakai: `test-driven-development`.
 
@@ -381,6 +381,9 @@ The honesty fix is only half-applied; the DATA-01 numbers are still presented as
 | 2026-12-06T02:20:20 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
 | 2026-12-06T02:21:47 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
 | 2026-12-06T02:23:12 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T02:30:42 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T02:32:03 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
+| 2026-12-06T02:38:38 | report | /home/kelanach/.local/state/t3-workflow/reports/T-0002.md |
 
 ## Links
 
