@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-29 Backlink attachment UX research (a4e21330)]] — `completed`
 - [[2026-11-29 Spec review graph note ticket workflow (6faf232e)]] — `completed`
 - [[2026-11-29 Standards review graph note ticket workflow (e05b6dea)]] — `completed`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
@@ -114,7 +115,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-29 Final Spec review UI attachments setup (784ab477)]] — `completed`
 - [[2026-11-29 Standards review backlinks attachments setup (d42563cc)]] — `completed`
 - [[2026-11-29 Spec review backlinks attachments setup (790c487b)]] — `completed`
-- [[2026-11-29 Backlink attachment UX research (a4e21330)]] — `completed`
 
 ## Tickets
 
