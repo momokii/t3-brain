@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-07T14:58:34.914Z"
+updated: "2026-12-07T15:11:13.938Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -1525,6 +1525,86 @@ $verification-before-completion
 ### 2026-12-07 14:58 · assistant
 
 Ini target milikmu, jadi saya kerjakan — tapi dengan pembatas yang eksplisit, karena agent ini tidak punya mode read-only.
+
+### 2026-12-07 15:03 · assistant
+
+Dua hal: satu bug di flag baru saya, dan satu task nyasar yang harus segera dihentikan.
+
+### 2026-12-07 15:04 · assistant
+
+Scope task nyasar sudah dicabut. Sekarang task yang kamu minta.
+
+### 2026-12-07 15:08 · assistant
+
+Agent-nya jelas bekerja: 88 request, dan ia mencatat data tiket tanpa autentikasi. Saya cek apa yang benar-benar dikirim, lalu verifikasi temuannya sendiri.
+
+### 2026-12-07 15:09 · assistant
+
+**Temuan penting dan tidak menyenangkan:** agent mengirim POST dan membuat tiket. Saya buktikan dulu.
+
+### 2026-12-07 15:11 · assistant
+
+## Yang saya jalankan
+
+Task **id=9**, nama *"T3 Board - owner-authorized read-only assessment"*, target `http://100.124.184.116:8787`, model `deepseek-v4.1-flash`, timeout 900s, goal read-only (tanpa POST/PUT/DELETE, ≤2 req/s, area: info disclosure, header, error verbose, traversal statik, IDOR, XSS reflected).
+
+## Hasil: 0 finding — dan itu jawaban yang benar
+
+Agent **bekerja**: 88 request diizinkan (`allow=88, deny=0`), 6 worker, 4 intent (2 `done`, 2 `exhausted`), **180 file bukti mentah** tersimpan. Yang diprobe:
+
+| Intent yang selesai | Isi |
+|---|---|
+| baseline header | GET `/`, `/guide`, `/static/brain.js`, 404/405, cek header keamanan yang absen |
+| matriks traversal | `/static/*` dengan `--path-as-is`, `%2e%2e`, `%2e%2e%5c`, **plus positive control** (`/static/brain.js` → 200) |
+| matrix ID/format | `/api/tickets/abc`, bigint, `-1`, `1.5`, `?format=bogus&sort=%00`, `OPTIONS /`, `/api/fs`, `/api/brain/note?path=%00`, `GET /api/tickets/1/delete` |
+| info disclosure | `.env`, `config.py`, source map, backup |
+
+Dan saya verifikasi sendiri bahwa **memang tidak ada yang bisa dilaporkan**:
+
+```
+/static/../server.py      -> 404   /static/%2e%2e/server.py -> 404
+/static/..%2fserver.py    -> 404   /.env -> 404   /config.py -> 404
+/api/tickets/T-0001       -> 404   /api/ticket/T-0001 -> 404
+header: CSP, X-Frame-Options DENY, X-Content-Type-Options nosniff, Cache-Control no-store
+```
+
+Jadi run ini bukan contoh "model lemah". Ia memetakan permukaan serangan secara sistematis lalu berhenti karena **budget habis** (`remaining: tokens 0 of 1500000`) ditambah deadline — bukan karena salah menilai.
+
+Satu hal yang **tidak** dilaporkan ARTEX tapi nyata: board ini **tanpa autentikasi sama sekali** (`server.py` hanya punya `do_GET`/`do_POST`, tanpa pengecekan auth), jadi setiap perangkat tailnet bisa membaca **dan menulis** tiket. Agent mencatatnya sebagai *fact* ("unauthenticated ticket data is returned") tapi tidak menaikkannya jadi finding — bisa dibela (tanpa auth, tidak ada kontrol yang bisa dilewati), tapi sebagai manusia itu justru temuan paling penting. Itu batas penilaian produk, bukan bug alat.
+
+## Insiden yang harus saya laporkan
+
+**Tiket baru `T-0007` berjudul "probe" dibuat `2026-12-07T15:06:46Z`** — di dalam jendela run task 9, padahal goal melarang POST.
+
+| Yang bisa saya buktikan | Yang tidak bisa |
+|---|---|
+| Semua skrip probe agent (`probe.sh`, `probe2.sh`, `fetch*.sh`, `probe_disc.sh`) **GET-only**; tidak ada `-X POST/PUT/DELETE` di 180 file bukti | Siapa yang POST. Board **tidak mencatat request** (`/tmp/brain-ui.log` basi sejak 28 Nov), dan ARTEX tidak melog metode |
+| Tidak ada aktivitas browser/MCP di log ARTEX untuk task 9 | Apakah ada tool path agent yang tidak menyimpan bukti |
+| Saya tidak mengirim POST ke board (probe saya semua GET) | — |
+
+Kesimpulan jujur: **tidak teratribusi**. Bisa dari agent, bisa dari sesi lain di tailnet (board tanpa auth). Yang jelas: **worker sandbox bukan klien read-only**, dan prompt saja tidak menjaminnya. Mau saya hapus `T-0007`? Saya tidak menghapus data di board-mu tanpa izin.
+
+## Bug saya sendiri di putaran ini
+
+Flag baru `--allow-tailnet` awalnya membuat **semua** host non-blokir lolos allowlist. Uji negatif saya sendiri menangkapnya: task **8** sempat dibuat untuk `http://10.0.0.5:80`.
+
+- Task 8 sudah **dipause**.
+- Scope-nya (`subdomain`/`cidr`/`ip` 10.0.0.5, semuanya `approved_by_operator=t`) sudah **dicabut** lewat DELETE — sisa 0 baris.
+- Perbaikan: `--allow-tailnet` kini hanya meng-auto-approve host yang **persis** alamat `tailscale0` mesin ini. Diuji: `100.100.1.1` → ditolak, `10.0.0.5` → ditolak, `100.124.184.116` → lanjut dengan banner peringatan.
+
+```
+shellcheck (11 skrip)  exit=0
+bash -n artex-run.sh   ok
+verify.sh (tailnet)    ui=100.124.184.116:8790 wildcard-bind=no · exit 0
+```
+
+## Kalau mau uji kapabilitas yang adil
+
+Dua opsi:
+
+1. **App sengaja-rentan buatan sendiri di jaringan lab** (bukan template). Saya tulis ±150 baris Python/Flask dengan 5 bug yang ditanam:
+
+… (dipotong, 4706 karakter)
 
 
 ## Links
