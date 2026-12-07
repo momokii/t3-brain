@@ -12,7 +12,7 @@ Workspace: `/home/kelanach/cybersec/artex-lab`
 
 ## Threads
 
-- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `completed`
+- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `running`
 - [[2026-12-07 Riset diagnosis zero-finding ARTEX (9c110ed3)]] — `completed`
 - [[2026-12-06 Riset checklist kesiapan operasional ARTEX (bb24ed35)]] — `completed`
 - [[2026-12-06 Review standards — skrip lab (putaran 2) (09c4f63d)]] — `completed`

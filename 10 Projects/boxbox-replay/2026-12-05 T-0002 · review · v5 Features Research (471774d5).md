@@ -4,9 +4,10 @@ thread_id: "mcp:471774d5-dad4-42ba-a0ac-6d54cc757b7c"
 project: "boxbox-replay"
 status: "completed"
 settled: true
+settled_at: "2026-12-07T16:08:48.996Z"
 provider: "pi"
 created: "2026-12-05T06:18:04.348Z"
-updated: "2026-12-05T06:53:45.214Z"
+updated: "2026-12-07T16:08:48.996Z"
 source: "t3"
 generated: true
 ---
