@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/cybersec/artex-lab`
 
 ## Threads
 
+- [[2026-12-07 Riset goal+prompt+budget ARTEX (fcf8403a)]] — `running`
 - [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `running`
 - [[2026-12-07 Riset diagnosis zero-finding ARTEX (9c110ed3)]] — `completed`
 - [[2026-12-06 Riset checklist kesiapan operasional ARTEX (bb24ed35)]] — `completed`
