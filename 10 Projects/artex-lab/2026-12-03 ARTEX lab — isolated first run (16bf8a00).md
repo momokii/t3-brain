@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-07T15:11:13.938Z"
+updated: "2026-12-07T15:22:55.699Z"
 source: "t3"
 generated: true
 ---
@@ -1605,6 +1605,90 @@ Dua opsi:
 1. **App sengaja-rentan buatan sendiri di jaringan lab** (bukan template). Saya tulis ±150 baris Python/Flask dengan 5 bug yang ditanam:
 
 … (dipotong, 4706 karakter)
+
+### 2026-12-07 15:21 · user
+
+jadi apakah memang secara umum "aplikasinya aman"?
+
+### 2026-12-07 15:21 · assistant
+
+Saya tidak akan menjawab "aman" tanpa memeriksa. Saya baca sumber board-nya dan uji endpoint yang paling berisiko (read-only).
+
+### 2026-12-07 15:21 · assistant
+
+Koreksi penting: endpoint path-based **memang** butuh token, jadi klaim saya "tanpa auth sama sekali" salah. Saya cek di mana token itu berasal.
+
+### 2026-12-07 15:21 · assistant
+
+Token-nya ternyata **memang ditanam di halaman publik** (itu desain CSRF, bukan kontrol akses). Saya cek sisa permukaan yang paling mungkin bermasalah: rendering tiket.
+
+### 2026-12-07 15:21 · assistant
+
+**Ini temuan nyata.** `/api/fs` bisa keluar dari root-nya. Saya baca handler-nya untuk memastikan batasnya.
+
+### 2026-12-07 15:22 · assistant
+
+## Jawaban: aman secara mekanis, **tidak** aman secara akses
+
+Dan saya harus mengoreksi diri: sebelumnya saya bilang board ini "tanpa autentikasi sama sekali". Itu salah. Ada token — tapi kodenya sendiri menyatakan apa fungsinya:
+
+```python
+def _page(self):
+    """Serve the page, embedding the token when one is configured.
+
+    Access control here is tailnet membership: only a device on the tailnet can
+    load this page. The token keeps scripts and stray POSTs honest.
+    """
+```
+
+Token itu **ditanam di HTML** (`<meta name="board-token">`) dan dikirim ke siapa pun yang bisa membuka halaman. Jadi token = penangkal CSRF, **bukan kontrol akses**. Model aksesnya, menurut penulisnya sendiri: keanggotaan tailnet.
+
+### Yang saya periksa (bukan menebak)
+
+| Kelas | Hasil | Bukti |
+|---|---|---|
+| Path traversal `/static` | **aman** | 4 payload (`../`, `%2e%2e`, `..%2f`) → 404; kode memakai `root not in target.parents` |
+| Baca file via `/api/fs` | **tidak bisa baca isi**, hanya listing | `../server.py` → "not a directory"; `?path=/etc/hostname` → 404 |
+| Dotfile / system path | **diblokir** | `.env`, `.ssh` ditolak (`part.startswith(".")`), `FS_BLOCKED_ROOTS = /proc,/sys,/dev,/root,/boot,/run` |
+| Stored XSS | **aman** | judul via `textContent` + `escapeHtml`; satu `${t.title}` ada di `setAttribute('aria-label', …)` — bukan HTML, tidak bisa breakout |
+| Header | **baik** | CSP+nonce, `X-Frame-Options: DENY`, `nosniff`, `no-store` |
+| Error | **tidak verbose** | 404 = `{"error":"not found"}` 22 byte, tanpa stack trace |
+| Rate limit | ada, untuk bucket tulis (`answer`, `watcher`, `attachments`) | `RateLimiter`, 30/60s dsb |
+| SQLi di board | tidak ada query string yang membangun SQL dari input (yang dipakai `sqlite3` dengan parameter di jalur lain) | agent memprobe `?format=bogus&sort=%00` → respons normal |
+
+**ARTEX juga tidak menemukan apa pun** dengan 88 request — konsisten dengan pemeriksaan manual saya.
+
+### Tiga risiko yang tetap nyata
+
+1. **Akses = keanggotaan tailnet.** Siapa pun/perangkat yang bisa routing ke `100.124.184.116:8787` mendapat akses penuh: baca semua tiket, **baca isi catatan privat** (`/api/brain/note` hanya butuh token — dan token ada di halaman), buat/ubah/hapus tiket, jawab approval. Tidak ada identitas per-klien.
+2. **`/api/fs` bisa listing di luar home** — `?path=..` mengembalikan `/home` (nama direktori + ukuran file). Bukan isi file, dan dotfile diblokir, tapi struktur home terlihat.
+3. **Tidak ada log request** (`log_message` menulis ke stderr, tapi `/tmp/brain-ui.log` basi sejak 28 Nov). Efeknya nyata: **insiden tiket `T-0007` "probe" tidak bisa diatribusikan** ke siapa pun.
+
+### Yang perlu kamu tahu soal cara ia dijalankan
+
+```
+python3 board/server.py --host 100.124.184.116 --port 8787      # ← instance ini
+default di source:  --host 127.0.0.1
+T3_BOARD_TOKEN:     di-set lewat environment
+```
+
+Default penulis adalah loopback; instance ini sengaja dibuka ke tailnet. Jadi paparannya keputusan konfigurasi, bukan kelalaian kode.
+
+### Verdict
+
+**Kalau pertanyaannya "apakah ada bug web yang bisa dieksploitasi?"** → menurut pemeriksaan saya dan ARTEX, tidak ada yang jelas: traversal tertutup, XSS tertutup, error minimal, header ada.
+
+**Kalau pertanyaannya "apakah aplikasinya aman?"** → **belum**, karena keamanannya bergantung 100% pada tailnet-mu. Satu perangkat tailnet yang compromised, atau satu ACL yang terlalu longgar, sama dengan memberi akses penuh ke seluruh tiket dan catatanmu — tanpa jejak audit.
+
+Tiga cara menutupnya, dari paling murah:
+
+1. **ACL Tailscale** — batasi port 8787 hanya untuk device/tag milikmu. Ini yang paling cepat dan tidak mengubah kode.
+2. **`--host 127.0.0.1` + `tailscale serve`** — dapat TLS, identitas per-user, dan ACL sekaligus; token menjadi lapis kedua, bukan satu-satunya.
+3. **Aktifkan logging request** kalau kamu butuh audit — sekarang tidak ada, dan itu yang membuat `T-0007` tidak bisa dipertanggungjawabkan.
+
+Satu hal yang belum saya uji dan tidak bisa saya klaim: isi endpo
+
+… (dipotong, 4188 karakter)
 
 
 ## Links
