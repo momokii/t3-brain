@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-07 23:30 WIB by `tools/watch.py`.
+Updated 2026-12-07 23:45 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,17 +23,15 @@ Updated 2026-12-07 23:30 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 374 |
+| `completed` | 376 |
 | `failed` | 25 |
 | `interrupted` | 9 |
-| `running` | 3 |
+| `running` | 1 |
 | `unknown` | 37 |
 
 Running now:
 
 - [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — ARTEX lab — isolated first run (artex-lab)
-- [[2026-12-06 Defensive AI product — validation (de49675c)]] — Defensive AI product — validation (agent-security-product)
-- [[2026-12-07 Riset goal+prompt+budget ARTEX (fcf8403a)]] — Riset goal+prompt+budget ARTEX (artex-lab)
 
 ## Tickets
 
@@ -47,12 +45,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 29 |
+| Pi | 30 |
 | OpenCode | 4 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 14 · unchanged 313 · pruned 0
+- written 11 · unchanged 316 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

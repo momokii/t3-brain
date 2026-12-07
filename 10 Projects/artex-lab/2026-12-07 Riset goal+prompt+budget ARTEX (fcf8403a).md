@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A6bba6ddf-f68b-4449-a339-c61d0e3c0a8a%3Adelegate-task%3Afcf8403a-6455-4a3b-90fb-f877a6960869"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-07T16:27:06.578Z"
-updated: "2026-12-07T16:28:05.064Z"
+updated: "2026-12-07T16:41:44.946Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Riset goal+prompt+budget ARTEX
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -44,6 +44,23 @@ Output: SATU file /home/kelanach/cybersec/research/artex-goal-dan-budget-best-pr
 ### 2026-12-07 16:27 · assistant
 
 I'll start by exploring the source tree to locate the relevant files.
+
+### 2026-12-07 16:41 · assistant
+
+Selesai. Satu file ditulis, tidak ada perubahan lain di `artex-lab`.
+
+**Output:** `/home/kelanach/cybersec/research/artex-goal-dan-budget-best-practice-2026-12-07.md` (178 baris, 54 rujukan `file:baris` unik).
+
+Temuan inti:
+
+1. **Task 10 bukan gagal goal, tapi aritmetika reserve.** Reserve = `max(5%, 20k)` (`agent/budget.go:30-32,79-88`) → 75.000 token untuk 1.5M, sementara satu worker tercatat 508.709 token/17 turn. Hard ceiling = 1.500.000+75.000 (`:185-186`). Urutan dua log itu terjelaskan: `budgetStop` memulai settle (`server/engine_budget.go:56-70`), worker yang masih jalan menagih selama drain 90 s (`engine_timeout.go:22,246-259`), lalu ceiling **dievaluasi ulang** sesudah drain (`:265`) → round planner final dilewati → `timeout`.
+2. **Tidak ada panduan tulis goal di README/docs.** Satu-satunya panduan efektif adalah prompt dekomposer (`agent/goals.go:34-46`: goal = final deliverable; recon/teknik/verifikasi dilarang) dan placeholder UI (`overview-tab.tsx:471`).
+3. **Fix paling berdampak: `ARTEX_INTENT_BUDGET_TOKENS/_TURNS`**, karena estimasi siklus = rata-rata worker selesai (`budget.go:168-171`) — satu worker rakus memakan seluruh siklus berikutnya. Default konkurensi 3 worker (`server/manager.go:357`) memperparah overshoot.
+4. **Read-only membatasi kelas temuan secara struktural**: access-control butuh akun kedua (`skills/api-security/SKILL.md:8`), IDOR two-session (`:56`), mass assignment (`:81`), CSRF (`:40,46`). ARTEX sendiri menulis "non-destructive ≠ read-only" (`agent/worker.go:309`).
+5. **Angka resmi** dikutip persis: "below 50,000 … no worker", "50,000-70,000 … one worker then wrap-up", "pick well above 70,000 for real exploration" (`README.md:704-705`, `.env.example:76-78`); minimum multi-siklus **tidak disebutkan di sumber**.
+6. Dua konflik setelan yang perlu operator sadari: `method_matrix` wajib untuk klaim coverage (`agent/discovery_gate.go:31`) vs constraint GET/HEAD, dan `target_gate` default ON untuk task ber-scope (`server/server.go:1856`, bertentangan dengan README:285).
+
+Skill: tidak ada SKILL.md yang dimuat (brief membatasi ke riset sumber primer).
 
 
 ## Links
