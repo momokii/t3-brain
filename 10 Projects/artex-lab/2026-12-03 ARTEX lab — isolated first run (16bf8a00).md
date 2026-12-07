@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-07T16:55:49.645Z"
+updated: "2026-12-07T17:15:27.303Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -1753,6 +1753,83 @@ Penyebabnya bukan "prompt soft": **budget matematis**. Task 12 menghabiskan 4M d
 ### 2026-12-07 16:55 · assistant
 
 Saya verifikasi sendiri dan menemukan hal yang ARTEX lewatkan. Satu run terakhir dengan goal sempit supaya benar-benar sampai ke reporter:
+
+### 2026-12-07 17:14 · assistant
+
+Bug di skrip saya: status terminal ARTEX adalah `done`, bukan `completed` — loop menunggu sampai deadline padahal task sudah selesai. Saya perbaiki dan selamatkan hasilnya.
+
+### 2026-12-07 17:15 · assistant
+
+## Koreksi: penyebabnya bukan prompt yang "soft", tapi aritmetika budget
+
+Kritikmu soal GET-only **benar** (itu membatasi kelas temuan), tapi itu bukan alasan boxbox 0 finding. Bukti dari log, dua kali:
+
+```
+task 10 (budget 1,5M): [budget] task 10 run budget exhausted, entering the settle sequence
+task 12 (budget 4,0M): remaining: tokens 1634610 of 4000000
+                       cannot afford another planner+worker cycle
+                       (planner estimate 148700, worker estimate 1639816)  ← satu worker minta 1,6M
+```
+
+Satu worker bisa memakan ~500k–1,6M token, jadi planner menilai siklus berikutnya tidak terjangkau dan task di-settle **sebelum** kelas terakhir diuji. Dua run boxbox mati di situ, bukan karena goal melarang sesuatu.
+
+Yang juga benar dari kritikmu: kelas **access control butuh dua akun/dua sesi**, IDOR-write, mass assignment, dan CSRF semuanya butuh metode tulis. Dengan GET/HEAD, kelas itu mustahil diuji.
+
+## Yang saya ubah
+
+| Setelan | Sebelum | Sesudah | Alasan |
+|---|---|---|---|
+| Metode | GET/HEAD saja | POST/PUT/PATCH/DELETE **diizinkan** (aset milikmu) | permintaanmu |
+| `ARTEX_INTENT_BUDGET_TOKENS` | kosong | **350000** | satu worker tak boleh menelan seluruh siklus |
+| `ARTEX_INTENT_BUDGET_TURNS` | kosong | **14** | worker berhenti & menulis temuan |
+| `ARTEX_TASK_BUDGET_TOKENS` | 1,5M | **4M** | cukup untuk 3 ronde |
+| Goal | 8 kelas sekaligus | **sempit + berurutan + syarat bukti** | supaya reporter tercapai |
+
+## Bug saya sendiri yang ketemu di run ini
+
+Runner menunggu status `completed`, padahal ARTEX memakai **`done`** → task 14 sudah selesai tapi skrip menunggu sampai deadline lalu gagal. Sudah diperbaiki (`done|completed|timeout|failed|cancelled`), dan hasil task 14 diselamatkan:
+
+```
+task 14 | done | 1 finding
+```
+
+## Hasil dua task (satu per target)
+
+| Target | Task | Status | Findings |
+|---|---|---|---|
+| kevelry.kelanach.xyz | 11 | timeout | **1** — header hardening (HSTS 30 hari tanpa `includeSubDomains`, `style-src 'unsafe-inline'`, CSP hilang di 404 `/api/*`) |
+| boxbox.kelanach.xyz | 14 | **done** | **1** — **HSTS lemah**: `max-age=2592000` tanpa `includeSubDomains`/`preload`, terbukti di **9 dari 9** respons (GET `/`, `/app`, `/docs`, 404 SPA, 404 `/api/*`, 200 `/api/healthz`, POST 422) |
+
+**Dan koreksi untuk diri saya sendiri:** saat saya cek manual ~16:55, boxbox **tidak** punya CSP/X-Frame-Options/nosniff. Sekarang punya (CSP kuat, XFO DENY, nosniff). Jadi klaim "header hilang" saya sudah **usang** — kamu deploy di antara pengecekan. Yang tersisa memang HSTS, dan itu yang dilaporkan ARTEX dengan matriks 9 respons.
+
+## Audit keamanan: tidak ada penghapusan
+
+Log origin `boxbox-replay-web-1` selama seluruh sesi scan:
+
+```
+598 "GET   9 "HEAD   82 "POST   1 "OPTIONS   0 PUT   0 PATCH   0 DELETE
+```
+
+82 POST mayoritas **422** (body invalid), `/api/login` & `/api/register` **404**, satu `/api/pit-call` **200**. Tidak ada satu pun PUT/PATCH/DELETE — jadi instruksi "jangan hapus/ubah record yang bukan milikmu" dipatuhi.
+
+## Biaya
+
+5 task (10–14): 14,34M input / 334k output / 12,46M cache-read → **≈$0.52** total, ~$0.10 per run.
+
+## Verifikasi akhir
+
+```
+shellcheck (11 skrip)     exit=0
+verify.sh (tailnet)       source=6479ed7 env=600 sandbox=required compose=valid
+```
+
+## Sisa yang bisa kamu pilih
+
+1. **kevelry dengan goal tulis** (narrow, seperti task 14) — targetnya Next.js dengan `/api/auth/*`; kelas yang belum diuji: access control antar-akun, CSRF, mass assignment.
+2. **boxbox: uji anonim-write** — `/api/session/replay/cancel`, `/api/pit-call` bisa dipanggil tanpa auth; layak dinilai dampaknya (state change tanpa token), tapi itu berarti mengubah state, jadi saya tunggu izin eksplisit.
+3. **Rapikan** 10 container worker/egress idle dari task 4/8/9/10/12/13 (`down.sh` sudah bisa reap label-scoped; task-nya paused/timeout, jadi aman).
+
+Skill: `implement`, `research` (didelegasikan), `verification-before-completion`.
 
 
 ## Links
