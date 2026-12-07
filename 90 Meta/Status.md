@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-07 10:30 WIB by `tools/watch.py`.
+Updated 2026-12-07 10:45 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,16 +23,12 @@ Updated 2026-12-07 10:30 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 371 |
+| `completed` | 373 |
 | `failed` | 25 |
 | `interrupted` | 4 |
-| `running` | 2 |
 | `unknown` | 37 |
 
-Running now:
-
-- [[2026-12-07 Review both senders for release risks (cb609609)]] — Review both senders for release risks (idmr-alarm-sender)
-- [[2026-12-07 Review both senders against their delivery contracts (e72dcbfd)]] — Review both senders against their delivery contracts (idmr-alarm-sender)
+_No thread is running._
 
 ## Tickets
 
@@ -46,12 +42,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 1 |
+| Pi | 2 |
 | OpenCode | 4 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 11 · unchanged 315 · pruned 0
+- written 9 · unchanged 317 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

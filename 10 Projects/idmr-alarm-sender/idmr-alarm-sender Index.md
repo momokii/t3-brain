@@ -12,9 +12,9 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
-- [[2026-12-07 Review both senders against their delivery contracts (e72dcbfd)]] — `running`
-- [[2026-12-07 Review both senders for release risks (cb609609)]] — `running`
 - [[2026-11-17 wrk IDMR Alarm Sender (d240a80f)]] — `completed`
+- [[2026-12-07 Review both senders for release risks (cb609609)]] — `completed`
+- [[2026-12-07 Review both senders against their delivery contracts (e72dcbfd)]] — `completed`
 - [[2026-12-04 Final behavior check of Wazuh sender (0c3b44e9)]] — `completed`
 - [[2026-12-04 Final standards check of Wazuh sender (2544bf0a)]] — `completed`
 - [[2026-12-04 Review sender error-path standards (04f4123e)]] — `completed`
