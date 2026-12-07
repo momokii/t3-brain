@@ -13,6 +13,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 ## Threads
 
 - [[2026-11-25 Main Shirudo App (06ca204b)]] — `completed`
+- [[2026-12-07 Re-review spec V2 final (d5dbdaaf)]] — `interrupted`
+- [[2026-12-07 Re-review standards V2 final (52c689d5)]] — `interrupted`
 - [[2026-12-06 Review standards signed-index V2 (ffba5b80)]] — `completed`
 - [[2026-12-06 Review spec signed-index V2 (3aa99b73)]] — `completed`
 
