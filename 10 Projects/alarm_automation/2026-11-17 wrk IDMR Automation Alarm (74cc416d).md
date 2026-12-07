@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "opencode"
 created: "2026-11-17T04:06:29.157Z"
-updated: "2026-11-23T12:07:38.903Z"
+updated: "2026-12-07T03:26:07.239Z"
 source: "t3"
 generated: true
 ---
@@ -1151,6 +1151,24 @@ After you correct the API key in Elasticsearch:
 - **The earlier failed notification does not automatically restart.**
 
 So: **automatic retry exists; “keep every failed message and recover it after any configuration correction” is not what the current implementation does.**
+
+### 2026-12-07 03:25 · user
+
+$research btw, but if those some stop like 401 or other uncertation that you say before, those will include as blocked right? like we can retry it?
+
+### 2026-12-07 03:25 · assistant
+
+**Yes, you can resend after fixing a confirmed `401`. But today’s script doesn’t keep that message in a “blocked” queue.** `state=stopped` means the sender has dropped it from automatic recovery. Updating the key in Elasticsearch fixes **future notifications** once the change is searchable; it won’t bring back the old one.
+
+| Failure | What to do |
+|---|---|
+| **Confirmed `401`** | Correct the API key. If the old message is still needed, resend **only the WhatsApp notification for the existing ticket**. There’s no built-in replay command today. |
+| **Uncertain outcome**, like a read timeout | Check WAHA logs or chat history first. The original send may have gone through, so resending can duplicate it. |
+| **Recognized session-not-ready `422` or `ConnectTimeout`** | The current sender already retries these automatically. |
+
+For a future feature, I’d make **`blocked_auth`** a recoverable state: retain the notification for a limited time, then let an operator requeue it using the **fresh key from Elasticsearch**. Keep uncertain sends in **`needs_review`** so they aren’t replayed blindly. Both would work at the notification level, preserving the main alarm and ticket workflow.
+
+I saved the code references and HTTP standards rationale in the [research note](/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/code/personal_prjct/alarm_automation/docs/waha-stopped-send-recovery.md). No sender code was changed and no message was resent.
 
 
 ## Links
