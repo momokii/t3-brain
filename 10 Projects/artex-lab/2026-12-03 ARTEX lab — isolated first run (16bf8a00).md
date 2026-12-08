@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-08T03:51:05.586Z"
+updated: "2026-12-08T04:17:16.210Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -2060,6 +2060,64 @@ Setelan sudah ON, tapi `finding_traffic_bindings` = 0 dan `data/traffic` cuma 2 
 ### 2026-12-08 03:51 · assistant
 
 **Ketemu mekanisme sebenarnya:** worker memakai `curl` di bash → traffic tidak pernah masuk store → finding tak bisa di-bind → goal tak bisa ditutup. Yang terekam hanya request lewat tool `WebFetch` panel. Saya uji hipotesis itu dengan satu task kecil.
+
+### 2026-12-08 04:17 · assistant
+
+## Kenapa `timeout`, bukan `completed` — ini akar penyebabnya, bukan tebakan
+
+Saya lacak sampai ke kode dan database. Rantainya begini:
+
+| # | Fakta | Bukti |
+|---|---|---|
+| 1 | Goal hanya bisa ditutup oleh `prove_goal` | `agent/tools.go:1732` `SetNodeState(goal, "met")` |
+| 2 | Kalau buktinya **finding**, `prove_goal` **menolak** tanpa traffic binding yang terverifikasi | `agent/tools.go:1722-1734` — *"finding cannot close goal … bind at least one verified traffic_ref"* |
+| 3 | Tidak ada satu pun finding yang ter-bind | `select count(*) from finding_traffic_bindings` → **0** |
+| 4 | Karena tidak ada traffic yang terekam | `data/traffic/_index` → **2 exchange**, keduanya ke `100.124.184.116` (fingerprint panel) |
+| 5 | Worker pakai proxy egress, bukan recording proxy | `sandbox/docker.go:554-555` → `HTTP_PROXY=artex-egress-N:3128`; proxy itu tidak meneruskan ke recorder |
+| 6 | Jalur capture (`WebFetch`) justru **rusak** di deployment ini | task 22: `WebFetch blocked: egress denied: IP 127.0.0.1 is not in task scope CIDRs` |
+
+Jadi: **finding tercatat, tapi tidak bisa menutup goal → goal tetap `open` → task di-settle → status `timeout`.** Bukan karena deadline, bukan karena model.
+
+Buktinya kontras di data:
+
+```
+task 14 (done)    : 7 edge "proves" dari evidence kind = fact
+task 15-21        : 0 edge "proves"
+```
+
+Task 14 bisa `done` karena goal-nya **ditutup oleh fact**, dan fact tidak butuh traffic binding.
+
+## Tally lengkap
+
+| Task | Nama | Status | Findings |
+|---|---|---|---|
+| 14 | boxbox — header matrix | **done** | 1 |
+| 15 | boxbox — full coverage | timeout | 0 |
+| 16 | kevelry — full coverage | timeout | 2 |
+| 17 | boxbox — input-validation | timeout | **4** |
+| 18 | boxbox — injection | timeout | 0 |
+| 19 | boxbox — access-control | timeout | 1 |
+| 20 | boxbox — disclosure | timeout | **2** |
+| 21 | boxbox — input-validation (6 endpoint) | timeout | **7** |
+| 22 | boxbox — WebFetch capture | timeout | 0 |
+
+Total: **boxbox 15 finding, kevelry 3 finding** (task 16). Report ter-ekspor untuk semuanya.
+
+## Yang perlu kamu putuskan
+
+**Opsi A — `done` dengan goal berbasis fact (terbukti bekerja).** Saya tulis goal seperti task 14: *"rekam header yang teramati sebagai fact, lalu tandai goal met"*. Setiap kelas akan berakhir `done`, dan temuannya tetap ada — hanya saja buktinya berupa fakta terverifikasi, bukan traffic tersimpan.
+
+**Opsi B — perbaiki jalur capture (akar masalah).** Dua kemungkinan penyebab, keduanya bisa saya uji:
+1. `WebFetch` gagal karena hop proxy-nya sendiri (`127.0.0.1`) ditolak policy. Menambahkan `cidr 127.0.0.1/32` ke scope task kemungkinan membuatnya jalan — lalu traffic masuk store, finding bisa di-bind, goal tertutup, task `done` dengan finding.
+2. Kalau itu tidak cukup, worker perlu dirantai ke recording proxy (bukan egress proxy langsung) — perubahan tingkat platform, butuh branch terpisah di source yang dipin.
+
+**Opsi C — terima `timeout` sebagai normal.** Temuan tetap keluar (15 + 3); yang tidak ada hanya ringkasan akhir. Ini yang terjadi sekarang.
+
+Saya sarankan **B dulu** (satu eksperimen ~10 menit, ~$0.1) karena kalau berhasil, completion dan evidence-binding jalan bersamaan. Kalau gagal, saya jatuh ke **A** dan jalankan ulang 4 kelas boxbox + 4 kelas kevelry dengan goal berbasis fact supaya semuanya `done`.
+
+Bilang "gas B" atau "gas A" — saya lanjut.
+
+Skill: `implement`, `verification-before-completion`.
 
 
 ## Links
