@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-01 Review Task 5 CI docs (d12e85a1)]] — `failed`
 - [[2026-12-01 Implement Task 5 CI docs accuracy (d9950366)]] — `completed`
 - [[2026-12-01 Review Task 4 health metrics (417a7868)]] — `completed`
 - [[2026-12-01 Implement Task 4 health metrics (efefd59d)]] — `completed`
@@ -117,7 +118,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-12-02 Review Task 6 strict style CSP (bc58fa11)]] — `completed`
 - [[2026-12-02 Implement Task 6 strict style CSP (03a798fa)]] — `completed`
 - [[2026-12-02 Re-review Task 5 CI docs (ca6b7857)]] — `completed`
-- [[2026-12-01 Review Task 5 CI docs (d12e85a1)]] — `failed`
 
 ## Tickets
 
