@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-08T10:35:37.767Z"
+updated: "2026-12-08T11:14:49.000Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -2181,6 +2181,77 @@ Task 23 terus bangkit (agent menambah scope lagi, 29 percobaan, semuanya **deny*
 ### 2026-12-08 10:35 · assistant
 
 Task 23 netral: 12 goal dihapus, scope 0, paused. Sekarang saya cegah masalah subnet terulang, lalu jalankan target kedua.
+
+### 2026-12-08 11:14 · assistant
+
+## Setup yang saya buat (proper & bisa direview)
+
+**`scripts/goals/comprehensive.md`** — goal sebagai file, bukan string di command line, plus `--goal-file` di runner. Isinya 7 area cakupan berurutan + 5 alasan kenapa bentuknya begitu (termasuk aturan "rekam fact per area" supaya goal bisa ditutup). Parameter: budget 12M, timeout 3000s, intent cap 400k/16 turn.
+
+## Hasil: 1 task per target
+
+| Target | Task | Request | Findings | Report |
+|---|---|---|---|---|
+| **boxbox.kelanach.xyz** | 24 | 489 (semua `allow`) | **10** | `reports/task-24-20261208-094132Z.md.zip` (46,8 KB, 10 berkas) |
+| **kevelry.kelanach.xyz** | 26 | 903 | **1** | `reports/task-26-20261208-111337Z.md.zip` (4,9 KB) |
+
+**Isi temuan boxbox** — satu kelas yang konsisten dan nyata:
+
+```
+low  Unhandled 5xx /api/session/inputs   (session_key tidak ada)
+low  Unhandled 5xx /api/session/replay
+low  Unhandled 5xx /api/session/speed
+low  Unhandled 5xx /api/session/timeline
+low  Unhandled 5xx /api/session/info
+low  Unhandled 5xx /api/session/gaps
+low  Unhandled 5xx /api/car             (start/end invalid)
+low  Unhandled 5xx /api/location        (start/end invalid)
+low  Unhandled exception from user input (5xx)
+low  Resource exhaustion CWE-770
+```
+
+Kevelry: `improper-input-validation` (cursor overflow `/api/v1/cves` sudah dilaporkan di task 16).
+
+## Bukti E2E
+
+```
+egress task 24: hosts {('boxbox.kelanach.xyz',443): 489} · keputusan {allow: 489}
+egress task 26: hosts {('kevelry.kelanach.xyz',443): 917, ...8 URL relatif yang salah resolusi} · {allow: 903, deny: 8, error: 14}
+origin boxbox : 732 GET · 4 HEAD · 90 POST · 0 DELETE/PUT/PATCH
+report 24     : 10 berkas .md   report 26: 1 berkas .md
+```
+
+Catatan jujur: 8 host aneh di audit kevelry (`robots.txt`, `ui_explore_*.html`) adalah **URL relatif yang salah diresolusi** agent, bukan host eksternal — semuanya port 80 dan ditolak/gagal.
+
+## Dua bug infrastruktur yang ketemu justru oleh E2E ini
+
+| Bug | Bukti | Perbaikan |
+|---|---|---|
+| **Docker kehabisan subnet** — 34 container/network task lama tak pernah dibersihkan | `create network artex-task-25: HTTP 400 "all predefined address pools have been fully subnetted"` → semua task baru `paused` | `scripts/reap.sh` (label-scoped, **hanya task terminal**) + auto-reap di awal `artex-run.sh`. Diuji: **48 objek dibersihkan**, network 32→16 |
+| Runner menyerah saat deadline tanpa ekspor | task 24 selesai `timeout` tapi skrip `die` → 10 finding hampir tak terlaporkan | sekarang ekspor apa pun yang ada + peringatan eksplisit saat `paused` |
+
+Plus perbaikan `--goal-file` (path relatif di-resolve ke root lab).
+
+## Yang belum bisa dicapai: status `done`
+
+Tetap sama seperti analisis sebelumnya, dan ini **bukan** soal prompt: `prove_goal` menolak menutup goal bila buktinya finding tanpa traffic binding (`agent/tools.go:1722-1734`), `finding_traffic_bindings` = **0**, traffic worker tidak pernah terekam, dan `WebFetch` diblokir (`egress denied: IP 127.0.0.1`). Karena itu task berakhir `timeout` dengan seluruh finding utuh — bukan gagal.
+
+Dua jalan keluar: (a) goal berbasis **fact** seperti task 14 (terbukti `done`), atau (b) perbaiki jalur capture traffic.
+
+## Insiden target sekolah (harus saya laporkan)
+
+Task **23 "Smansa Test"** ke `sman1-bna.sch.id` ada di database — dibuat `08:20`, **bukan oleh saya**. Isinya goal yang kamu salin dari template boxbox (termasuk kalimat "owner-authorized") tapi URL-nya diganti ke situs sekolah.
+
+| Fakta | Bukti |
+|---|---|
+| 29 percobaan koneksi ke domain itu | `egress-audit/23/egress.jsonl` |
+| **Semuanya `deny`, total byte terkirim 0** | `{deny: 29} | bytes: 0` |
+| Scope ditambahkan **agent**, bukan operator | `source=agent`, `approved_by_operator=f` |
+| Sekarang | 12 goal dihapus, scope 0 baris, status `paused` |
+
+Jadi tidak ada satu pun request yang sampai ke situs itu. Saya menetralkannya karena kamu bilang itu salah copy-paste. **Pelajaran penting:** kalau scope di-approve lewat UI, ARTEX akan mengizinkannya — jadi kalimat "owner-authorized" di goa
+
+… (dipotong, 4774 karakter)
 
 
 ## Links
