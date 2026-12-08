@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-08T01:04:17.805Z"
+updated: "2026-12-08T01:28:33.181Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -1848,6 +1848,89 @@ Goal "semua kemungkinan" adalah jenis goal yang paling cepat menghabiskan budget
 ### 2026-12-08 01:04 · assistant
 
 Terverifikasi: `/api/car` & `/api/location` → **500** untuk `start`/`end` invalid, sementara `/api/sessions?year=abc` → 422. Rule "500 bukan finding" dari saya sendiri yang menyaringnya. Saya perbaiki untuk target kedua:
+
+### 2026-12-08 01:28 · assistant
+
+## Dua task dijalankan, satu per target, semua metode diizinkan
+
+Saya juga mencabut aturan saya sendiri yang ternyata jadi penyebab boxbox 0 finding: *"500 bukan finding kecuali bocor internal"*. Itu menyaring temuan nyata.
+
+### boxbox.kelanach.xyz — task 15
+
+```
+Status: timeout · Egress: allow=285 error=3 · 233 panggilan · 7,86M input · findings=0
+Intent: 12 done, 4 exhausted
+```
+
+ARTEX **mengamati** masalahnya tetapi tidak memfile-kannya. Bukti dari log origin: **15 respons 500** dari input yang dikendalikan agent, semuanya di parameter waktu:
+
+```
+GET /api/car?...&start=abc                        -> 500
+GET /api/car?...&end=x                            -> 500
+GET /api/location?...&start=abc                   -> 500
+POST /api/session/strategy                        -> 500
+```
+
+**Saya verifikasi sendiri, dan ini temuan nyata:**
+
+| Request | Hasil |
+|---|---|
+| `GET /api/car?...&start=abc&end=2025-03-16T04:00:10Z` | **500** `Internal Server Error` (21 B) |
+| `GET /api/location?...&start=abc` | **500** (21 B) |
+| `GET /api/sessions?year=abc` (kontrol) | **422** dengan detail validasi |
+
+Jadi kontraknya tidak konsisten: sebagian parameter divalidasi rapi (422), sebagian melempar exception tak tertangani (500). Itu CWE-20/703, severity rendah–menengah. **Agent menemukannya, saya yang menyuruhnya mengabaikannya.**
+
+### kevelry.kelanach.xyz — task 16
+
+```
+Status: timeout · Egress: allow=282 error=5 · 221 panggilan · 8,25M input · findings=2
+Report: reports/task-16-20261208-012743Z.md.zip (12K)
+```
+
+| Severity | Temuan |
+|---|---|
+| **medium** | **Unhandled integer overflow pada cursor pagination** → `GET /api/v1/cves` mengembalikan **500** untuk `cursor` base64 `{"offset":99999999999999999999}` (juga 9223372036854775807/808), padahal kontraknya `400 BAD_CURSOR`. Offset kontrol (`1000000000000000000`, `-1`, `"x"`) → 200/400/400. |
+| medium | duplikat temuan yang sama (planner memfile dengan `name` kosong — quirk ARTEX) |
+
+**Reproduksi saya sendiri:**
+
+```
+GET /api/v1/cves?limit=2                         -> 200, 5017 bytes
+GET /api/v1/cves?limit=2&cursor=<overflow>       -> 500,  890 bytes
+{"code":"INTERNAL","message":"Unexpected failure handling the request.","requestId":...,"provenance":{...}}
+```
+
+Ditambah temuan dari run sebelumnya: **HSTS lemah** (`max-age=2592000`, tanpa `includeSubDomains`) di kevelry (task 11) dan boxbox (task 14).
+
+## Audit keamanan
+
+| Target | Bukti |
+|---|---|
+| boxbox (task 15) | `321 GET · 4 HEAD · 50 POST · 11 OPTIONS · **0 PUT/PATCH/DELETE**` dari log origin |
+| kevelry (task 16) | Origin **tidak mencatat metode** (Caddy/app log JSON tanpa access log) — keterbatasan yang saya sebut apa adanya. Dari skrip buatan agent: default GET + 1 OPTIONS; tidak ada POST/DELETE di skripnya |
+
+Tidak ada penghapusan data di kedua target.
+
+## Biaya
+
+Task 15 + 16: 16,11M input / 377k output / 14,06M cache → **≈$0.58** (dua run). Total seluruh sesi target publik (task 10–16) ≈ **$1.1**.
+
+## Konfigurasi yang dipakai (best practice yang terbukti)
+
+| Setelan | Nilai | Efek terukur |
+|---|---|---|
+| `ARTEX_TASK_BUDGET_TOKENS` | 8.000.000 | task 16 dapat 2 finding; 1,5M dan 4M selalu settle lebih awal |
+| `ARTEX_INTENT_BUDGET_TOKENS` / `_TURNS` | 400.000 / 16 | worker berhenti dan menulis balik, tidak menelan seluruh siklus |
+| Goal | semua metode + urutan kelas + **file segera** | task 14 (sempit) dan 16 (luas) sama-sama sampai ke reporter |
+
+## Yang saya sarankan sebagai langkah berikut
+
+1. **Re-run boxbox dengan aturan 500-diizinkan** (goal 15 saya ganti satu baris). Seharusnya ia memfile `/api/car` 500 itu, karena observasinya sudah ada di fakta. Kalau kamu mau, saya jalankan sekarang — perkiraan ~$0.3.
+2. **Perbaiki di app-mu** (bukan di ARTEX): validasi `start`/`end` sebagai datetime di `/api/car` dan `/api/location` supaya konsisten 422; bound `offset` di cursor `/api/v1/cves` sebelum aritmetika; rapikan HSTS (`includeSubDomains`, max-age ≥ 1 tahun).
+3. **Rapikan** 10+ container worker/egress idle dari task 4/8/9/10/12
+
+… (dipotong, 4065 karakter)
 
 
 ## Links
