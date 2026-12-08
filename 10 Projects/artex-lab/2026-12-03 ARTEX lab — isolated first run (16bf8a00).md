@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-08T01:42:08.987Z"
+updated: "2026-12-08T03:08:28.763Z"
 source: "t3"
 generated: true
 ---
@@ -2032,6 +2032,10 @@ ya mana saja, pastikan intinya saya ingin lihat completion dedngan full coverage
 ### 2026-12-08 01:41 · assistant
 
 Baik — pendekatannya bukan "satu goal raksasa", tapi **satu task per kelas** dengan goal berhingga, supaya tiap task benar-benar sampai `done`. Saya buat runner suite dulu agar konsisten dan bisa diaudit.
+
+### 2026-12-08 03:07 · assistant
+
+Ternyata penyebabnya berbeda per task: 17/19/20 kena **deadline** (bukan budget), 18 kena budget. Untuk mencapai `done`, siklus planner→worker→**penutupan goal** harus sempat. Saya naikkan keduanya dan uji satu kelas dulu.
 
 
 ## Links
