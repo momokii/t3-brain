@@ -4,9 +4,10 @@ thread_id: "thread:delegated-task:command%3Amcp%3A12072e6a-584b-4db8-b2c8-7ebda3
 project: "t3-workflow"
 status: "completed"
 settled: true
+settled_at: "2026-12-01T16:03:15.776Z"
 provider: "pi"
 created: "2026-12-01T16:01:11.180Z"
-updated: "2026-12-01T16:33:16.782Z"
+updated: "2026-12-08T16:03:18.909Z"
 source: "t3"
 generated: true
 ---
