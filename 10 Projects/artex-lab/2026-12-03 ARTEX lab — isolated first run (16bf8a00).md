@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-08T00:41:39.043Z"
+updated: "2026-12-08T01:04:17.805Z"
 source: "t3"
 generated: true
 ---
@@ -1840,6 +1840,14 @@ $verification-before-completion
 ### 2026-12-08 00:40 · assistant
 
 Goal "semua kemungkinan" adalah jenis goal yang paling cepat menghabiskan budget — jadi saya naikkan plafon dan **wajibkan finding difile segera**, bukan di akhir. Lalu jalankan satu per satu.
+
+### 2026-12-08 01:04 · assistant
+
+**Ini temuan nyata** — 500 dari input yang bisa dikendalikan. Saya verifikasi sendiri.
+
+### 2026-12-08 01:04 · assistant
+
+Terverifikasi: `/api/car` & `/api/location` → **500** untuk `start`/`end` invalid, sementara `/api/sessions?year=abc` → 422. Rule "500 bukan finding" dari saya sendiri yang menyaringnya. Saya perbaiki untuk target kedua:
 
 
 ## Links
