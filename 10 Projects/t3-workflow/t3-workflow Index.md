@@ -12,6 +12,11 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-01 Re-review Task 2 fix (2d07fdf5)]] — `completed`
+- [[2026-12-01 Fix Task 2 blank env path (bfa8c848)]] — `completed`
+- [[2026-12-01 Review Task 2 durable backups (207b8fed)]] — `completed`
+- [[2026-12-01 Implement Task 2 durable backups (983e93f3)]] — `completed`
+- [[2026-12-01 Implement Task 2 durable backups (6e1f383e)]] — `completed`
 - [[2026-12-01 Review Task 1 release metadata (03a17343)]] — `completed`
 - [[2026-12-01 Implement Task 1 release metadata (db55f35f)]] — `completed`
 - [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
@@ -113,11 +118,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-12-01 Implement Task 4 health metrics (efefd59d)]] — `completed`
 - [[2026-12-01 Review Task 3 request bounds (554357b0)]] — `completed`
 - [[2026-12-01 Implement Task 3 request bounds (51b42809)]] — `completed`
-- [[2026-12-01 Re-review Task 2 fix (2d07fdf5)]] — `completed`
-- [[2026-12-01 Fix Task 2 blank env path (bfa8c848)]] — `completed`
-- [[2026-12-01 Review Task 2 durable backups (207b8fed)]] — `completed`
-- [[2026-12-01 Implement Task 2 durable backups (983e93f3)]] — `completed`
-- [[2026-12-01 Implement Task 2 durable backups (6e1f383e)]] — `completed`
 
 ## Tickets
 
