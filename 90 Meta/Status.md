@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-08 15:45 WIB by `tools/watch.py`.
+Updated 2026-12-08 16:00 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -24,15 +24,14 @@ Updated 2026-12-08 15:45 WIB by `tools/watch.py`.
 |---|---|
 | `cancelled` | 2 |
 | `completed` | 376 |
-| `failed` | 25 |
+| `failed` | 26 |
 | `interrupted` | 9 |
-| `running` | 2 |
+| `running` | 1 |
 | `unknown` | 37 |
 
 Running now:
 
 - [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — ARTEX lab — isolated first run (artex-lab)
-- [[2026-12-08 Riset otorisasi pengujian pihak ketiga (e434dc90)]] — Riset otorisasi pengujian pihak ketiga (artex-lab)
 
 ## Tickets
 
@@ -52,6 +51,6 @@ Pending approvals: **0**
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 10 · unchanged 317 · pruned 0
+- written 9 · unchanged 318 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

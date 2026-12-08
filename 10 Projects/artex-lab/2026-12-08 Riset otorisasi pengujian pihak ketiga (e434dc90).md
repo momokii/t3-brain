@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A38b8cf49-c886-4f52-a78e-95c16a06051b%3Adelegate-task%3Ae434dc90-c5ca-46ed-82ed-15e62845b9ff"
 project: "artex-lab"
-status: "running"
+status: "failed"
 settled: false
 provider: "pi"
 created: "2026-12-08T08:40:47.963Z"
-updated: "2026-12-08T08:45:08.281Z"
+updated: "2026-12-08T08:53:27.233Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Riset otorisasi pengujian pihak ketiga
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `failed`
 - Harness: `pi`
 
 ## Transcript
@@ -43,6 +43,10 @@ Output: SATU file /home/kelanach/cybersec/research/otorisasi-pengujian-pihak-ket
 ### 2026-12-08 08:40 · assistant
 
 I'll start by reading the mandatory on-disk sources, then research the legal references.
+
+### 2026-12-08 08:53 · assistant
+
+Over the 180-line cap — rewriting compressed.
 
 
 ## Links
