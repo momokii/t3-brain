@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-08 08:30 WIB by `tools/watch.py`.
+Updated 2026-12-08 08:45 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,12 +23,15 @@ Updated 2026-12-08 08:30 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 377 |
+| `completed` | 376 |
 | `failed` | 25 |
 | `interrupted` | 9 |
+| `running` | 1 |
 | `unknown` | 37 |
 
-_No thread is running._
+Running now:
+
+- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — ARTEX lab — isolated first run (artex-lab)
 
 ## Tickets
 
@@ -42,7 +45,7 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 31 |
+| Pi | 32 |
 | OpenCode | 4 |
 
 ## Last sync
