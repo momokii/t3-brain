@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-08T03:08:28.763Z"
+updated: "2026-12-08T03:51:05.586Z"
 source: "t3"
 generated: true
 ---
@@ -2036,6 +2036,30 @@ Baik — pendekatannya bukan "satu goal raksasa", tapi **satu task per kelas** d
 ### 2026-12-08 03:07 · assistant
 
 Ternyata penyebabnya berbeda per task: 17/19/20 kena **deadline** (bukan budget), 18 kena budget. Untuk mencapai `done`, siklus planner→worker→**penutupan goal** harus sempat. Saya naikkan keduanya dan uji satu kelas dulu.
+
+### 2026-12-08 03:50 · assistant
+
+Ini kunci jawabannya. Saya cek apakah finding-nya terikat ke traffic — syarat ARTEX menutup goal.
+
+### 2026-12-08 03:50 · assistant
+
+**Ketemu akar masalahnya: `finding_traffic_bindings` = 0 baris di seluruh database.** Tanpa binding, ARTEX menolak menutup goal. Saya baca dokumen resminya.
+
+### 2026-12-08 03:50 · assistant
+
+**Ketemu.** Dokumen resmi menyebutkannya: *"Agent Auto Traffic Binding" in System Settings is **off by default***. Dan `prove_goal` menolak menutup goal tanpa binding traffic. Saya cek setelan aktualnya.
+
+### 2026-12-08 03:50 · assistant
+
+Setelan sudah ON, tapi `finding_traffic_bindings` = 0 dan `data/traffic` cuma 2 exchange. Berarti masalahnya: traffic worker tidak pernah terekam. Saya cek jalurnya.
+
+### 2026-12-08 03:50 · assistant
+
+**Ini jawaban lengkapnya.** Task 14 `done` karena goal-nya ditutup oleh **fact** (7 edge `proves` dari fact). Task 15–21 tidak punya satu pun edge `proves` — karena finding butuh binding traffic, dan worker traffic tidak pernah terekam.
+
+### 2026-12-08 03:51 · assistant
+
+**Ketemu mekanisme sebenarnya:** worker memakai `curl` di bash → traffic tidak pernah masuk store → finding tak bisa di-bind → goal tak bisa ditutup. Yang terekam hanya request lewat tool `WebFetch` panel. Saya uji hipotesis itu dengan satu task kecil.
 
 
 ## Links
