@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A579f9c8d-9ae5-46d7-9b72-1f74c716a738%3Adelegate-task%3A036ecbe0-2a8a-4732-abcf-26acc285d119"
 project: "kelanach"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-09T16:27:54.258Z"
-updated: "2026-12-09T16:30:16.537Z"
+updated: "2026-12-09T16:41:58.027Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Riset e2e Agent Assessment Workbench
 
 - Project: [[kelanach Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -63,6 +63,33 @@ Aturan:
 ### 2026-12-09 16:27 · assistant
 
 I'll start by reading the local context documents, then verify primary sources.
+
+### 2026-12-09 16:35 · assistant
+
+Riset lapangan selesai. Sekarang saya menulis dokumennya.
+
+### 2026-12-09 16:41 · assistant
+
+Selesai. File sudah ditulis dan diverifikasi ada + terbaca.
+
+**Path:** `/home/kelanach/cybersec/research/agent-assessment-workbench-e2e-2026-12-09.md`
+**Ukuran:** 1.174 baris · 10.592 kata · 72,4 KB · 15 seksi · 40 sumber (semua `[S#]` resolve, 0 baris tabel rusak)
+
+**5 temuan paling penting:**
+
+1. **Yang terbukti dibayar adalah "AI pentest", bukan "evidence pack".** Harga publik terverifikasi: AI Pentest **$1.500/aplikasi** dan Hybrid **$2.800/aplikasi** (Pentest-Tools.com), AI web pentest **mulai $3.500/test** (Intruder). Tidak ada vendor AI security enterprise yang mempublikasikan harga assessment agent. Klaim bahwa konsistensi + evidence pack dibayar premium tetap **asumsi**, bukan fakta.
+
+2. **Workbench adalah kategori murah.** AttackForge mempublikasikan **$50/$150/$300/$800 per bulan** (1–20 tester), Ghostwriter open-source. Artinya model bisnis tidak boleh bergantung pada lisensi tool; nilai ada di **jasa assessment + retest + evidence pack**, dengan ankor hipotesis $8k–20k per engagement.
+
+3. **Tanggal AI Act bergeser — dokumen lokal salah.** Art. 113(c) setelah amandemen: high-risk **Annex III 2 Desember 2027**, **Annex I 2 Agustus 2028** (bukan 2 Agustus 2027). Aplikasi umum tetap 2 Agustus 2026. Driver 12 bulan ke depan adalah pengadaan enterprise/due diligence, bukan tenggat regulasi.
+
+4. **Control plane sudah diambil platform.** Microsoft memposisikan Entra Agent ID + Agent 365 sebagai "enterprise control plane for managing and governing AI agents at scale"; Pax8 8os (Early Access) menggarap MSP. Ini memperkuat rekomendasi pivot dari ACP ke assessment workbench.
+
+5. **Koreksi faktual: ARTEX bukan tool Microsoft.** Microsoft (25 Nov 2026) mendokumentasikan ARTEX sebagai **framework offensive publik** (rilis Juli 2026) yang disalahgunakan aktor ancaman — bukan framework defensive atau produk Microsoft. Dokumen lokal `trending-*`/`news-based-*` menyesatkan jika dipakai sebagai dasar spec. Bonus: NIST merilis **draft SI RMF 2.0** pada 9 Des 2026 (komentar sampai 8 Feb 2027), jadi mapping harus versioned.
+
+**Catatan kejujuran riset:** 7 item ditandai `UNVERIFIED` (CalypsoAI, Robust Intelligence, Haize, Galileo, Dreadis, sebagian status M&A, dan tanggal press release HiddenLayer). Tidak ada RFQ/tender publik yang ditemukan; ini dicatat sebagai celah riset (G1), bukan diklaim tidak ada. Mesin pencari keyless menghasilkan query yang tidak relevan, jadi verifikasi dilakukan lewat fetch langsung ke URL resmi — keterbatasan ini ditulis di §3.6.
+
+**Skill:** `research` (mode eksekusi langsung, bukan background agent, karena Anda meminta saya bertindak sebagai sub-agent riset). Tidak ada commit/push, tidak ada tool offensive dijalankan.
 
 
 ## Links
