@@ -12,6 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-02 Re-review final fix wave (fe50e297)]] — `completed`
+- [[2026-12-02 Final-review fix wave (2c7b3293)]] — `completed`
 - [[2026-12-02 Final whole-branch review (ae37c570)]] — `completed`
 - [[2026-12-02 Re-review Task 6 report nonce (e9f42fee)]] — `completed`
 - [[2026-12-02 Fix Task 6 report nonce (a90900e1)]] — `completed`
@@ -116,8 +118,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-12-03 Code review — Standards axis (22c4f245)]] — `completed`
 - [[2026-12-02 Re-review Cytoscape CSP hash (c2eed449)]] — `completed`
 - [[2026-12-02 Fix Cytoscape CSP hash (c2dad162)]] — `completed`
-- [[2026-12-02 Re-review final fix wave (fe50e297)]] — `completed`
-- [[2026-12-02 Final-review fix wave (2c7b3293)]] — `completed`
 
 ## Tickets
 
