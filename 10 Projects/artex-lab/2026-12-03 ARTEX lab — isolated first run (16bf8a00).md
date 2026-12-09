@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-08T11:44:50.012Z"
+updated: "2026-12-09T14:49:55.944Z"
 source: "t3"
 generated: true
 ---
@@ -2252,6 +2252,80 @@ Task **23 "Smansa Test"** ke `sman1-bna.sch.id` ada di database — dibuat `08:2
 Jadi tidak ada satu pun request yang sampai ke situs itu. Saya menetralkannya karena kamu bilang itu salah copy-paste. **Pelajaran penting:** kalau scope di-approve lewat UI, ARTEX akan mengizinkannya — jadi kalimat "owner-authorized" di goa
 
 … (dipotong, 4774 karakter)
+
+### 2026-12-09 14:45 · user
+
+bersikah coba deh task task gapenting atau yang sudah ga jalan, coba di rapihkan semuanya ya
+
+### 2026-12-09 14:45 · assistant
+
+Sebelum menghapus apa pun, saya inventarisasi dulu — mana yang mati, mana yang berisi temuan — dan cari endpoint hapus yang benar.
+
+### 2026-12-09 14:47 · assistant
+
+File-file itu milik uid worker, jadi tidak bisa dihapus dari host. Saya hapus lewat container (root di dalam mount yang sama).
+
+### 2026-12-09 14:49 · assistant
+
+## Selesai — lab sudah dirapikan, dengan angka sebelum/sesudah
+
+### Yang dihapus (14 task mati, 0 finding)
+
+```
+1, 2, 4, 5, 8, 9, 10, 12, 13, 15, 18, 22, 23, 25
+```
+
+Termasuk **task 4** (tes board T3-mu, 0 finding) dan **task 23** (target sekolah, sudah dinetralkan). Sebelum menghapus, saya ambil backup dan menyimpan bukti insiden task 23 ke `INCIDENT-2026-12-08-task23.md` (29 percobaan, **deny 29, 0 byte**).
+
+### Yang dipertahankan (12 task, 44 finding)
+
+| Task | Isi |
+|---|---|
+| 3, 6, 7 | juice-shop (4+6+5) |
+| 11, 16, 26 | kevelry (1+2+1) |
+| 14, 17, 19, 20, 21, 24 | boxbox (1+4+1+2+7+10) |
+
+### Angka sebelum → sesudah
+
+| Metrik | Sebelum | Sesudah |
+|---|---|---|
+| Task | 26 | **12** |
+| Finding | 44 | **44** (tidak ada yang hilang) |
+| Container worker/egress nyangkut | 34 | **0** |
+| Network `artex-task-*` | 17 | **0** |
+| Total network Docker | 32 | **15** |
+| Report kosong (22 byte) | 7 | **0** |
+| `data/` | 163 M | **128 M** |
+| `reports/` | 192 K (10 file, 8 sampah) | **192 K (10 file bersih)** |
+| `backups/` | 114 M + 7,5 M tak terpakai | **105 M (3 snapshot valid)** |
+| Transcript orphan | 153+ | **153 (hanya task aktif)** |
+| `egress-audit` | 26 dir | **12 dir** |
+
+### Bug baru yang ketemu justru saat bersih-bersih
+
+`reap.sh` saya menganggap task yang **sudah dihapus** sebagai "state unknown" dan menyimpannya — akibatnya `artex-worker-23` hidup 30 jam. Perbaikan: HTTP **404 = task gone** → container-nya boleh dihapus; hanya error API yang dianggap "keep". Diuji: 2 objek sisa (container + network task 23) langsung bersih.
+
+Saya juga dokumentasikan `reap.sh`, `artex-suite.sh`, dan `scripts/goals/*.md` di README, plus alasan kenapa reap harus rutin (gejala `all predefined address pools have been fully subnetted`).
+
+### Verifikasi akhir (semua dijalankan barusan)
+
+```
+container   : artex, postgres, runner → healthy
+worker sisa : 0        network task sisa: 0
+DB          : 12 task · 44 finding · 0 binding
+shellcheck  : exit 0 (12 skrip)
+verify.sh   : ui=100.124.184.116:8790 wildcard-bind=no · source=6479ed7 · exit 0
+UI          : http=200
+source pin  : git status bersih (0 file)
+```
+
+### Sisa yang perlu keputusanmu (bukan sampah)
+
+1. **`backups/` 105 M** untuk 3 snapshot. Mau dipotong ke 2 terbaru?
+2. **Findings 44** semuanya masih ada; kalau kamu hanya ingin temuan boxbox/kevelry, task juice-shop (3, 6, 7) bisa dihapus juga — tapi itu menghapus 15 finding yang jadi bukti kemampuan alat.
+3. **`finding_traffic_bindings` = 0** tetap jadi akar kenapa task berakhir `timeout`, bukan `done` — belum saya sentuh karena itu perubahan tingkat capture, bukan pembersihan.
+
+Skill: `implement`, `verification-before-completion`.
 
 
 ## Links
