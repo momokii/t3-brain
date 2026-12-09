@@ -12,9 +12,9 @@ Workspace: `/home/kelanach`
 
 ## Threads
 
+- [[2026-11-14 Overall Personal Public Repo (1a022144)]] — `completed`
 - [[2026-12-09 Riset e2e Agent Assessment Workbench (f005d7bc)]] — `completed`
 - [[2026-12-09 Riset e2e Agent Assessment Workbench (036ecbe0)]] — `completed`
-- [[2026-11-14 Overall Personal Public Repo (1a022144)]] — `completed`
 
 ## Tickets
 
