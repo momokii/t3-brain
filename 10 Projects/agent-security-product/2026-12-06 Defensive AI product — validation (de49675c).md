@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-06T02:06:06.058Z"
-updated: "2026-12-09T15:51:49.936Z"
+updated: "2026-12-09T16:14:07.454Z"
 source: "t3"
 generated: true
 ---
@@ -669,6 +669,114 @@ Kalau kamu bayangkan “app-nya ngapain”, jawabannya:
 > **Dia mengatur siapa agent, boleh melakukan apa, untuk klien mana, dengan izin siapa—lalu membuat bukti 
 
 … (dipotong, 4024 karakter)
+
+### 2026-12-09 16:04 · user
+
+$research setup aplikasinya gimana? full onpremise kan berarti? lalu appnya ada konek ke LLM atau gimana? termasuk kamu sudah cari abhwa ini munggkin di jual atau digunakan? secara riil gitu? ada tempatt yang butuh ginian? $verification-before-completion
+
+### 2026-12-09 16:05 · assistant
+
+Saya riset dua hal terpisah: (1) arsitektur deploy/on-prem dan jalur koneksi ke LLM, (2) bukti riil ada yang butuh/akan bayar. Saya akan tandai mana yang terbukti, mana yang masih hipotesis.
+
+### 2026-12-09 16:13 · assistant
+
+Saya sudah riset dan tulis lengkapnya di **`docs/15-deployment-and-demand-evidence.md`**. Ini jawabannya.
+
+## 1. Setup-nya: self-hosted, bukan SaaS
+
+Aplikasinya dipasang **satu kali di server/VPS/private cloud** pelanggan:
+
+```text
+Server pelanggan:
+  Docker Compose
+  ├─ ACP Gateway/API     ← agent connect ke sini
+  ├─ Web Console         ← operator buka di browser
+  ├─ Postgres            ← metadata/audit
+  ├─ MinIO               ← evidence/anchor
+  └─ Caddy               ← HTTPS
+```
+
+Agent **tidak** perlu di-install app-nya. Developer agent cuma mengganti:
+
+```text
+base_url = https://acp.agensi.com/v1
+```
+
+Jadi:
+
+- **Web console** = dashboard operator.
+- **API/gateway** = pintu yang dilewati agent.
+- **CLI** = setup/automation.
+- **Evidence pack** = ZIP laporan untuk klien.
+- **Bukan** desktop app, bukan mobile app, bukan SaaS publik (untuk V0).
+
+---
+
+## 2. Full on-premise? Tergantung LLM-nya
+
+Ada tiga mode:
+
+| Mode | Control plane | LLM | Data keluar? |
+|---|---|---|---|
+| **A. On-prem + cloud LLM** | Di server pelanggan | OpenAI/Anthropic | **Ya**, prompt/tool data ke provider |
+| **B. On-prem + private LLM** | Di server pelanggan | Model di VPC/private cloud | Ke VPC, bukan publik |
+| **C. Air-gapped** | Di server pelanggan | Ollama/vLLM lokal | **Tidak keluar** |
+
+Jadi:
+
+- **Control plane full on-prem:** ya, secara desain.
+- **End-to-end full on-prem:** hanya mode C.
+- Kalau pakai OpenAI/Anthropic, jangan bilang “data tidak pernah keluar”—prompt tetap dikirim ke provider.
+
+App-nya **tidak menjalankan LLM**. Ia proxy:
+
+```text
+Agent → ACP (cek policy/approval) → LLM cloud atau LLM lokal
+```
+
+Provider key disimpan di ACP; agent tidak pernah memegangnya.
+
+---
+
+## 3. Bukti ada yang butuh? Ada, tapi belum spesifik produk ini
+
+Ini yang saya temukan dari sumber primer:
+
+| Sinyal | Sumber | Apa yang dibuktikan |
+|---|---|---|
+| 19,95% perusahaan EU memakai AI pada 2025; 55,03% perusahaan besar | Eurostat | Adopsi AI sudah luas, bukan hanya enterprise |
+| Pax8: 47.000+ partner, 800.000+ SMB | Pax8 | Ada channel MSP besar yang melayani SMB |
+| Pax8 8os: MSP deploy/manage agent per klien, usage/budget, gateway | Pax8 8os (early access) | MSP memang butuh mengelola agent klien per-klien |
+| ConnectWise + SentinelOne: “securing AI usage and stopping AI-powered threats” untuk MSP | ConnectWise, 4 Agu 2026 | MSP butuh AI security untuk klien mereka |
+| ConnectWise Agentic RMM: agent AI untuk tiket/device, dengan approval teknisi | ConnectWise, 29 Okt 2026 | MSP sudah mengoperasikan agent dan butuh governed remediation |
+| n8n “Expert Partners: agencies/consultancies delivering n8n projects for their clients”; Zapier Solution Partner Directory | n8n, Zapier | Ada channel agensi yang deploy automation/AI untuk klien |
+| Snyk mengakuisisi Invariant Labs; HiddenLayer $100M; Check Point/Lakera; PANW/Protect AI; SentinelOne/Prompt; F5/Zenity; Vanta/Pillar | press release vendor | Kategori AI security nyata, ada uang dan konsolidasi |
+| MCP tool poisoning, GitHub MCP exploit, Supabase MCP prompt injection | Invariant Labs, General Analysis | Risiko tool/MCP nyata, bukan teori |
+
+**Tapi:** semua ini membuktikan **kategori dan channel**, bukan bahwa agensi/MSP akan membeli **produk spesifik ini**.
+
+Belum ada:
+
+- interview dengan buyer,
+- deposit/LOI,
+- paid assessment,
+- bukti bahwa per-client isolation + evidence adalah alasan mereka membeli,
+- bukti harga $750–1.500/bulan diterima.
+
+---
+
+## 4. Tempat yang paling mungkin butuh
+
+| Segmen | Bukti | Catatan |
+|---|---|---|
+| **MSP/MSSP** | Pax8 8os, ConnectWise/SentinelOne | Paling jelas butuh, tapi **paling kompetitif**—platform besar sudah masuk |
+| **AI automation agency** | n8n/Zapier partner directory | Cepat divalidasi, multi-klien, budget lebih kecil |
+| **Regulated SMB** | Eurostat, EU AI Act, audit | Budget lebih jelas, sales cycle lebih panjang |
+| **Internal platform team** | Build-vs-buy | Bisa build sendiri dengan LiteLLM/Kong |
+
+**Temuan penting:** Pax8 8os adalah **sinyal terkuat**
+
+… (dipotong, 5709 karakter)
 
 
 ## Links
