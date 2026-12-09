@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-02 Cross-check Go sender trade-offs (635604d5)]] — `completed`
 - [[2026-12-02 Check Wazuh spike scaling options (f922f95a)]] — `completed`
 - [[2026-12-02 Review Wazuh diagnostic candidate parity (f02ce9a4)]] — `completed`
 - [[2026-12-02 Implement Wazuh spike performance candidate (8ddf4b56)]] — `completed`
@@ -37,7 +38,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-25 Review complete event capture correctness (b25594c0)]] — `completed`
 - [[2026-11-25 Verify full-capture transport and data boundaries (390206cf)]] — `completed`
 - [[2026-12-02 Review end-to-end Wazuh spike plan (34b90a34)]] — `completed`
-- [[2026-12-02 Cross-check Go sender trade-offs (635604d5)]] — `completed`
 - [[2026-11-24 Review L1 research and staged scope (d8f2c945)]] — `completed`
 - [[2026-11-24 Review event API probe safety (3e5a7ec3)]] — `completed`
 - [[2026-11-24 Research event details and custom payload fields (9612f724)]] — `completed`
