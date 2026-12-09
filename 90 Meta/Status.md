@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-09 22:16 WIB by `tools/watch.py`.
+Updated 2026-12-09 22:30 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,12 +23,15 @@ Updated 2026-12-09 22:16 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 378 |
+| `completed` | 377 |
 | `failed` | 26 |
 | `interrupted` | 9 |
+| `running` | 1 |
 | `unknown` | 37 |
 
-_No thread is running._
+Running now:
+
+- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — ARTEX lab — isolated first run (artex-lab)
 
 ## Tickets
 
@@ -48,6 +51,6 @@ Pending approvals: **0**
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 11 · unchanged 316 · pruned 0
+- written 8 · unchanged 319 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]
