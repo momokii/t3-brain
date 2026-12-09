@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-09T14:49:55.944Z"
+updated: "2026-12-09T15:12:54.569Z"
 source: "t3"
 generated: true
 ---
@@ -2326,6 +2326,177 @@ source pin  : git status bersih (0 file)
 3. **`finding_traffic_bindings` = 0** tetap jadi akar kenapa task berakhir `timeout`, bukan `done` — belum saya sentuh karena itu perubahan tingkat capture, bukan pembersihan.
 
 Skill: `implement`, `verification-before-completion`.
+
+### 2026-12-09 15:03 · user
+
+$research 
+ya boleh semua  yang kamu rekomendasikan dan paling pertanyaan pada nomor 3 si itu, gimana maksudnya ya? termasuk kenapa  sebelumnya tuh kaya sering timeout? kenapa ga done gitu si dan rata rata itu adalah di 20menit ish awal ya
+
+### 2026-12-09 15:04 · assistant
+
+## 1. Kebersihan: selesai
+
+| Tindakan | Hasil |
+|---|---|
+| Backup dipangkas ke 2 terbaru | 105 M → **89 M**, keduanya lolos `--verify-only` |
+| Task juice-shop (3, 6, 7) | **saya pertahankan** — 15 finding di dalamnya. Kalau kamu tetap mau dihapus, satu perintah lagi |
+| Sisanya | 12 task · 44 finding · 0 worker nyangkut · 0 network task |
+
+## 2. Nomor 3: apa arti `finding_traffic_bindings = 0`
+
+**Analogi:** ARTEX menganggap sebuah finding sebagai **klaim**, dan klaim butuh **kuitansi**. Kuitansi yang sah bukan file yang disimpan agent sendiri, tapi **request/response yang tercatat di traffic store ARTEX** (semacam salinan ber-notaris). `prove_goal` — satu-satunya cara menutup goal — memeriksa kuitansi itu.
+
+Rantainya, semuanya terverifikasi:
+
+```
+1. Agent kirim request lewat bash curl
+      → HTTP_PROXY=artex-egress-N:3128        (sandbox/docker.go:554-555)
+      → egress proxy hanya mencatat host/port/decision ke egress.jsonl
+        (cmd/artex-egress-proxy/main.go:26-31)  ← isi request/response TIDAK disimpan
+
+2. Untuk menyimpan isi, request harus lewat recording proxy panel (:8788)
+      → worker tidak memakainya
+      → WebFetch (jalur panel yang merekam) justru diblokir policy:
+        "egress denied: IP 127.0.0.1 is not in task scope CIDRs"
+
+3. Seluruh database hanya punya 0 binding; traffic store punya 2 exchange
+      (keduanya fingerprint panel, bukan request worker)
+
+4. Finding tetap bisa dibuat dan diekspor — tapi tanpa traffic_refs = "unbound"
+      (report_finding menyimpan, tidak memverifikasi)
+
+5. prove_goal → VerifyFindingProofForNode → tidak proven → DITOLAK:
+      "finding cannot close goal … bind at least one verified traffic_ref"
+      (agent/tools.go:1722-1734)
+
+6. Semua goal tetap open → GoalMet tidak pernah true
+      → saat deadline/budget habis, settle menulis status = timeout
+```
+
+**Kontras yang membuktikan:** task 14 berakhir `done` karena 7 edge `proves` berasal dari **fact**, bukan finding. Fact tidak butuh kuitansi traffic. Task lain: **0 edge `proves`**.
+
+**Praktisnya:** temuanmu tetap nyata dan bisa diekspor (44 finding, 10 di antaranya dari task 24). Yang hilang: goal tidak tertutup, status tidak `done`, dan retest/report-versioning berbasis bukti tidak bisa jalan.
+
+## 3. Kenapa selalu ~20 menit
+
+Karena **itu timeout yang saya set**, lalu ditambah drain. Bukan batas internal ARTEX.
+
+| Task | `timeout_seconds` | Durasi nyata | Selisih |
+|---|---|---|---|
+| 17 | 1200 | 1281 s | +81 s (drain) |
+| 19 | 1200 | 1306 s | +106 s |
+| 20 | 1200 | 1320 s | +120 s |
+| 21 | 2400 | 2451 s | +51 s |
+| 24 | 3000 | 3173 s | +173 s |
+| 16 | 2400 | **1404 s** | berhenti **lebih awal** — budget habis |
+| 26 | 3000 | **2277 s** | berhenti **lebih awal** — budget habis |
+| 14 | 900 | 939 s | **done** |
+
+Jadi: kalau timeout 1200 s → berhenti di ~20 menit. Kalau saya set 2400/3000 → berhenti di 40/53 menit. Dua yang lebih cepat dari deadline adalah budget (12M) yang habis dulu, bukan jam.
+
+Alasannya settle butuh drain ±90 s untuk worker yang masih jalan (`drain timed out (1m30s)`), jadi durasi selalu sedikit di atas timeout.
+
+## 4. Supaya `done` benar-benar tercapai
+
+| Opsi | Cara | Hasil | Biaya/risiko |
+|---|---|---|---|
+| **A** | Goal berbasis **fact** (seperti task 14) | `done`, temuan tetap ada | tidak ada; terbukti |
+| **B** | Perbaiki jalur capture: rantai egress proxy → recording proxy | `done` **dan** binding/retest jalan | butuh patch source di branch (tidak ada opsi konfigurasi di v0.7.1) |
+| **C** | Perbaiki `WebFetch` agar hop proxy-nya tidak ditolak policy | capture panel jalan | juga perubahan kode |
+
+Kalau kamu setuju, saya kerjakan **B** di branch terpisah dari commit `6479ed7` (tanpa mengubah pin default), lalu verifikasi dengan satu task kecil: harus muncul `finding_traffic_bindings` > 0 dan status `done`. Itu satu-satunya jalan agar completion benar-benar nyata, bukan sekadar label.
+
+Riset pendukung sedang berjalan untuk mengutip konstanta timeout dan rantai `done` dari kode (hasilnya ke `~/cyber
+
+… (dipotong, 4121 karakter)
+
+### 2026-12-09 15:12 · user
+
+Delegated task node:delegated-task:command%3Amcp%3A890e62af-8a51-40bd-b35e-495b51e4d3bc%3Adelegate-task%3Ad2ca822e-1c32-4603-b20f-30446ecca309 (Riset kenapa ARTEX timeout ~20 menit) [completed]:
+Selesai. Output: `/home/kelanach/cybersec/research/artex-timeout-vs-done-2026-12-09.md` (160 baris, semua `file:baris` sudah diverifikasi satu per satu dengan `sed -n`).
+
+Temuan inti (yang tidak terlihat dari data terukur):
+
+1. **Ada dua jam 1200 s, bukan satu.** `agents.run_seconds` default 1200 (`db/db.go:289`, `server/server.go:453`) = jam per-*intent* worker, dan `tasks.timeout_seconds` = jam absolut task. Yang pertama **tidak** mengakhiri task — ia hanya menyetel intent `exhausted` dan membangunkan planner (`server/engine.go:1630-1635`). Jadi "20 menit" pada timeout 1200 kebetulan karena dua angka itu sama.
+
+2. **Penyebab `timeout` bukan jam, tapi gerbang `prove_goal`.** Settle menulis `status := "timeout"` dan hanya `if met` mengubahnya (`server/engine_timeout.go:282-285`). `met` hanya datang dari planner, dan untuk finding ia menolak bila `VerifyFindingProofForNode` tidak menemukan binding (`agent/tools.go:1723`, `db/finding_traffic.go:583-587`). Pada `hardBudget`, round planner terakhir bahkan **dilewati** — `done` mustahil secara struktural.
+
+3. **Traffic worker tidak mungkin terekam di sandbox — ini bukan salah konfigurasi.** `FilterPanelEnv` membuang `HTTP_PROXY`/`HTTPS_PROXY`/`ALL_PROXY`/`NO_PROXY` (`sandbox/validate.go:73-77`), container hanya memakai `artex-egress-<id>:3128` (`sandbox/docker.go:554-559`), dan proxy itu melakukan dial langsung tanpa upstream (`sandbox/proxy.go:67`). Recording proxy panel listen `127.0.0.1:8788` saja (`docker-compose.yml:88`). → **tidak ada opsi konfigurasi di v0.7.1** untuk merantai keduanya; `global_proxy` adalah upstream MITM, bukan rantai sebaliknya.
+
+4. **Jalur `done` yang terbukti adalah `fact`, bukan finding** — dan itu persis task 14: provenance `recorded`/`operator` + `activity_id` valid melewati gerbang binding (`agent/tools.go:1650-1712`).
+
+Tiga opsi di laporan: (1) tutup goal lewat `fact` tanpa ubah infra; (2) capture+binding nyala **dan** worker keluar dari sandbox; (3) binding manual dari sisi panel. Rekomendasi: Opsi 1 untuk lab, Opsi 2 hanya kalau finding HTTP harus benar-benar `done`.
+
+Skill yang dipakai: tidak ada yang cocok dari daftar (ini investigasi baca-saja atas kode pihak ketiga, bukan implementasi); metodologi mengikuti aturan verifikasi `verification-before-completion`.
+
+### 2026-12-09 15:12 · assistant
+
+Riset menemukan dua hal yang mengoreksi penjelasan saya. Saya verifikasi baris kodenya sendiri.
+
+### 2026-12-09 15:12 · assistant
+
+## Koreksi untuk jawaban saya sebelumnya
+
+Saya bilang "20 menit itu timeout yang saya set, bukan batas internal". Itu **setengah benar**. Riset menemukan ada **dua jam 1200 detik**:
+
+| Jam | Arti | Bukti |
+|---|---|---|
+| `tasks.timeout_seconds` | batas absolut task (yang saya set 1200/2400/3000) | tabel `tasks` |
+| `agents.run_seconds` | batas **satu intent worker**, default **1200** untuk semua agent | `db/db.go:289`, `server/server.go:453` |
+
+Yang kedua inilah yang membuat tiap worker berhenti di ~20 menit walau task timeout-nya 3000 detik: worker-nya ditandai `exhausted`, lalu planner dibangunkan. Pada run yang timeout-nya 1200, kedua jam itu **kebetulan sama** — karena itu terlihat seperti satu batas.
+
+```
+agents: planner=1200s · worker=1200s · goals=1200s · mainagent=1200s · reporter=1200s · retester=1200s
+```
+
+Dan itu bisa diubah: `PATCH /api/agents/{key}` (`server/server.go:1017`). Saya belum pernah menyentuhnya — itu kesalahan tuning saya.
+
+## Kenapa `done` tidak pernah muncul
+
+Bukan soal jam sama sekali:
+
+```go
+// server/engine_timeout.go:282-285
+status := "timeout"
+if met {
+    status = "done"
+}
+```
+
+Settle **selalu menulis `timeout`** kecuali `met == true`, dan `met` hanya datang dari planner. Untuk finding, planner menolak menutup goal tanpa traffic binding (`agent/tools.go:1723`). Dan binding itu **mustahil** di mode sandbox — bukan salah konfigurasi, tapi desain:
+
+| Fakta | Bukti |
+|---|---|
+| Env proxy panel dibuang saat menyusun env worker | `sandbox/validate.go:73-77` (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`) |
+| Worker hanya memakai `artex-egress-<id>:3128` | `sandbox/docker.go:554-559` |
+| Egress proxy **dial langsung**, tanpa upstream/rantai | `sandbox/proxy.go:61-67` (`DialPinned`) |
+| Recording proxy panel hanya di `127.0.0.1:8788` | `docker-compose.yml:88` |
+
+Tambahan yang memperburuk: saat budget habis keras, round planner terakhir **dilewati** (`lifetime spend exceeded hard ceiling, skipping final planner round`). Jadi bahkan kesempatan menutup goal lewat fact pun hilang.
+
+**Kesimpulan:** di `ARTEX_SANDBOX=required`, task dengan finding HTTP **secara struktural tidak bisa `done`**. Yang bisa `done` hanya goal yang ditutup **fact** — itu yang terjadi di task 14 (7 edge `proves` dari fact).
+
+## Tiga opsi, dengan konsekuensinya
+
+| Opsi | Cara | Hasil | Catatan |
+|---|---|---|---|
+| **1** ✅ | Goal ditutup oleh **fact** ("rekam yang teramati sebagai fact, tandai goal met") | `done` + finding tetap tercatat & bisa diekspor | tanpa ubah infra; terbukti task 14 |
+| **2** ❌ | Nyalakan capture + binding, worker keluar dari sandbox | `done` + binding + retest | **menghapus isolasi** — tidak saya sarankan |
+| **3** | Binding manual dari sisi panel (`POST /api/exploration/findings/{id}/traffic` dengan `traffic_refs` hasil capture panel) | binding terisi, goal bisa ditutup | hanya berlaku untuk request yang panel sendiri rekam; tidak otomatis |
+
+## Rekomendasi konkret (semua bisa saya kerjakan)
+
+1. **Naikkan `worker.run_seconds` ke 3600** (dan `planner` juga) supaya intent tidak dipotong di 20 menit. Ini tuning yang benar-benar berpengaruh, dan belum pernah dipakai.
+2. **Pakai opsi 1** untuk goal: setiap area diakhiri "rekam fact, tandai goal met" → status `done` dengan temuan tetap utuh.
+3. **Backup sudah dipangkas** ke 2 (89 M, keduanya lolos verifikasi).
+4. Opsi 2 saya tinggalkan, kecuali kamu memang mau melepas sandbox — dan itu berarti lab kehilangan kontrol egress yang selama ini menyelamatkan (ingat task 23: 29 percobaan, 0 byte).
+
+Kalau kamu setuju, saya jalankan **satu** task uji pada boxbox dengan goal berbasis fact + `worker.run_seconds=3600`, target hasilnya: `status: done`, `goals X met / 0 open`, dan finding tetap bertambah. Perkiraan ~30–40 menit, ±$0.3. Itu pembuktian langsung, bukan klaim.
+
+Riset lengkap: `~/cybersec/research/artex-timeout-vs-done-2026-12-09.md` (160 baris, tiap `file:baris` sudah dicek ulang oleh saya: `db/db.go:289`, `server/server.go:453`, `server/engine_timeout.go:
+
+… (dipotong, 4215 karakter)
 
 
 ## Links
