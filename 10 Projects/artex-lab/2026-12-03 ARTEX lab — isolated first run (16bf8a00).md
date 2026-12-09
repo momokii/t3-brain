@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-09T15:27:46.779Z"
+updated: "2026-12-09T16:00:32.337Z"
 source: "t3"
 generated: true
 ---
@@ -2509,6 +2509,10 @@ dan seetelah itu $implement pastikan untuk jalankan semua rekomendasi yang ada s
 ### 2026-12-09 15:26 · assistant
 
 Temuan **tidak hilang** saat task dihapus (44 tetap) — jadi membersihkan task aman. Sekarang jalankan rekomendasi. Pertama, naikkan jam per-intent.
+
+### 2026-12-09 16:00 · assistant
+
+Log menunjukkan penyebab sebenarnya: deadline tercapai saat worker masih jalan, jadi **planner tidak pernah menjalankan ronde penutup** (`quiet: work in flight, goals unchanged, edge round skipped`). Ada knob yang belum saya pakai: `plan_quiet_mode`.
 
 
 ## Links
