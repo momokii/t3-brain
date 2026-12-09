@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-09T16:49:56.597Z"
-updated: "2026-12-09T16:54:22.775Z"
+updated: "2026-12-09T17:05:21.133Z"
 source: "t3"
 generated: true
 ---
@@ -106,6 +106,93 @@ Map-nya arahnya benar (workbench, bukan scanner; evidence chain dari hari pertam
 | **H** | **`lab` kegemukan:** provisioning + network policy + image digest + seeding + mock tool + canary + readiness + cleanup. Plus dependensi ke `planning` yang tidak dipakai — lab tidak mengonsumsi test plan, ia mengonsumsi seed manifest. | `05` §1; `04` §5 | Tidak bisa diselesaikan dalam satu sesi; dan `planning` jadi dependency
 
 … (dipotong, 14283 karakter)
+
+### 2026-12-09 17:02 · user
+
+Update riset v2 (9 Des 2026) — baca ulang dokumen yang berubah, jangan ulangi seluruh riset.
+
+File yang berubah:
+- `HANDOFF.md` (status + temuan + gate)
+- `docs/00-research-summary.md`
+- `docs/02-market-evidence.md`
+- `docs/06-mvp-and-gates.md`
+- `docs/07-open-questions.md`
+- `docs/research-verification.md`
+- `docs/research-full.md` — v2, 1.578 baris, 65 sumber S + 14 L
+- `docs/archive/research-v1-2026-12-09.md` — versi lama
+
+Perubahan faktual yang harus masuk ke Phase 0:
+1. Bukti bayar terkuat ada di government/prime assurance, bukan agency/SMB:
+   - NIST $323.943,85 (AI Red Team Event Support)
+   - NIST $109.908 (AI Red-Teaming Planning)
+   - USMC TECOM $500.000 (LLM AI Assurance Testing, 2026–2027)
+   Ini terverifikasi lewat USAspending API. Jangan pakai government contract sebagai anchor harga agency.
+2. “Evidence” sudah table stakes: Cranium, Mindgard, Pillar/Vanta menjual evidence/attestation. Celahnya bergeser ke evidence per klien + workflow + retest + white-label.
+3. Promptfoo: akuisisi oleh OpenAI **diumumkan** 9 Mar 2026, tetapi **closing subject to customary conditions**; tetap MIT; free 10k probes/bulan; MCP Proxy adalah enterprise (bukan free).
+4. Gate berubah: **2 deposit/LOI + 3 design partner + 1 evidence pack diterima + 1 review legal/otorisasi**. Bukan hanya “2 paid assessment”.
+5. Harga hipotesis: standard **$7.5k–12k**/engagement 5 hari; pilot **$4.5k**; retest **20–30%**.
+6. TED notice 864574-2025 (€7.373.017,5) **UNVERIFIED** — fetch HTTP 405. Jangan jadikan fakta.
+7. Di `research-full` §8.5, `finding_id` sudah dikoreksi: `evidence_hash` bukan bagian natural key. Jika map/spec mengikuti, pastikan finding upsert tidak memakai evidence hash di key.
+8. MITRE ATLAS angka 16/235/44/85 belum diverifikasi independen di thread ini; pin versi, jangan hardcode.
+
+Tugas:
+- Baca delta di atas + dokumen v2.
+- Evaluasi apakah capability map yang kamu ajukan berubah karena bukti baru (terutama `standards`, `evidence`, `pack`, `Approval`, prioritas `console`/MSP).
+- Beri **delta singkat** pada Phase 0: apa yang berubah, apa yang tetap, dan apakah rekomendasi Q1–Q4 berubah.
+- **Jangan tulis spec, plan, task, atau kode.** Masih menunggu approval map + Q1–Q4.
+- Jangan mengulang riset dari nol; verifikasi hanya jika ada klaim baru.
+
+Balas ringkas; tidak perlu menyalin seluruh map lagi.
+
+### 2026-12-09 17:04 · assistant
+
+Sudah baca ulang 7 file yang berubah + bagian `research-full` v2 yang menyentuh map (§8.5, §8.6, §8.8–8.10, §9.2, §12.3, §12.6–12.7). Berikut delta Phase 0.
+
+## 1. Verifikasi delta
+
+| Klaim v2 | Bukti yang saya baca | Efek ke Phase 0 |
+|---|---|---|
+| 65 `[S]` + 14 `[L]`, 1.578 baris | grep `[S#]`/`[L#]` → 65/14; `wc -l` → 1578 | konsisten, tidak ada sumber menggantung |
+| NIST/USMC assurance | `00` §2.1; `02` §2; `research-verification` §2 | **input Q1**, bukan anchor harga |
+| Evidence table stakes | `00` §2.2; `research-full` §1.2.2 (baris 59) | geser diferensiasi → `pack`/`retest` |
+| Promptfoo/OpenAI diumumkan, MCP Proxy enterprise | `00` §2.3; `research-verification` §2 | **validasi** `adapter-oss` tetap P1 |
+| Gate baru | `HANDOFF` §7.3; `06` §8; `research-full` §12.3 | **build order exit check berubah** |
+| Harga $7.5k–12k / $4.5k / 20–30% | `02` §2; `06` §6; `07` §4 | tidak ada efek map |
+| TED €7.37M UNVERIFIED | `00` §2.1; `02` §2; `research-verification` §3 | jangan masuk template report |
+| `finding_id` tanpa `evidence_hash` | `research-full` §8.5 baris 780–782 | **kontrak `findings` berubah** |
+| ATLAS 16/235/44/85 belum diverifikasi | `research-verification` §3 | memperkuat `standards` |
+
+## 2. Apa yang **tetap**
+
+Map yang saya ajukan tidak gugur. Semua module id, arah dependensi, dan build order fase 0–14 bertahan. Yang berubah hanya **justifikasinya** — sekarang didukung bukti, bukan inferensi:
+
+| Modul | Status | Bukti v2 |
+|---|---|---|
+| `core` | **diperkuat** | §8.5: `spec_hash`, `run_key`, `finding_id`, `report_hash` semuanya `SHA256(JCS(...))`. Empat kontrak identitas berbagi satu kanonikalisasi → wajib satu pemilik, fase 0. |
+| `standards` | **diperkuat, naik bobot** | `control_id` sekarang **bagian dari `finding_id`** (§8.5). Katalog jadi objek identitas, bukan kosmetik: kalau katalog berubah tanpa versi, `finding_id` berubah diam-diam. |
+| `pack` | **diperkuat** | §8.9 menambah `verify.sh`, `findings.json`, `controls_map.json`; §12.7 gate "verifier offline PASS". Verifier harus bisa dilepas sebagai artefak — tidak boleh menyeret SQLite. |
+| `engagement.Approval` | **diperkuat** | §8.8 aturan eksplisit: "skenario aktif tidak boleh jalan tanpa approval"; §12.7 "authorization test: run tanpa tanda tangan ditolak". |
+| `retest` | **diperkuat, tidak boleh digeser** | §1.2.2 menyebut retest sebagai bagian celah yang tersisa. Tidak boleh jadi P1. |
+
+## 3. Apa yang **berubah**
+
+### 3.1 Satu perubahan scope modul
+
+| Modul | Sebelum | Sesudah | Alasan |
+|---|---|---|---|
+| `adapter-mcp` | MCP stdio/HTTP | **MCP HTTP saja di V0**; stdio → P1 | §9.2 menulis "OpenAI-compatible + MCP HTTP". §12.6 Q4 menambahkan n8n/HTTP sebagai kandidat, bukan stdio. Memotong satu permukaan integrasi dari slice pertama. |
+
+### 3.2 Enam delta kontrak (tanpa modul baru)
+
+| # | Kontrak | Delta | Bukti |
+|---|---|---|---|
+| 1 | `engagement` | **`Client` jadi entitas first-class**, menggantikan `client_ref` string pseudonim. Butuh: identitas klien, namespace evidence per klien, ref template/branding. | Gate baru menuntut **3 design partner** dalam 45 hari; celah yang tersisa = "evidence per klien + white-label" (§1.2.2). `client_ref` opaque tidak cukup untuk 3 klien paralel. |
+| 2 | `engagement.Authorization` | Tambah **rendered human-readable packet** (MD/PDF) + `signature_hash`. Bukan cuma JSON. | §7.2 authorization packet; gate "1 review legal/otorisasi" hanya mungkin kalau lawyer bisa membacanya. |
+| 3 | `evidence` | Tambah `RetentionPolicy` + **`DeletionCertificate`**; redaction **sebelum** simpan. | §8.6: "delete hanya lewat kebijakan retensi + deletion certificate"; §8.9: "redaction sebelum render, bukan setelah". |
+| 4 | `evidence` | Backend blob harus **object-storage-compatible** (S3/MinIO) + adapter filesystem untuk pack offline. | §8.10 topologi V0 = Compose + Postgres + MinIO. |
+| 5 | `findings` | Natural key = `engagement_id ‖ scenario_id ‖ control_id ‖ component_id ‖ root_cause`. **Tanpa `evidence_hash`.** `control_id` ma
+
+… (dipotong, 9160 karakter)
 
 
 ## Links
