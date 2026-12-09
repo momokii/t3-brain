@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3A579f9c8d-9ae5-46d7-9b72-1f74c716a738%3Adelegate-task%3Af005d7bc-392f-4995-94a2-fdcddfd3d28e"
 project: "kelanach"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-09T16:22:37.167Z"
-updated: "2026-12-09T16:45:03.556Z"
+updated: "2026-12-09T16:55:28.488Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Riset e2e Agent Assessment Workbench
 
 - Project: [[kelanach Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -63,6 +63,28 @@ Aturan:
 ### 2026-12-09 16:22 · assistant
 
 I'll start by reading the local context files, then verify external claims against primary sources.
+
+### 2026-12-09 16:55 · assistant
+
+**File:** `/home/kelanach/cybersec/research/agent-assessment-workbench-e2e-2026-12-09.md`
+**Baris:** 1.575 · **Ukuran:** 104.961 byte
+**Verifikasi:** `test -f` + `test -s` lolos; `wc -l` = 1.575; `read` berhasil membaca isi file; 65 referensi `[S…]` dan 14 referensi `[L…]` semuanya terdefinisi.
+
+**5 temuan paling penting:**
+
+1. **Permintaan yang terbukti dibayar ada di lapisan pemerintah/assurance, belum di agency/SMB.** NIST membayar $323.943,85 (AI red team event support) dan $109.908 (AI red-teaming planning); USMC TECOM $500.000 (LLM AI assurance testing, 2026–2027); EU Commission mencatat kontrak €7.373.017,5. Tidak ada harga/kontrak/studi kasus publik yang menunjukkan agency 5–50 orang membayar $4.500–$7.500 untuk assessment agent.
+
+2. **“Evidence” sudah menjadi table stakes, tetapi “evidence per klien untuk agency/MSP” belum dikemas.** Cranium (AI Cards), Mindgard (“Evidence-Backed”), dan Pillar/Vanta sudah menjual evidence/attestation. Di homepage enam vendor agent-security yang dicek, tidak ada yang menyebut MSP, white-label, atau multi-tenant. Celahnya bergeser ke workflow + multi-client + retest.
+
+3. **Scanner dan MCP proxy terkomoditisasi, bahkan digratiskan.** Promptfoo (sejak 9 Mar 2026 bagian dari OpenAI) tetap MIT, memberi 10.000 probes/bulan gratis, dan punya MCP Proxy. Strix, Garak, PyRIT, DeepTeam, Inspect AI, AgentDojo, dan Snyk Agent Scan menutup banyak primitif. Moat harus di otorisasi, bukti yang bisa diverifikasi, report yang diterima klien, dan retest—bukan deteksi.
+
+4. **EU AI Act dan standar lain sering dipakai terlalu jauh.** Art. 12/14/15 hanya untuk high-risk; tanggal bergeser: general application 2 Agu 2026, Annex III high-risk 2 Des 2027, Annex I 2 Agu 2028. OWASP Agentic/LLM dan MITRE ATLAS adalah taksonomi/pengetahuan, bukan sertifikasi. Bahasa produk harus “mendukung evidence untuk kontrol X”, bukan “compliant”.
+
+5. **Rekomendasi: CONDITIONAL GO untuk Agent Assessment Workbench + paid assessment; NO-GO untuk control plane ACP penuh atau scanner otonom sekarang.** Gate: 2 deposit/LOI, 3 design partner, 1 evidence pack diterima klien/auditor, dan 1 review hukum/otorisasi. Ini adalah perubahan arah dari dokumen ACP sebelumnya: workbench dulu, control plane nanti.
+
+**Caveat:** tidak ada interview pelanggan dalam riset ini, jadi WTP agency/SMB tetap hipotesis. Status CalypsoAI, Haize, dan Robust Intelligence ditandai **UNVERIFIED**; akuisisi Galileo oleh Splunk juga tanpa tanggal terverifikasi.
+
+**Skills:** `research`, `verification-before-completion`.
 
 
 ## Links

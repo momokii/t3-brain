@@ -10,6 +10,7 @@ Start here. Generated indexes point at the T3 projects; manual zones are below.
 
 ## Projects
 
+- [[agent-assessment-workbench Index]] — agent-assessment-workbench
 - [[agent-security-product Index]] — agent-security-product
 - [[alarm_automation Index]] — alarm_automation
 - [[artex-lab Index]] — artex-lab
