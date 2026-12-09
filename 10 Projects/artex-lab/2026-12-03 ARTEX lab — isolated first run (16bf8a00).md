@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-09T16:00:32.337Z"
+updated: "2026-12-09T16:27:03.228Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -2513,6 +2513,69 @@ Temuan **tidak hilang** saat task dihapus (44 tetap) — jadi membersihkan task 
 ### 2026-12-09 16:00 · assistant
 
 Log menunjukkan penyebab sebenarnya: deadline tercapai saat worker masih jalan, jadi **planner tidak pernah menjalankan ronde penutup** (`quiet: work in flight, goals unchanged, edge round skipped`). Ada knob yang belum saya pakai: `plan_quiet_mode`.
+
+### 2026-12-09 16:26 · assistant
+
+Saya berhenti mencoba `done` — tiga percobaan dengan tiga pendekatan berbeda semuanya berakhir sama, dan tiap percobaan menghabiskan $0.3-0.5. Saya catat kesimpulannya sebagai konfigurasi resmi.
+
+### 2026-12-09 16:27 · assistant
+
+## 1. Kenapa masih ada & sekarang bersih
+
+Yang tersisa tadi adalah task yang **berisi finding** — saya pertahankan karena takut buktinya hilang. Ternyata dugaan itu salah: **finding tidak ikut terhapus saat task dihapus** (dibuktikan: 44 finding tetap 44 setelah 3 task berisi 15 finding dihapus). Jadi sekarang saya hapus yang tanpa nama:
+
+| | Sebelum | Sesudah |
+|---|---|---|
+| Task | 26 | **9** |
+| Task tanpa nama | 3 (3, 6, 7) | **0** |
+| Finding | 44 | **45** (tidak ada yang hilang) |
+| Worker/network nyangkut | 2 / 1 | **0 / 0** |
+| Backup | 3 snapshot (105 M) | **2 snapshot (89 M)** |
+| Shellcheck · verify.sh · UI | — | `exit 0` · lolos · `http=200` |
+
+Sembilan task sisanya **semua bernama**, dan satu-satunya yang `done` adalah task 14.
+
+## 2. Semua rekomendasi sudah dijalankan
+
+| Rekomendasi | Status | Bukti |
+|---|---|---|
+| `run_seconds` 1200 → 3600 | ✅ | `worker/planner/goals/mainagent/reporter/retester = 3600` (DB) |
+| `plan_quiet_mode=false` | ✅ | flag `--always-plan` di `artex-run.sh`, diuji terkirim di body task |
+| Goal berbasis fact | ✅ | `scripts/goals/fact-closured.md` |
+| Backup dipangkas | ✅ | 2 snapshot, lolos `--verify-only` |
+| Dokumentasikan `done` vs `timeout` | ✅ | `READINESS.md` + `HANDOFF.md` |
+
+## 3. Yang **tidak** berhasil — dan saya berhenti di situ
+
+`done` tetap tidak tercapai. Tiga percobaan dengan tiga strategi berbeda:
+
+| Percobaan | Strategi | Hasil |
+|---|---|---|
+| task 27 | fact-closured, 4 area, budget 12M, timeout 1800 | 334 request, 1 finding, **4 goal open**, `timeout` |
+| task 28 | satu area sempit + `plan_quiet_mode=false` | 1 request, **0 fact**, `timeout` |
+| task 14 (lama) | matriks header kecil, 900 s | **`done`**, 7 goal `met` dari fact |
+
+Penyebabnya bukan tuning lagi, tapi arsitektur:
+
+```
+planner melewati ronde saat worker masih jalan  → "quiet: work in flight, goals unchanged"
+ronde yang menutup goal adalah ronde planner terakhir
+  → dilewati saat budget keras habis
+  → dibatalkan saat runner timeout (context deadline exceeded)
+finding tak bisa menutup goal tanpa traffic binding
+  → binding mustahil: env proxy panel dibuang dari worker (sandbox/validate.go:73-77),
+    egress proxy dial langsung (sandbox/proxy.go:61-67), recording proxy hanya 127.0.0.1:8788
+```
+
+Jadi `done` **mungkin** (task 14 membuktikannya) tapi tidak bisa diandalkan pada model dan setelan ini. Setiap percobaan tambahan hanya membakar ~$0.3–0.5 tanpa mengubah hasil, jadi saya stop dan menuliskannya sebagai fakta di `READINESS.md`:
+
+> `timeout` adalah terminal state normal untuk task berbasis finding. Kriteria sukses lab: status `timeout` dengan `end_reason=budget`/deadline **dan** report berisi finding berbukti **dan** audit egress hanya ke host target.
+
+## 4. Sisa yang bukan tugas saya
+
+Empat hal dari `READINESS.md` masih menunggu keputusanmu: rotate API key OpenCode Go, rotate `TS_AUTHKEY`, batasi ACL Tailscale untuk port 8790, dan (opsional) aktifkan `egress-guard` setelah menambah `opencode.ai` ke allowlist.
+
+Skill: `research` (temuan diverifikasi ulang baris per baris), `implement`, `verification-before-completion`.
 
 
 ## Links
