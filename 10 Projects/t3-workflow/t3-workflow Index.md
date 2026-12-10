@@ -12,6 +12,9 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-03 Remediation Task 4 CI audit (45787385)]] — `completed`
+- [[2026-12-03 Re-review remediation Task 3 (47f29c99)]] — `completed`
+- [[2026-12-03 Fix remediation Task 3 (c0dc53ea)]] — `completed`
 - [[2026-12-03 Review remediation Task 3 (be656237)]] — `completed`
 - [[2026-12-03 Remediation Task 3 tests browser artifact (14478209)]] — `completed`
 - [[2026-12-03 Review remediation Task 2 (e8b63021)]] — `completed`
@@ -115,9 +118,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-12-03 Re-review remediation Task 4 (73c5075d)]] — `completed`
 - [[2026-12-03 Fix remediation Task 4 (305e5bf5)]] — `completed`
 - [[2026-12-03 Review remediation Task 4 (2b3f5bcc)]] — `completed`
-- [[2026-12-03 Remediation Task 4 CI audit (45787385)]] — `completed`
-- [[2026-12-03 Re-review remediation Task 3 (47f29c99)]] — `completed`
-- [[2026-12-03 Fix remediation Task 3 (c0dc53ea)]] — `completed`
 
 ## Tickets
 
