@@ -12,6 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-03 Review remediation Task 2 (e8b63021)]] — `completed`
+- [[2026-12-03 Remediation Task 2 backup refactor (ca10dcd0)]] — `completed`
 - [[2026-12-03 Re-review tokenless POST wording (ea508d9b)]] — `completed`
 - [[2026-12-03 Finish tokenless POST docs (1a4daaf6)]] — `completed`
 - [[2026-12-03 Re-review remediation Task 1 (e14c4cd3)]] — `completed`
@@ -116,8 +118,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-12-03 Fix remediation Task 3 (c0dc53ea)]] — `completed`
 - [[2026-12-03 Review remediation Task 3 (be656237)]] — `completed`
 - [[2026-12-03 Remediation Task 3 tests browser artifact (14478209)]] — `completed`
-- [[2026-12-03 Review remediation Task 2 (e8b63021)]] — `completed`
-- [[2026-12-03 Remediation Task 2 backup refactor (ca10dcd0)]] — `completed`
 
 ## Tickets
 
