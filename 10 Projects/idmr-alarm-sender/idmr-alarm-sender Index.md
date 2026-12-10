@@ -12,6 +12,8 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-03 Spec review Wazuh staging (c7ec9bb2)]] — `completed`
+- [[2026-12-03 Standards review Wazuh staging (546b3f15)]] — `completed`
 - [[2026-12-02 Check hot-client spike analysis (4773a6c2)]] — `completed`
 - [[2026-12-02 Review end-to-end Wazuh spike plan (34b90a34)]] — `completed`
 - [[2026-12-02 Cross-check Go sender trade-offs (635604d5)]] — `completed`
@@ -33,8 +35,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-12-04 Recheck Wazuh documentation standards (e9cbccb6)]] — `completed`
 - [[2026-12-04 Wazuh documentation spec check (931295a1)]] — `completed`
 - [[2026-12-04 Wazuh documentation standards check (642fc366)]] — `completed`
-- [[2026-12-03 Spec review Wazuh staging (c7ec9bb2)]] — `completed`
-- [[2026-12-03 Standards review Wazuh staging (546b3f15)]] — `completed`
 - [[2026-11-25 Review complete capture privacy and production safety (9f986329)]] — `completed`
 - [[2026-11-25 Review complete event capture correctness (b25594c0)]] — `completed`
 - [[2026-11-25 Verify full-capture transport and data boundaries (390206cf)]] — `completed`
