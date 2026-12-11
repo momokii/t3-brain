@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:d89a5f40-a745-4383-a3a2-854f93e6b0c1"
 project: "monid-tiktok-research"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-11T06:39:14.122Z"
-updated: "2026-12-11T10:30:32.625Z"
+updated: "2026-12-11T10:31:33.648Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Monid — TikTok research toolkit
 
 - Project: [[monid-tiktok-research Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -516,6 +516,71 @@ $research  didasarkan data yang ada coba cari ide untuk sebuah aplikasi dikemban
 ### 2026-12-11 10:27 · assistant
 
 Saya sintesis ide produknya langsung dari data free tier yang sudah terverifikasi (tanpa live call baru), lalu simpan sebagai note riset baru.
+
+### 2026-12-11 10:31 · assistant
+
+Ide yang paling masuk akal: **Outlier Radar** — aplikasi watchlist kompetitor yang fokus pada video outlier, hook, dan komentar. Ini paling pas dengan free tier karena **1 call/akun/hari** untuk watchlist, lalu enrich hanya 1–2 outlier.
+
+## Rekomendasi utama — Outlier Radar
+
+**Untuk:** video-maker, content agency, brand social team.
+
+**Alur harian:**
+1. Watchlist 10–50 akun TikTok/YouTube.
+2. 1 call/akun: `videos` TikTok atau `channel-videos` YouTube → 10 video terbaru.
+3. Hitung median views kreator; tandai outlier.
+4. Untuk 1–2 outlier: `comments` + `transcript` (+ `video` jika perlu).
+5. Opsional Reddit: `subreddit-posts` 25 + `comments` 25 untuk pain point.
+6. Output: brief berisi outlier ratio, hook/transcript, tema komentar, dan ide konten.
+
+**Call budget:**
+- 10 akun + 5 outlier = **20 call/hari**
+- 50 akun = **60–65/hari**
+- 100 akun = **110–115/hari**
+
+Masih di bawah 200/hari, tetapi **50/jam** mengikat: 50 akun sudah tepat di batas satu jam, jadi sebar fetch ke 2 jam; 100 akun sebar ke 3 jam.
+
+**Kenapa ini yang terbaik:**
+- Memakai endpoint gratis paling bernilai: TikTok `videos` 10, comments 20, transcript; YouTube `channel-videos` 10, transcript + language.
+- Tidak butuh follower list, sounds, trends, ads, atau download.
+- Bisa reuse `monid-research` yang sudah ada: client allowlist, model, outlier ratio, report, rate-limit guard.
+- Ada willingness to pay yang jelas: creator/agency membayar untuk waktu riset yang hemat.
+
+## Runner-up — Voice-of-Customer Miner
+
+**Untuk:** indie SaaS founder, PM, product marketer.
+
+- Reddit: `subreddit-posts` 25 + `comments` 25 **threaded** (termasuk replies, `parentId`, `depth`) — ini kedalaman komentar terbaik di free tier.
+- TikTok/YouTube: search 10–20 + comments 20 untuk video teratas; transcript untuk 1–2 video.
+- Budget: sekitar **10 call/hari** untuk 3 subreddit + 2 search.
+- Output: pain point, kutipan, permintaan fitur, ide konten/positioning.
+
+## Ide lain di note
+
+1. **Content Repurposing Studio** — transcript YouTube/TikTok → hook, short script, newsletter. 3–4 call/video.
+2. **Niche Trend Radar** — search TikTok 20 + YouTube 10 + Reddit 10/25, enrich top 2. 5–8 call/hari per niche.
+3. **Instagram/Visual Teardown** — posts 12–36, reels 12/halaman, comments 50. 5–7 call/akun; posts ~1 menit.
+4. **B2B People Discovery** — LinkedIn search 10 orang + enrichment publik. Tanpa email/telepon.
+5. **Quota-aware research workspace** — wrapper/cache/scheduler untuk workspace sendiri; bukan reseller.
+
+## Aturan desain yang wajib
+
+- **BYO Monid workspace.** Satu workspace hanya 200 call/hari; aplikasi multi-user tidak boleh memakai satu workspace bersama. Setiap user connect akun Monid sendiri via OAuth/API key; aplikasi menjual workflow, bukan akses API.
+- **Search → filter → enrich.** Jangan panggil detail untuk semua hasil.
+- **Cache + incremental.** Fetch hanya item baru; dedupe by ID.
+- **`maxCost=0`.** Tidak ada fallback ke endpoint berbayar.
+- **Hormati 50/jam dan reset 00:00 UTC.**
+- **Jangan bangun:** reseller/proxy Monid, shared workspace multi-tenant, follower/following list, sounds/trends/ads/download, arsip historis penuh, atau produk X/Twitter free.
+
+## Yang tidak gratis
+
+Daftar followers/following, sounds, trending, ads, download, dan pagination dalam. **Angka** followers/following tetap gratis lewat profile/channel/user. X disebut di teks limit tetapi **tidak ada di 22 endpoint free** saat ini.
+
+Note lengkap — constraint, call budget, 7 ide, skor, MVP 4 minggu, risiko, dan 19 sumber — ada di:
+
+`docs/05-app-ideas-free-tier.md`
+
+Docs index sudah diperbarui. Tidak ada live call baru; hanya docs yang berubah. `uv run pytest` tetap **99 passed**.
 
 
 ## Links
