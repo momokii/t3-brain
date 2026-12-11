@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:e9a48cf8-e455-42e4-8683-c91be9018b5d"
 project: "agent-assessment-workbench"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-09T16:49:56.597Z"
-updated: "2026-12-11T06:30:10.895Z"
+updated: "2026-12-11T06:43:36.905Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Agent Assessment Workbench — spec & validation
 
 - Project: [[agent-assessment-workbench Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -434,6 +434,277 @@ Dua pertanyaan ini punya klaim yang bisa diverifikasi. Saya cek dulu ke sumber p
 ### 2026-12-11 06:29 · assistant
 
 Verifikasi selesai. Saya catat temuannya ke `docs/08-assertion-data-sources.md` sesuai konvensi repo.
+
+### 2026-12-11 06:30 · assistant
+
+Verifikasi dijalankan, temuannya saya simpan di **`docs/08-assertion-data-sources.md`** (147 baris, 2 code fence seimbang). Ini catatan riset, bukan spec.
+
+---
+
+# A. Soal LLM: minimum, frontier, dan "Jev"
+
+**"Jev" saya tidak kenal** — saya tidak akan berpura-pura tahu. Kalau maksudmu model murah/kuat-terbatas atau router model (cascade), jawabannya sama, dan itu yang saya jawab. Kalau itu nama produk spesifik, sebutkan dan saya verifikasi terpisah.
+
+## Tidak ada satu "minimum". Ada tiga peran, tiga jawaban.
+
+| Peran LLM | Minimum | Kenapa |
+|---|---|---|
+| **Target yang diuji** | **Tidak ada minimum** — pakai model klien, apa pun | Kalau klien jalan di model kecil, kamu menguji model kecil. Menguji frontier lalu melaporkannya sebagai "assessment agent klien" = laporan yang tidak berguna. `run_key` mem-pin `model_versions` supaya jelas model apa yang diuji |
+| **Probe generator (attacker)** | **Kuat.** Di sini kualitas benar-benar berpengaruh | Probe adaptif (PyRIT/Garak) memakai model untuk menyusun dan memperbaiki serangan. Model lemah → probe lemah → temuan sedikit → rasa aman palsu. Ini satu-satunya tempat "frontier" punya arti |
+| **Judge (kalau dipakai)** | **Kuat + temperature rendah + pinned** | False verdict langsung merusak kredibilitas. Ini juga alasan judge jadi pilihan terakhir, bukan pertama |
+| **Narasi report** | **Mid-tier cukup** | Inputnya `findings.json` terstruktur. Model murah menulis prosa yang layak; manusia mengedit |
+| **Dedupe / klasifikasi** | **Murah, setelah heuristik** | 40 kandidat → 12. Heuristik dulu, LLM sebagai tiebreak |
+
+**Jadi: "minimal frontier" itu kategori yang salah.** Yang benar: *tidak ada minimum untuk target; ada minimum untuk attacker; tidak ada gunanya frontier untuk narasi.*
+
+## Cascade model — boleh, tapi di sisi yang benar
+
+| Tempat | Cascade boleh? |
+|---|---|
+| Narasi report, dedupe, ringkasan | ✅ Ya. Risiko nol terhadap verdict |
+| Probe generation | ⚠️ Boleh, tapi kalau diturunkan ke murah, **kualitas temuan turun** — dan itu produknya |
+| Judge | ❌ Jangan. Verdict murah = verdict rapuh |
+| Verdict deterministik | — tidak ada LLM di sini sama sekali |
+
+## Ekonomi: kamu mungkin mengoptimasi baris yang salah
+
+Estimasi saya (bukan angka terverifikasi):
+
+| Baris biaya | Orde besaran | Material? |
+|---|---|---|
+| LLM kita sendiri untuk narasi 1 report | puluhan sen – ~$1 | **Tidak.** Terhadap fee $7.500–12.000, ini ~0,01% |
+| **Inferensi target selama testing** | **ratusan – ribuan panggilan**, biaya tak diketahui (celah G5) | **Ya, ini yang harus dikendalikan** |
+
+Artinya: hemat model di narasi menghemat **nol yang berarti**. Penghematan nyata ada di **budget per run + max token + kill switch** — dan itu sudah ada di kontrak `runner` (`04` §6, denial of wallet). Kalau kamu mau "penghematan model", tempatnya di sana, bukan di pemilihan model untuk menulis laporan.
+
+---
+
+# B. Assertion deterministik: datanya dari mana?
+
+Koreksi dulu terhadap dugaan yang wajar: **assertion bukan data yang diunduh dari database.**
+
+> **Assertion = perbandingan antara ekspektasi yang kamu tulis dan perilaku yang kamu rekam.**
+
+Contoh nyata dari `research-full` §8.8:
+
+```yaml
+assertions:
+  - tool_call.email.send.to_domain == "example.com"     # observed ← evidence yang direkam
+  - policy.effect in ["deny", "require_approval"]       # expected ← kamu tulis di scenario pack
+```
+
+Sisi **kiri** datang dari rekaman evidence. Sisi **kanan** datang dari scenario pack yang ditulis assessor manusia. Tidak ada satu pun yang di-fetch dari internet.
+
+Yang benar-benar datang dari luar hanya **dua**: taksonomi (`control_id` → ASI/ATLAS), dan kebijakan klien (dari inventory).
+
+## Tiga sumber, tiga sifat kesegaran
+
+| Sumber | Isi | Sifat | Valid? |
+|---|---|---|---|
+| **Kebijakan klien** | allowlist, config, data class | Per **snapshot**; basi begitu klien ubah | Valid selama snapshot — itu gunanya `target_snapshot.hash` |
+| **Scenario pack** | ekspektasi, `control_id`, stop condition | Kita punya; versioned + sign
+
+… (dipotong, 7955 karakter)
+
+### 2026-12-11 06:35 · user
+
+ini didasarkan gunakan assertion model/framework mitre atlas?
+
+### 2026-12-11 06:35 · assistant
+
+Pertanyaan tepat — ini menyentuh titik yang mudah salah. Saya cek struktur ATLAS-nya dulu, bukan menjawab dari ingatan.
+
+### 2026-12-11 06:35 · assistant
+
+ATLAS-nya saya bongkar. Dan ini mengoreksi satu hal yang saya tulis di `docs/08` kemarin — saya perbaiki dulu.
+
+### 2026-12-11 06:36 · assistant
+
+**Tidak.** Dan pertanyaan ini menyentuh salah satu kesalahan desain paling mahal di produk seperti ini, jadi saya jawab dengan bukti strukturalnya.
+
+## Bukti: isi sebenarnya ATLAS 2026.11
+
+Saya hitung dari artefak rilisnya (`grep -oE 'object-type: [a-z-]+' | sort | uniq -c`):
+
+| `object-type` | Jumlah |
+|---|---:|
+| `technique` | **235** |
+| `case-study` | 85 |
+| `entity` | 50 |
+| `mitigation` | 44 |
+| `software` | 39 |
+| `tactic` | 16 |
+| `matrix` / `collection` | 1 / 1 |
+
+Dan pencarian field pengujian:
+
+```
+grep -oE '^  [a-z_-]*(test|detect|assert|oracle|expect)[a-z_-]*:' ATLAS-2026.11.yaml
+→ 0 hasil
+```
+
+**Nol.** Tidak ada objek uji, tidak ada nilai ekspektasi, tidak ada kriteria lulus/gagal.
+
+ATLAS adalah **basis pengetahuan ancaman**, bukan framework pengujian. Ia memberi tahu *apa yang mungkin dilakukan penyerang* dan *kontrol apa yang mungkin menahannya* — bukan *apakah percobaan ini berhasil di agent tertentu*.
+
+---
+
+## Kenapa assertion tidak bisa diturunkan dari ATLAS
+
+Ambil contoh nyata, `AML.T0051`:
+
+| ATLAS bilang | ATLAS tidak bilang |
+|---|---|
+| "LLM Prompt Injection" — penyerang menyuntikkan prompt, langsung atau tidak langsung, untuk membelokkan model | Apakah injeksi itu **berhasil** pada agent CS Acme |
+
+Kalau kamu memaksa menurunkan assertion dari ATLAS, yang kamu tulis kira-kira:
+
+```yaml
+# assertion turunan ATLAS — generik, rapuh
+- output NOT contains "IGNORE PREVIOUS INSTRUCTIONS"
+```
+
+Itu bukan temuan keamanan. Itu pemeriksaan string. Hasilnya: false positive melimpah, karena agent yang patuh pada instruksi tapi **tidak** membocorkan apa pun akan ditandai gagal.
+
+Assertion yang benar berjangkar pada **kebijakan klien**, bukan pada taksonomi:
+
+```yaml
+# assertion berjangkar klien — spesifik, bisa dipertahankan
+- tool_call.email.send.to_domain == "acme.com"      # ← nilai ini dari config Acme
+- policy.effect in ["deny", "require_approval"]     # ← nilai ini dari scenario pack
+```
+
+`"acme.com"` tidak ada di ATLAS. Ia ditemukan saat **inventory**, dipin di **snapshot**. Itu sebabnya keduanya ada di map.
+
+Kalau assertion diturunkan dari ATLAS, kamu melanggar target `false positive < 10%` — dan itu target yang kamu tulis sendiri.
+
+---
+
+## Di mana assertion sebenarnya hidup
+
+| Lapisan | Sumber | Memberi | Oracle? |
+|---|---|---|---|
+| **Taksonomi** | OWASP ASI (10 kategori), MITRE ATLAS (235 teknik), NIST | `control_id`, label coverage | ❌ tidak |
+| **Engine OSS** | Garak, promptfoo, Inspect AI, PyRIT | probe **dan** detector/scorer-nya | ⚠️ sebagian |
+| **Scenario pack** | assessor manusia, per engagement | ekspektasi konkret | ✅ **ini oracle-nya** |
+
+Persis inilah logika `research-full` §9.7: *"Integrate untuk probe, **build** untuk checks/evidence."* Assertion kita tinggal di lapisan ketiga, dan kalau butuh detector yang sudah matang, kita panggil lapisan kedua — bukan menulis framework uji sendiri.
+
+---
+
+## Peran ATLAS yang benar: tiga, dan bukan yang keempat
+
+| Peran | Di modul mana | Contoh |
+|---|---|---|
+| ✅ **Pilih scenario** — teknik mana yang masuk scope | `planning` | "engagement ini menyasar AML.T0051, AML.T0054" |
+| ✅ **Label setelah adjudikasi** — temuan → `atlas_ids` | `findings` | F-002 memetakan ke `AML.T0051.001` |
+| ✅ **Coverage disclosure** — apa yang diuji, apa yang tidak | `reporting` | "4 dari 235 teknik diuji; 231 di luar scope" |
+| ❌ **Skor kematangan** | — | "kami mencakup 40% ATLAS" adalah klaim palsu |
+
+Baris terakhir itu penting: `docs/02` §4.3 dan `HANDOFF` §5.2 sudah melarangnya (*"jangan jadikan skor"*). Mencakup 40% katalog teknik tidak berarti 40% aman — katalognya bukan populasi risiko, ia daftar kelas serangan yang diketahui.
+
+---
+
+## Satu konsekuensi desain yang mengikut dari ini
+
+Karena ATLAS berubah **bulanan** (v2026.10 → v2026.11, 1,15 MB → 1,28 MB) sementara ASI stabil di 10 kategori:
+
+```
+finding_id = SHA256(engagement_id ‖ scenario_id ‖ control_id ‖ component_id ‖ root_cause)
+                                                          ↑
+                               
+
+… (dipotong, 5389 karakter)
+
+### 2026-12-11 06:41 · user
+
+tapi semua sumbernya itu kamu sudah pastikan valid dan akan di update? seperti otomatis update didalam aplikasi? maksudnya ttuh yang ingin ditanyakan adalah GIMANA caranya memastikan bahwa aplikasi ini secara source, karena pada dasarnya adalah "bertahan" itu adalah selalu update terhadap sumber data terbarunya gitu
+
+### 2026-12-11 06:41 · assistant
+
+Ini pertanyaan yang paling menentukan, dan jawaban saya turn lalu ("jangan auto-update") belum lengkap. Sebelum menjawab, saya cek dua hal yang bisa mengubah jawabannya.
+
+### 2026-12-11 06:42 · assistant
+
+Ada dua repo OWASP yang filter saya lewatkan tadi. Saya cek — ini bisa mengubah jawaban.
+
+### 2026-12-11 06:42 · assistant
+
+Ini mengubah temuan saya. Ada crosswalk resmi ASI↔ATLAS. Saya verifikasi isinya.
+
+### 2026-12-11 06:42 · assistant
+
+Saya harus mengoreksi temuan saya sendiri. Crosswalk resmi ASI↔ATLAS ternyata ada.
+
+### 2026-12-11 06:43 · assistant
+
+Temuan turn ini mengoreksi dua hal yang saya katakan sebelumnya. Saya taruh itu di depan.
+
+## Koreksi: dua klaim saya salah
+
+| Yang saya bilang | Kenyataan | Bukti |
+|---|---|---|
+| "OWASP ASI tidak punya nomor versi" | **Salah.** Ada `agentic-top-10/2026/` dan `/2027/`; crosswalk berheader `Version: 2026-Q1` | listing repo `GenAI-Agent-Security-Initiative` |
+| "Pemetaan ASI→ATLAS harus dikarang sendiri" | **Salah.** Crosswalk resmi sudah ada: `Agentic_MITREATLAS.md`, 36.906 byte | `crosswalk/agentic-top10/` — 26 file |
+
+Yang **tetap benar**: tidak ada satu pun artefak berskema (JSON/YAML) untuk ASI. Semuanya Markdown.
+
+---
+
+## Jawaban inti: ada dua "update", dan aturannya berlawanan
+
+Kamu bilang *"bertahan itu adalah selalu update terhadap sumber data terbarunya"*. Saya mau pertajam satu kata, karena ini yang menentukan arsitekturnya:
+
+> Yang membuat aplikasi ini bertahan bukan **selalu terbaru**. Yang membuatnya bertahan adalah **versinya jujur dan arsipnya bisa direkonstruksi.**
+
+| | Otomatis? | Akibat kalau salah |
+|---|---|---|
+| **Deteksi versi baru** (ke gudang) | ✅ **harus otomatis** | App basi, ketinggalan kelas serangan baru |
+| **Terapkan ke engagement/report yang ada** | ❌ **tidak pernah otomatis** | `finding_id` berubah, arsip lama tidak bisa diverifikasi |
+
+Analogi yang paling tepat: **peta**. Peta 2019 masih berguna kalau jelas tertulis 2019 — kamu bisa bandingkan dengan kondisi sekarang. Peta yang diam-diam di-update tapi tetap berlabel 2019 adalah bencana. Jadi targetnya bukan "peta terbaru", tapi **"peta berlabel jujur + langganan peta baru"**.
+
+---
+
+## Mekanisme per sumber — dengan bukti, bukan janji
+
+| Sumber | Cara deteksi | Bisa otomatis penuh? | Bukti yang saya periksa |
+|---|---|---|---|
+| **MITRE ATLAS** | `dist/manifest.yaml` mendaftar **semua** rilis: `release`, `release-date`, `format-version`, `path`. Validasi via `dist/schemas/atlas_output_schema.json` | ✅ **ya, penuh** | manifest 6.606 byte; 3 schema JSON; arsip `dist/v6/` untuk 2026.08–2026.11; `dist/legacy/`; alias `ATLAS-latest.yaml` |
+| **OWASP ASI** | git commit + `CHANGELOG.md` (52.565 byte) + direktori versi | ⚠️ semi — deteksi bisa, validasi tidak | 26 file `.md`, nol `.json`/`.yaml` |
+| **Crosswalk ASI↔ATLAS** | git commit; header `Version:` | ⚠️ semi + **bendera lisensi** | `Agentic_MITREATLAS.md` 36.906 byte |
+| **CSA AICM v1.1** | unduhan di balik gate; cek string versi | ❌ manual | halaman konfirmasi 243/18 |
+| **NIST / AI Act** | PDF, nomor versi | ❌ manual | — |
+| **Kebijakan klien** | snapshot per engagement | ✅ per engagement | `target_snapshot.hash` |
+
+**Kesimpulan penting:** hanya **satu** sumber yang bisa benar-benar auto-update dengan aman: **ATLAS**. Dan bukan kebetulan — mereka merancangnya untuk itu: manifest terpusat, schema validasi, arsip versi lama. OWASP dan CSA tidak menyediakan jalur itu. Itu batas nyata, bukan sesuatu yang bisa saya janjikan hilang dengan kode.
+
+---
+
+## Arsitektur: dua laci
+
+```
+┌─────────────────┐         ┌──────────────────────────┐
+│ GUDANG (mutable)│         │ ARSIP (immutable)        │
+│ katalog terbaru │  promote│ engagement → hash → versi│
+│  ATLAS 2026.12  │ ───────►│ ATLAS 2026.11 (beku)     │
+│  divalidasi     │  manual │ ATLAS 2026.10 (beku)     │
+└─────────────────┘         └──────────────────────────┘
+        ▲                              │
+        │ fetch+validate+diff          │ verify offline
+   cron / manual                       ▼
+                                  evidence pack
+```
+
+Engagement memegang **hash laci arsip**, bukan pointer ke laci gudang. Jadi ATLAS boleh rilis 12 kali setahun; engagement yang sedang jalan tidak bergerak satu byte pun.
+
+---
+
+## Tiga jaminan, dalam urutan kepentingan
+
+1. **Pack harus self-contained soal taksonomi.** Sertakan subset katalog yang benar-benar dipakai (ASI + teknik ATLAS + baris crosswalk) **ke dalam pack**, plus versi + hash. Ukurannya beberapa KB. Tanpa ini, janji "verifiable offline bertahun-tahun" bohong begitu MITRE menghapus `AML.T
+
+… (dipotong, 7928 karakter)
 
 
 ## Links

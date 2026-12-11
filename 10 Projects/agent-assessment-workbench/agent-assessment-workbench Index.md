@@ -12,7 +12,7 @@ Workspace: `/home/kelanach/cybersec/agent-assessment-workbench`
 
 ## Threads
 
-- [[2026-12-09 Agent Assessment Workbench — spec & validation (e9a48cf8)]] — `running`
+- [[2026-12-09 Agent Assessment Workbench — spec & validation (e9a48cf8)]] — `completed`
 
 ## Tickets
 

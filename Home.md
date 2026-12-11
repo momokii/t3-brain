@@ -20,6 +20,7 @@ Start here. Generated indexes point at the T3 projects; manual zones are below.
 - [[cve-injector Index]] — cve-injector
 - [[idmr-alarm-sender Index]] — idmr-alarm-sender
 - [[kelanach Index]] — kelanach
+- [[monid-tiktok-research Index]] — monid-tiktok-research
 - [[opencode-dashboard Index]] — opencode-dashboard
 - [[petarasa Index]] — petarasa
 - [[shirudo-app Index]] — shirudo-app

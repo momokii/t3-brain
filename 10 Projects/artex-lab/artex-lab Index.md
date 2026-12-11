@@ -12,7 +12,7 @@ Workspace: `/home/kelanach/cybersec/artex-lab`
 
 ## Threads
 
-- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `running`
+- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `completed`
 - [[2026-12-11 Riset gap konfigurasi ARTEX v0.7.1 (277a992f)]] — `completed`
 - [[2026-12-11 Review artefak readiness + prompt + laporan (b6d23659)]] — `completed`
 - [[2026-12-09 Riset kenapa ARTEX timeout ~20 menit (d2ca822e)]] — `completed`

@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-11T06:28:25.243Z"
+updated: "2026-12-11T06:44:11.615Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -2979,6 +2979,120 @@ Selesai. Satu file ditulis: `/home/kelanach/cybersec/research/artex-gap-analysis
 Temuan sampingan yang tidak ada di brief: `ARTEX_RUNNER_TOKEN` **tidak punya prosedur rotasi** di OPS/SANDBOX (hanya disebut digenerate `install.sh`/`update.sh`).
 
 Batasan yang saya patuhi: hanya baca; `.env` tidak dibuka dan tidak ada query DB — status "belum dipakai" mengikuti brief, dan itu dinyatakan eksplisit di file. Tanpa skill (tugas riset baca-saja, tidak ada skill yang dimuat).
+
+### 2026-12-11 06:42 · assistant
+
+Riset menemukan satu hal yang membatalkan klaim saya: pool dengan **1 profil** adalah no-op. Saya cek kodenya.
+
+### 2026-12-11 06:43 · assistant
+
+## Gap 1–3 dieksekusi, dan satu klaim saya dikoreksi riset
+
+### Yang diubah
+
+| Gap | Tindakan | Bukti |
+|---|---|---|
+| **Rate limit LLM = 0** | profil 5: `rate_per_second=3`, `rate_per_minute=120` | `GET /api/llm/profiles` → `('5', 3, 120, 0.15)` |
+| **Pool/failover mati** | `llm_pool_enabled=true`, `llm_pool_bind_fallback=true` | `GET /api/settings` → `pool: True · bind_fallback: True` |
+| **Profil duplikat** | profil id 1 dihapus; tinggal id 5 | `profiles: 1` |
+| **Harga profil** (temuan riset) | `$0.15 / $0.60 / $0.003` per 1M agar biaya tercatat | tersimpan di profil |
+
+### Koreksi penting dari riset
+
+Saya bilang "pool dinyalakan = failover jalan". **Itu salah.** `server/llmpool.go:312`:
+
+```go
+if len(members) < 2 { ... }   // pool = no-op dengan <2 profil
+```
+
+Jadi dengan satu profil, pool hanya kosmetik. Karena itu gate sekarang **tidak** memberi PASS palsu — ia memberi `WARN`:
+
+```
+WARN  llm failover  pool enabled but only 1 profile(s); llmpool.go:312 makes it a
+                    no-op — add a second profile with its own credentials for real failover
+```
+
+Failover nyata butuh profil kedua dengan kredensial **terpisah** (endpoint/key lain), bukan salinan model yang sama.
+
+### Uji merah–hijau untuk dua pemeriksaan baru
+
+| Skenario | Hasil gate |
+|---|---|
+| `rate_per_second=0` | `FAIL llm limit … set rate_per_second` · **exit 1** |
+| dikembalikan ke 3 | `PASS llm limit min rate_per_second=3` · exit 0 |
+| `llm_pool_enabled=false` | `FAIL llm failover … a provider wobble ends the run` · **exit 1** |
+| pool on + tambah profil kedua | `PASS llm failover … 2 profiles in the chain` · exit 0 |
+| hapus profil kedua | kembali `WARN … no-op` |
+
+### Bukti efek nyata: 429 hilang
+
+```
+run verifikasi (task 30, 2026-12-11 06:25Z):  status 429 selama jendela = 0
+```
+
+Sebelumnya 8 × 429 dalam satu sesi dengan 6 worker tanpa rate limit.
+
+### Verifikasi akhir
+
+```
+readiness.sh   10 PASS · 0 FAIL · 3 WARN (egress-guard, notify, failover 1 profil) · exit 0
+verify.sh      source=6479ed7 env=600 sandbox=required compose=valid
+shellcheck     12 skrip · exit 0
+git            dirty=0 · head=2be9d98
+data           11 task · 48 finding
+```
+
+### Yang riset temukan masih terbuka (belum saya sentuh)
+
+| Gap | Kenapa belum |
+|---|---|
+| **Rotasi `jwt.key`/`secret.key`** — `docs/OPS.md:100-124` punya prosedurnya, lab belum punya skripnya | mengubah kunci = sesi invalid + re-enkripsi secret di DB; butuh uji tersendiri, bukan config cepat |
+| **`ARTEX_RUNNER_TOKEN`** tidak punya prosedur rotasi | sama, butuh koordinasi panel↔runner |
+| **`ARTEX_DNS_RESOLVERS`** — enrichment me-resolve domain target di luar proxy (`enrich/enrich.go:259`) | ini egress DNS yang tidak ter-gate; bisa diset `off` (fail-closed) tapi enrichment berkurang — perlu keputusanmu |
+| **Kadens review** `egress.jsonl`/`activity`/log | prosedur, bukan konfigurasi |
+| `ARTEX_TASK_BUDGET_TURNS` | satu-satunya knob budget yang kosong; token sudah membatasi |
+
+Kalau kamu mau, langkah berikutnya yang paling berdampak adalah **`scripts/rotate-secrets.sh`** (menutup gap rotasi yang selama ini kita catat sebagai "harus rotate" tapi belum ada jalurnya) — itu butuh spec delta kecil dan uji restore.
+
+File riset: `~/cybersec/research/artex-gap-analysis-2026-12-11.md`.
+
+Skill: `implement`, `verification-before-completion`.
+
+### 2026-12-11 06:43 · user
+
+selain secret secret yang memang gaakan kulakukan, ada lagi ga?
+
+### 2026-12-11 06:44 · assistant
+
+## Ada — 4 yang layak dikerjakan, sisanya opsional. Tanpa menyentuh secret.
+
+### Layak (dampak nyata, risiko rendah)
+
+| # | Gap | Bukti | Usaha |
+|---|---|---|---|
+| 1 | **`ARTEX_TASK_BUDGET_TURNS` kosong** — satu-satunya knob budget yang belum dibatasi | `printenv` → `<kosong>`; token membatasi, tapi turn tidak | 1 perintah |
+| 2 | **DNS enrichment tidak ter-gate** — resolve domain target **di luar** proxy | kode: `enrich/enrich.go:258` — *"ResolveDomain enqueues a DNS resolution for a domain asset (ungated)"*; `ARTEX_DNS_RESOLVERS` tidak diatur | 1 perintah (set `off`), tapi enrichment berkurang |
+| 3 | **Tidak ada self-test untuk skrip lab** — uji merah-hijau `readiness.sh` saya jalankan manual tiap kali | `scripts/` tidak punya `selftest.sh` | ~30 baris |
+| 4 | **Audit egress tidak bisa dibaca cepat** — 14 direktori `egress.jsonl`, harus di-parse manual | `data/egress-audit/` (14 task) | ~40 baris skrip ringkas |
+
+### Opsional (butuh keputusanmu dulu)
+
+| # | Gap | Catatan |
+|---|---|---|
+| 5 | `llm_record: false` | rekaman per-request untuk audit/debug; menambah ukuran data |
+| 6 | `triage_profile_id: 0` | dedup/false-positive triage tidak aktif |
+| 7 | `notify/channels` kosong | butuh endpoint penerima |
+| 8 | `egress-guard` OFF | mengedit firewall host; proxy per-task sudah menutup worker |
+| 9 | Tidak ada metrik | v0.7.1 memang tidak menyediakan `/metrics` |
+| 10 | Backup tumbuh: **150 M / 7 snapshot** (retensi default 7) | bisa diturunkan ke 4 (≈90 M) |
+
+### Rekomendasi saya
+
+Kerjakan **1, 3, 4** sekarang (murni penambahan, tanpa mengubah perilaku pemindaian), lalu putuskan **2** secara terpisah karena itu mengubah fungsionalitas (enrichment mati).
+
+Kalau kamu setuju, satu putaran kerja: `ARTEX_TASK_BUDGET_TURNS=40` + `scripts/selftest.sh` (menjalankan uji merah-hijau gate: rate limit 0 → FAIL, pool off → FAIL, lalu memulihkan) + `scripts/audit-egress.sh` (ringkasan host/deny per task), lalu `readiness.sh` dan shellcheck sebagai verifikasi, dan commit.
+
+Bilang "gas 1,3,4" — atau "gas semua kecuali 2 dan 5–10" kalau kamu mau saya sekaligus turunkan retensi backup ke 4.
 
 
 ## Links
