@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:d89a5f40-a745-4383-a3a2-854f93e6b0c1"
 project: "monid-tiktok-research"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-11T06:39:14.122Z"
-updated: "2026-12-11T07:45:45.677Z"
+updated: "2026-12-11T07:58:14.463Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Monid — TikTok research toolkit
 
 - Project: [[monid-tiktok-research Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -170,6 +170,150 @@ Delegasi gagal (`fetch failed`, tanpa taskId). Saya kerjakan risetnya langsung d
 ### 2026-12-11 07:44 · assistant
 
 Sumber primer sudah terverifikasi (GET publik, tanpa auth/run). Saya tulis note risetnya.
+
+### 2026-12-11 07:48 · assistant
+
+**Jawaban singkat:** **Monid** adalah SaaS gateway data/tool untuk agent — satu key, satu saldo, lalu `discover → inspect → run` endpoint dan bayar per call. Ini **bukan** LLM router dan **bukan** official TikTok API. Toolkit `monid-research` yang kita buat adalah **CLI lokal** yang memakai free tier Monid, bukan SaaS.
+
+## Apa dan gunanya
+
+- Katalog live: **4.465 endpoint / 112 provider**; TikTok **265 endpoint**; provider `sft` **22 endpoint gratis**, 6 di antaranya TikTok.
+- Gunanya: satu integrasi untuk search/scrape/social data/enrichment, dengan harga dan health per endpoint. Untuk proyek ini: search video, profil, video terbaru, detail video, komentar, transcript, lalu bikin brief/outlier.
+- Batasnya: TikTok hanya **read-only** — tidak bisa posting, login, komentar, atau DM. Untuk analisis dalam tetap perlu endpoint berbayar.
+
+## Free tier-nya ada
+
+Ya. Enam endpoint TikTok `sft` berharga **$0,00/call**, dan tag resmi `free` menyebutnya **permanent free tier** — bukan trial kredit. Total ada **22 endpoint `sft` gratis**, bukan cuma TikTok.
+
+| Limit | Nilai | Cakupan |
+|---|---:|---|
+| Per jam | **50 call** | Free social: IG, YouTube, TikTok, X, Reddit, LinkedIn |
+| Per hari | **200 call** | Free social yang sama; **per workspace** |
+| Per hari `sft` | **300 call** | Semua endpoint `sft`, termasuk web search/baca halaman/cari orang |
+| Reset harian | **00:00 UTC** | Jendela harian |
+| Hasil kosong | **Tidak dihitung** | “Empty results that cost us nothing don't count” |
+| Kelebihan | `RATE_LIMITED` | Server memberi detik untuk menunggu |
+
+Kalau **hanya** memakai TikTok, batas yang mengikat adalah **200/hari** (lebih kecil dari 300/hari `sft`) plus **50/jam**. Di atas limit, Monid punya endpoint berbayar; tidak ada dokumentasi auto-failover.
+
+## Yang didapat dari free
+
+| Endpoint | Free |
+|---|---|
+| `search` | maks **20 video**; field id/url/author/text/likes/comments/shares/views/duration/postedAt/thumbnail; window rolling 24 jam–180 hari; sort relevance/most-liked/date |
+| `profile` | handle, bio, followers, following, posts, likes, verified, private, avatar |
+| `videos` | maks **10 post terbaru** per akun |
+| `video` | detail satu video + hashtags; **tanpa download link** |
+| `comments` | maks **20 komentar top-level**, satu halaman; replies hanya dihitung, teksnya tidak |
+| `transcript` | full text + timed segments (`startMs`, `durationMs`); language null |
+
+**Tidak gratis:** daftar followers/following, replies komentar, sounds, trending, ads library, download link, dan pagination dalam.
+
+## Free itu by API key atau gimana?
+
+**Bukan per API key.** Yang gratis adalah endpoint-nya; kuota melekat pada **workspace**. Key hanyalah kredensial masuk ke workspace itu.
+
+- REST/CLI/kode: **Monid API key** (`Authorization: Bearer ...`) atau OAuth/JWT.
+- MCP: **OAuth** — connect ke `https://mcp.monid.ai/v1`, login, pilih workspace.
+- **Tidak perlu API key/akun developer TikTok.** “No API key” di marketing maksudnya tanpa key TikTok, bukan tanpa key Monid.
+- Buat key di `https://app.monid.ai/access/api-keys`; key hanya ditampilkan sekali.
+- Selalu kirim **`maxCost: 0`** — schema run menyatakan “0 allows only free runs”.
+- Key baru di workspace yang sama **tidak menambah kuota** (implikasi dari “per workspace” + “key bound to workspace”). Jangan buat key/workspace baru untuk bypass limit; ToS melarang circumvent rate limit.
+
+**$1 free credit** untuk akun baru adalah kredit one-time untuk endpoint **berbayar**. Itu bukan free tier dan bukan syarat untuk enam endpoint gratis. Apakah kartu/wallet aktif diperlukan untuk call $0 tidak dijelaskan di sumber.
+
+## Catatan penting
+
+- Dokumentasi input `sft` **tidak konsisten**: halaman free memakai `input` flat (`query/limit/postedWithin/sortBy`), sedangkan reference `POST /v1/run` memakai composite `{body, queryParams, pathParams}`. Jalankan `POST /v1/inspect` (gratis) sebelum live call.
+- Belum ada uji live: tidak ada API key, tidak ada `POST /v1/run`, tidak ada paid call. Angka 50/200/300 
+
+… (dipotong, 4559 karakter)
+
+### 2026-12-11 07:53 · user
+
+Delegated task node:delegated-task:command%3Amcp%3Ad675e5a5-8413-4881-8c35-55ed3d5144d6%3Adelegate-task%3Accdbce7a-25b7-4373-94b1-2ee2dbe70bca (Monid SaaS & free tier FAQ) [completed]:
+**File baru:** `/home/kelanach/cybersec/monid-tiktok-research/docs/04-saas-free-tier-faq.md`
+**Index:** `docs/README.md` sudah ditambah baris `04-saas-free-tier-faq.md`. Tidak ada perubahan code, tests, HANDOFF, spec, atau README root.
+
+**Ringkasan**
+1. Monid = gateway data/tool untuk agent (`discover → inspect → run`), satu kredensial + satu saldo; **bukan** LLM router dan **bukan** official TikTok API.
+2. Free tier ada: **6 endpoint TikTok $0/call**, tag `free` dinyatakan **permanent**; total **22 endpoint `sft`** juga $0.
+3. Limit: **50/jam**, **200/hari** bucket social, **300/hari** semua `sft`, **per workspace**, reset **00:00 UTC**.
+4. Hasil kosong/404: vendor mengecualikan “empty results that cost us nothing”, tetapi apakah 404 termasuk counter **tidak eksplisit**; 50/jam rolling vs jam kalender juga tidak eksplisit.
+5. Free **bukan per API key**: kuota menempel workspace; banyak key di workspace yang sama tidak menambah kuota; MCP OAuth juga workspace-bound.
+6. Tetap butuh **akun Monid + API key atau OAuth**; **bukan** API key TikTok. “No API key” marketing = tanpa key/akun developer TikTok.
+7. **$1 free credit** terpisah: one-time, untuk call berbayar, satu per workspace (`MONID-SIGNUP`), bukan free tier.
+8. Yang didapat: search maks 20, profile (termasuk **angka** followers/following), videos maks 10, detail video, comments maks 20 top-level, transcript + timestamp.
+9. Tidak gratis: **daftar** follower/following, isi replies, sounds, trending, ads, download, dan pagination dalam.
+10. Praktis: `MONID_API_KEY`, `maxCost=0`, allowlist 6 endpoint, guard lokal 50/200/300; schema input flat vs composite belum terverifikasi.
+11. Risiko: ToS (resale/substitute, doxing, eligibility, sensitive data), prompt injection dari caption/komentar/transcript, privasi/provider, liability cap, dan angka katalog yang berubah.
+12. **Tidak ada API key, akun, live run, atau paid call** dalam riset ini.
+
+**Sumber gagal:** `https://monid.ai/pricing` → **404** (tidak dipakai; harga diambil dari `docs/guide/pricing.md`). Semua **32 URL primer** yang dikutip di note mengembalikan **200**.
+
+**Belum terverifikasi:** enforcement rate limit live; apakah 404 masuk counter; reset 300/hari; agregasi multi-key; apakah $1 otomatis/expiry; schema `POST /v1/inspect` dan bentuk JSON persis; kualitas transcript; MCP tool schema; retensi di provider; legalitas scraping per yurisdiksi.
+
+Skill: tidak ada skill khusus yang dimuat; verifikasi dilakukan langsung ke sumber primer.
+
+### 2026-12-11 07:58 · assistant
+
+Delegated research selesai. Ringkasannya:
+
+## Monid itu apa
+
+**Monid = SaaS gateway data/tool untuk agent**, bukan LLM router dan bukan official TikTok API. Alurnya `discover → inspect → run`: satu kredensial, satu saldo, bayar per call. Katalog live: **4.465 endpoint / 112 provider**; TikTok **265 endpoint**. Untuk TikTok, Monid hanya **read-only** — tidak bisa posting, login, komentar, atau DM.
+
+`monid-research` di repo ini adalah **CLI lokal**, bukan SaaS. Ia memakai free tier Monid lewat `MONID_API_KEY`, hanya 6 endpoint TikTok `sft`, `maxCost=0`, dan guard rate limit lokal.
+
+## Free tier-nya ada
+
+Ya — **6 endpoint TikTok $0,00/call**, tag `free` dinyatakan **permanent** oleh vendor. Total ada **22 endpoint `sft` gratis**; listing publik saat ini semuanya social (TikTok, YouTube, Reddit, Instagram, LinkedIn). Provider description juga menyebut web search/page reading/people search, tetapi belum terlihat di listing — jangan asumsikan gratis sampai terlihat di registry.
+
+| Limit | Nilai | Cakupan |
+|---|---:|---|
+| Per jam | **50 call** | Free social: IG, YouTube, TikTok, X, Reddit, LinkedIn |
+| Per hari | **200 call** | Free social yang sama; **per workspace** |
+| Per hari `sft` | **300 call** | Semua endpoint `sft` |
+| Reset harian | **00:00 UTC** | Eksplisit untuk kuota harian social; reset 300 tidak disebut terpisah |
+| Hasil kosong | **Tidak dihitung** | “Empty results that cost us nothing don't count” |
+| Kelebihan | `RATE_LIMITED` | Server memberi detik untuk menunggu |
+
+Kalau hanya memakai TikTok, yang mengikat adalah **200/hari** plus **50/jam**. Di atas limit tersedia endpoint berbayar, tetapi **tidak ada auto-failover/auto-upgrade** yang terdokumentasi. Apakah 404 private/deleted masuk counter **tidak eksplisit**; jangan loop 404 untuk “menghemat” kuota.
+
+## Yang didapat dari free
+
+| Endpoint | Free |
+|---|---|
+| `search` | maks **20 video**; window rolling 24 jam–180 hari; sort relevance/most-liked/date-posted |
+| `profile` | **angka** followers, following, posts, likes, bio, verified, private |
+| `videos` | maks **10 post terbaru** per akun |
+| `video` | detail satu video + hashtags; **tanpa download link** |
+| `comments` | maks **20 komentar top-level**, satu halaman; replies hanya jumlahnya |
+| `transcript` | full text + timed segments (`startMs`, `durationMs`); language null |
+
+**Koreksi penting:** **angka** followers/following gratis lewat `profile`; yang **tidak gratis** adalah **daftar** follower/following, isi replies, sounds, trending, ads, download, dan pagination dalam.
+
+## Free itu by API key atau gimana?
+
+**Bukan per API key.** Free tier adalah properti **endpoint + workspace**. Key hanyalah kredensial masuk ke workspace; kuota melekat pada workspace.
+
+- REST/CLI/kode: **Monid API key** (`Authorization: Bearer ...`) atau OAuth/JWT.
+- MCP: **OAuth** — connect ke `https://mcp.monid.ai/v1`, login, pilih workspace.
+- **Tidak perlu API key/akun developer TikTok.** “No API key” di marketing maksudnya tanpa key TikTok.
+- Buat key di `https://app.monid.ai/access/api-keys`; key hanya ditampilkan sekali.
+- Selalu kirim **`maxCost: 0`** — “0 allows only free runs”.
+- Banyak key di workspace yang sama **tidak menambah kuota**. Jangan buat banyak workspace/akun untuk bypass; ToS melarang circumvent rate limit.
+
+**$1 free credit** untuk akun baru adalah credit pendaftaran **`MONID-SIGNUP`**, satu per workspace, untuk call **berbayar** — bukan free tier dan bukan syarat untuk 6 endpoint gratis. Promotional credit tidak di-refund.
+
+## Catatan sebelum live
+
+- Dokumentasi input `sft` **tidak konsisten**: halaman free memakai `input` flat, reference `POST /v1/run` memakai composite `{body, queryParams, pathParams}`. Jalankan `POST /v1/inspect` dulu.
+- Vendor menulis `sortBy: date-posted`; toolkit kita masih memakai `date` — perlu disamakan sebelum live.
+- Belum ada uji live: tidak ada key, akun, `POST /v1/run`, atau paid call.
+- ToS: dilarang resale/substitute API, bypass limit, keputusan eligibility, data sensitif, da
+
+… (dipotong, 4304 karakter)
 
 
 ## Links

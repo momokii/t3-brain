@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3Ad675e5a5-8413-4881-8c35-55ed3d5144d6%3Adelegate-task%3Accdbce7a-25b7-4373-94b1-2ee2dbe70bca"
 project: "monid-tiktok-research"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-11T07:33:35.154Z"
-updated: "2026-12-11T07:45:45.060Z"
+updated: "2026-12-11T07:53:46.605Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Monid SaaS & free tier FAQ
 
 - Project: [[monid-tiktok-research Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -78,6 +78,39 @@ Now let me verify against primary sources live.
 ### 2026-12-11 07:41 · assistant
 
 All primary sources are reachable and the key facts check out — with two corrections to the prior notes (profile *does* return follower/following counts; free tier is explicitly "permanent"). Writing the FAQ now.
+
+### 2026-12-11 07:46 · assistant
+
+A parallel draft replaced my file. I'll verify its extra claims (especially `maxCost`, input schema, and the `$1`/“no card” source) before deciding the final content.
+
+### 2026-12-11 07:48 · assistant
+
+The parallel draft had two genuinely useful verified facts (`maxCost: 0` and the free `discover`/`inspect`), but also a few overstatements. I’m replacing it with a merged version that keeps those facts and uses direct vendor links throughout.
+
+### 2026-12-11 07:53 · assistant
+
+**File baru:** `/home/kelanach/cybersec/monid-tiktok-research/docs/04-saas-free-tier-faq.md`
+**Index:** `docs/README.md` sudah ditambah baris `04-saas-free-tier-faq.md`. Tidak ada perubahan code, tests, HANDOFF, spec, atau README root.
+
+**Ringkasan**
+1. Monid = gateway data/tool untuk agent (`discover → inspect → run`), satu kredensial + satu saldo; **bukan** LLM router dan **bukan** official TikTok API.
+2. Free tier ada: **6 endpoint TikTok $0/call**, tag `free` dinyatakan **permanent**; total **22 endpoint `sft`** juga $0.
+3. Limit: **50/jam**, **200/hari** bucket social, **300/hari** semua `sft`, **per workspace**, reset **00:00 UTC**.
+4. Hasil kosong/404: vendor mengecualikan “empty results that cost us nothing”, tetapi apakah 404 termasuk counter **tidak eksplisit**; 50/jam rolling vs jam kalender juga tidak eksplisit.
+5. Free **bukan per API key**: kuota menempel workspace; banyak key di workspace yang sama tidak menambah kuota; MCP OAuth juga workspace-bound.
+6. Tetap butuh **akun Monid + API key atau OAuth**; **bukan** API key TikTok. “No API key” marketing = tanpa key/akun developer TikTok.
+7. **$1 free credit** terpisah: one-time, untuk call berbayar, satu per workspace (`MONID-SIGNUP`), bukan free tier.
+8. Yang didapat: search maks 20, profile (termasuk **angka** followers/following), videos maks 10, detail video, comments maks 20 top-level, transcript + timestamp.
+9. Tidak gratis: **daftar** follower/following, isi replies, sounds, trending, ads, download, dan pagination dalam.
+10. Praktis: `MONID_API_KEY`, `maxCost=0`, allowlist 6 endpoint, guard lokal 50/200/300; schema input flat vs composite belum terverifikasi.
+11. Risiko: ToS (resale/substitute, doxing, eligibility, sensitive data), prompt injection dari caption/komentar/transcript, privasi/provider, liability cap, dan angka katalog yang berubah.
+12. **Tidak ada API key, akun, live run, atau paid call** dalam riset ini.
+
+**Sumber gagal:** `https://monid.ai/pricing` → **404** (tidak dipakai; harga diambil dari `docs/guide/pricing.md`). Semua **32 URL primer** yang dikutip di note mengembalikan **200**.
+
+**Belum terverifikasi:** enforcement rate limit live; apakah 404 masuk counter; reset 300/hari; agregasi multi-key; apakah $1 otomatis/expiry; schema `POST /v1/inspect` dan bentuk JSON persis; kualitas transcript; MCP tool schema; retensi di provider; legalitas scraping per yurisdiksi.
+
+Skill: tidak ada skill khusus yang dimuat; verifikasi dilakukan langsung ke sumber primer.
 
 
 ## Links
