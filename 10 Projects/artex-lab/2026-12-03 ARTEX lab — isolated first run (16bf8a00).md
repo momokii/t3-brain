@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-11T10:40:05.289Z"
+updated: "2026-12-11T12:36:32.702Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
