@@ -6,7 +6,7 @@ status: "running"
 settled: false
 provider: "pi"
 created: "2026-12-11T06:39:14.122Z"
-updated: "2026-12-11T06:45:59.441Z"
+updated: "2026-12-11T07:00:03.384Z"
 source: "t3"
 generated: true
 ---
@@ -72,6 +72,18 @@ Documents verified. Now let me check the API contract details in the research an
 Kontekst lengkap. Spec V0 sudah approved; tidak ada blocker (fixture-only, output ke `--out`, report English sesuai template spec, tanpa live call). Mulai implementasi TDD.
 
 **Slice 1 — scaffold + models/rate limiter (red dulu).**
+
+### 2026-12-11 06:47 · assistant
+
+**Slice 2 — client contract (fixtures + red test).**
+
+### 2026-12-11 06:53 · assistant
+
+**Slice 3 — report (red test dulu).**
+
+### 2026-12-11 06:57 · assistant
+
+**Slice 4 — CLI (test dulu).**
 
 
 ## Links

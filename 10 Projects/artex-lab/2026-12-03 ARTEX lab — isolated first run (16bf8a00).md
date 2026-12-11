@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-11T06:44:11.615Z"
+updated: "2026-12-11T06:56:31.164Z"
 source: "t3"
 generated: true
 ---
@@ -3093,6 +3093,176 @@ Kerjakan **1, 3, 4** sekarang (murni penambahan, tanpa mengubah perilaku peminda
 Kalau kamu setuju, satu putaran kerja: `ARTEX_TASK_BUDGET_TURNS=40` + `scripts/selftest.sh` (menjalankan uji merah-hijau gate: rate limit 0 → FAIL, pool off → FAIL, lalu memulihkan) + `scripts/audit-egress.sh` (ringkasan host/deny per task), lalu `readiness.sh` dan shellcheck sebagai verifikasi, dan commit.
 
 Bilang "gas 1,3,4" — atau "gas semua kecuali 2 dan 5–10" kalau kamu mau saya sekaligus turunkan retensi backup ke 4.
+
+### 2026-12-11 06:47 · user
+
+budget untuk sekarang gapapa si biarkan saja, selain itu bisa $implement dengan kepastian bahwa itu membantu artex secara setup menjadi lebih baik dan best practices
+
+### 2026-12-11 06:47 · assistant
+
+Saya kerjakan yang aman dan menambah nilai: **self-test otomatis** untuk gate dan **ringkasan audit egress**. Budget saya biarkan seperti permintaanmu.
+
+### 2026-12-11 06:47 · assistant
+
+Self-test menemukan bug di **skripnya sendiri**: API mengembalikan `id` sebagai string, jadi PATCH saya gagal senyap. Itu justru fungsi self-test. Saya perbaiki.
+
+### 2026-12-11 06:49 · assistant
+
+Sebelum melapor, satu risiko yang harus saya cek: fungsi `restore()` di selftest mengirim payload parsial yang bisa mengosongkan field profil.
+
+### 2026-12-11 06:49 · assistant
+
+Ini bug laten yang serius: UPDATE profil menimpa **semua** kolom, jadi `restore()` dengan payload parsial akan mengosongkan model/base_url. Saya perbaiki dan uji jalur itu.
+
+### 2026-12-11 06:50 · assistant
+
+## Dua alat baru, dan keduanya langsung menemukan bug nyata
+
+### 1. `scripts/selftest.sh` — membuktikan bahwa gate bisa **merah**
+
+Gate yang tidak pernah gagal hanyalah hiasan. Skrip ini mengubah dua setelan hidup, memastikan gate jadi merah, memulihkannya, lalu memastikan hijau lagi. Tidak menjalankan task, jadi **nol biaya token**.
+
+```
+== baseline ==                              ok konfigurasi saat ini → gate hijau
+== red-green: rate limit ==                 ok rate_per_second benar-benar 0 (mutasi diterapkan)
+                                            ok rate_per_second=0 → gate merah (exit 1)
+                                            ok rate_per_second dipulihkan → gate hijau
+== red-green: pool ==                       ok llm_pool_enabled=false → gate merah (exit 1)
+                                            ok pool dipulihkan → gate hijau
+== guard template goal ==                   ok template tanpa {{TARGET}} ditolak
+                                            ok template sah diterima
+8 ok, 0 failed · exit 0
+```
+
+**Dua bug nyata yang ia temukan saat pertama dijalankan:**
+
+1. **API mengembalikan `id` sebagai string**, jadi PATCH profil saya gagal `HTTP 400` sementara tes tetap "lolos". Sekarang ada asersi "mutasi benar-benar diterapkan" sebelum menguji gate.
+2. **`restore()` mengirim payload parsial** — dan `db/config.go:189` meng-UPDATE **semua** kolom, jadi restore akan mengosongkan `model`/`base_url`. Sekarang restore memakai payload penuh. Diuji dengan rate awal 2 supaya jalur restore benar-benar dieksekusi: profil tetap utuh (`model=deepseek-v4.1-flash`, `base_url` benar), rate kembali ke nilai awal.
+
+### 2. `scripts/audit-egress.sh` — scope compliance dalam satu tabel
+
+```
+ task  requests  allow  deny  error  hosts
+    3        70     70     0      0  juice-shop:3000
+   24       489    489     0      0  boxbox.kelanach.xyz:443
+   26       925    903     8     14  kevelry.kelanach.xyz:443, robots.txt:80, sitemap.xml:80 (+6)
+   30       237    237     0      0  boxbox.kelanach.xyz:443
+...
+8 denied request(s) across 14 task(s)
+```
+
+Flag yang diuji: `--task 24` (satu baris), `--fail-on-deny` (exit 1 karena task 26 punya 8 deny), `--task 24 --fail-on-deny` (exit 0), `--since`.
+
+Tabel itu juga mengonfirmasi apa yang saya laporkan dulu: **satu-satunya task dengan deny adalah 26**, dan 8 host aneh di sana adalah URL relatif yang salah diresolusi (`robots.txt:80`, `ui_explore_*.html`), bukan host eksternal.
+
+### Verifikasi
+
+```
+readiness.sh   10 PASS · 0 FAIL · 3 WARN · exit 0   (llm limit PASS, failover WARN 1 profil)
+selftest.sh    8 ok · 0 failed · exit 0
+shellcheck     14 skrip + 2 py · exit 0
+verify.sh      source=6479ed7 env=600 sandbox=required compose=valid
+git            commit 229329a · bersih
+```
+
+### Yang tidak saya sentuh
+
+`ARTEX_TASK_BUDGET_TURNS` dan knob budget lain — sesuai instruksimu. Juga DNS resolvers, rotasi kunci, notify, egress-guard: tetap tercatat di `READINESS.md` sebagai gap dengan alasannya.
+
+Satu review independen atas kedua skrip ini sedang berjalan; kalau ada temuan valid (mis. trap hanya `EXIT` sementara SIGTERM tidak menangkap), saya perbaiki seperti putaran sebelumnya.
+
+Skill: `implement`, `verification-before-completion`.
+
+### 2026-12-11 06:55 · user
+
+Delegated task node:delegated-task:command%3Amcp%3Ac6f8f1f1-f7ff-4d9b-980f-aeaa2dcdc393%3Adelegate-task%3A3280afd4-b254-4597-9049-d15a15df924a (Review selftest + audit-egress) [completed]:
+**`scripts/selftest.sh`**
+
+1. **Exit code tidak jujur** (H). `printf '\n%s ok, %s failed'` + `[ "$FAIL" -eq 0 ]` (161) berjalan **sebelum** `trap 'restore; rm -rf "$WORK"' EXIT` (89); `restore` menelan error (`|| true`, 84/87) dan `bad` di dalamnya menambah FAIL setelah exit code ditetapkan → laporan "N ok, 0 failed", exit 0, config rusak. Fix: `trap 'rc=$?; restore; [ "$FAIL" -eq 0 ] || rc=1; exit $rc' EXIT`.
+2. **ORIG_RPS bisa "0"** (H): baris 69 `print(me[0].get("rate_per_second") or 0)` → `"0"` non-kosong, `${ORIG_RPS:-3}` tak pernah jatuh ke 3 → restore menulis 0 → gate merah permanen. Fix: abort sebelum mutasi bila nilai ≤0; verifikasi read-back setelah restore.
+3. **ORIG_POOL bisa `"none"`** (M): bila key absen, `{"llm_pool_enabled":none}` = JSON invalid → PUT 400 ditelan → pool tertinggal `false`. Fix: terima hanya `true|false`.
+4. **Trap EXIT cukup untuk satu INT/TERM/HUP (terbukti diuji), tapi tidak untuk dua** — Ctrl-C kedua saat restore menghentikannya di tengah (rc=-2, restore tak selesai). Fix: `trap '' INT TERM` di awal `restore`.
+5. Roundtrip GET→POST **aman**: `is_default/proxy_set` diabaikan decoder, harga berupa pointer, `proxy` masked di-resolve, `api_key` di-pop → key tersimpan. Tak ada field kosong.
+
+**`scripts/audit-egress.sh`**
+
+1. **Verdict palsu** (H): direktori kosong + `--fail-on-deny` → `no audit entries`, exit 0. `scripts/prune.sh:53` menghapus dir ini → gate hijau tanpa bukti. Fix: exit 1 bila tak ada baris.
+2. Task dengan 0 entri hilang diam-diam (`egress-report.py:51 if not entries: continue`) → proxy mati tak terlihat. Fix: cetak baris `NO-LOG` + fail.
+3. `dc ps -q` dipanggil dua kali (31); kegagalan docker dilaporkan sebagai "runner not running".
+
+**`scripts/lib/egress-report.py`**
+
+1. **Crash** (H): baris JSONL `null`/`5`/`[1,2]` → `AttributeError` di baris 53. Fix: `if not isinstance(e, dict): continue`.
+2. Baris terpotong di-drop diam-diam (34) — bila yang terpotong adalah **deny**, bukti hilang. Fix: hitung error parse, laporkan, gagal di `--fail-on-deny`.
+3. `--task 99` (tak ada) + `--fail-on-deny` → exit 0. Fix: gagal bila filter kosong.
+4. `--since` leksikografis benar untuk prefix tanggal (`ts` = RFC3339Nano UTC, `policy.go:103`), **tapi** `--since 2026-12-11T07:00:00Z` membuang entri pecahan detik (`.5Z` < `Z`), dan `--since` invalid memfilter semua → "0 denied across N task(s)", exit 0. Fix: normalisasi ke `YYYY-MM-DD`, bandingkan prefix.
+5. Sorting: id non-digit → key 0 (tidak crash). `deny_total` hanya `deny`; `error` (dial gagal, `policy.go:304`) diabaikan → run penuh error lolos.
+
+**(d)** Stack mati → `require_ui_ready`/`dc ps` gagal = benar. Satu-satunya jalur green-menyesatkan: audit hilang/di-prune.
+
+### 2026-12-11 06:55 · assistant
+
+Review menemukan 9 bug, beberapa serius (exit code tidak jujur, verdict hijau palsu). Saya perbaiki semuanya.
+
+### 2026-12-11 06:55 · assistant
+
+Satu bug baru yang ketemu dari uji saya sendiri: `--since` menandai task lama sebagai "NO-LOG" padahal auditnya ada.
+
+### 2026-12-11 06:56 · assistant
+
+## Review: 9 temuan valid, semuanya diperbaiki — plus satu bug yang saya temukan sendiri
+
+### Bug serius yang diperbaiki
+
+| # | Bug (dari review) | Kenapa berbahaya | Perbaikan |
+|---|---|---|---|
+| 1 | Ringkasan `N ok, 0 failed` dicetak **sebelum** `restore()` jalan | kalau restore gagal, skrip tetap bilang sukses dan config tertinggal rusak | ringkasan + exit code dihitung **di dalam** cleanup, setelah restore |
+| 2 | `ORIG_RPS` bisa bernilai `"0"` | restore menulis 0 → gate **merah permanen** | baseline divalidasi sebelum mutasi; menolak `0`/kosong |
+| 3 | `ORIG_POOL` bisa `"none"` | PUT `{"llm_pool_enabled":none}` = JSON invalid → pool tertinggal `false` | hanya menerima `true|false` |
+| 4 | Ctrl-C kedua saat restore memotong pemulihan | config setengah pulih | `trap '' INT TERM` di dalam restore + read-back verifikasi |
+| 5 | `--fail-on-deny` dengan audit **kosong** → exit 0 | verdict hijau tanpa bukti (apalagi `prune.sh` menghapus direktori ini) | gagal bila tidak ada baris yang bisa dibuktikan |
+| 6 | `--task 99` (tidak ada) + `--fail-on-deny` → exit 0 | lolos tanpa memeriksa apa pun | gagal bila filter tidak cocok |
+| 7 | JSON `null`/`5`/`[1,2]` → `AttributeError` | reporter crash | `isinstance(dict)` + dihitung sebagai malformed |
+| 8 | Baris terpotong di-drop diam-diam | bisa jadi **itu satu-satunya deny** | dihitung, dilaporkan, ikut menggagalkan `--fail-on-deny` |
+| 9 | Task 0 entri hilang diam-diam | proxy mati tidak terlihat | baris `NO-LOG` + dihitung |
+
+### Bug yang saya temukan sendiri saat menguji perbaikan #9
+
+`--since 2026-12-11` sempat mencap **12 task** sebagai "NO-LOG" padahal auditnya ada, hanya di luar rentang. Sekarang dibedakan: `none since <tanggal>` untuk yang punya data, `NO-LOG` hanya untuk yang benar-benar kosong.
+
+### Dua bug yang `selftest.sh` temukan pada dirinya sendiri (sebelum review)
+
+1. API mengembalikan `id` sebagai **string** → PATCH gagal `HTTP 400` sementara tes tetap "lolos". Sekarang ada asersi "mutasi benar-benar diterapkan".
+2. `restore()` mengirim payload parsial, padahal `db/config.go:189` meng-UPDATE **semua** kolom → akan mengosongkan `model`/`base_url`. Diuji dengan rate awal 2 agar jalur restore benar-benar dieksekusi; profil utuh.
+
+### Verifikasi
+
+```
+readiness.sh              10 PASS · 0 FAIL · 3 WARN · exit 0
+selftest.sh               8 ok · 0 failed · exit 0
+audit-egress.sh --fail-on-deny   exit 1  (benar: ada 8 deny + 26 error)
+shellcheck (15 skrip)     exit 0
+git                       commit 2ee0eac · tree bersih
+```
+
+Bukti bahwa gate tidak lagi "hijau palsu":
+
+```
+rate_per_second=0        → gate merah (exit 1) → dipulihkan → hijau
+llm_pool_enabled=false   → gate merah (exit 1) → dipulihkan → hijau
+template tanpa {{TARGET}} → ditolak
+baseline rate=0          → selftest menolak jalan, TIDAK memutasi apa pun
+```
+
+### Status gap
+
+| Tertutup | Masih terbuka (dengan alasan) |
+|---|---|
+| rate limit LLM, pool state, harga profil, self-test gate, audit ringkas | rotasi `jwt.key`/`secret.key`/runner token, `ARTEX_DNS_RESOLVERS` (ungated DNS), kadens review audit, failover butuh profil kedua, notify/egress-guard/metrik (opsional), budget turns (kamu minta dibiarkan) |
+
+Lab sekarang punya tiga alat yang saling menutup: `readiness.sh` (apakah siap), `selftest.sh` (apakah gate bisa merah), `audit-egress.sh` (apakah scope dipatuhi).
+
+Skill: `implement`, `verification-before-completion`.
 
 
 ## Links
