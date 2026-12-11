@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-11T07:36:47.410Z"
+updated: "2026-12-11T08:34:34.586Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -3292,6 +3292,72 @@ File: `/home/kelanach/cybersec/research/artex-all-rounder-task-2026-12-11.md` (1
 Rekomendasi: 15–20M token, intent 200–250k/12–15 turn, **workers 2–3** (quiet = 1 request in-flight per host, `egress/egress.go:56`), timeout 3600s, `run_seconds` 900–1200, `coverage_enabled=false`, plus template goal 10 baris di §5.
 
 Skill: tidak ada yang dimuat — pekerjaan ini read-only riset kode dengan satu file keluaran.
+
+### 2026-12-11 08:34 · assistant
+
+## Siap — dan task all-rounder sudah dijalankan
+
+**Kesiapan (barusan):**
+```
+readiness.sh  10 PASS · 0 FAIL · 3 WARN · exit 0
+selftest.sh   8 ok · 0 failed · exit 0
+```
+
+## Hasil satu task all-rounder (task 31)
+
+| Metrik | Nilai |
+|---|---|
+| Durasi | **3707 s (1 jam penuh)**, berakhir `timeout` di deadline |
+| Request | 702, **semua ke `boxbox.kelanach.xyz:443`**, 0 deny |
+| LLM | 389 panggilan, 15,17M input, 414k output, cache 13,53M |
+| Biaya | **≈$0.54** |
+| Temuan | **4** — report `reports/task-31-20261211-083106Z.md.zip` (21.764 bytes) |
+
+**Empat temuannya:**
+
+| Severity | Temuan |
+|---|---|
+| **medium** | `POST /api/session/strategy` → 500 untuk `target_compound` yang tidak didukung |
+| low | **HTTPS redirect mengirim `Location: http://…`** — downgrade skema (kelas baru, belum pernah muncul) |
+| low | `start`/`end` invalid di `/api/location` → 500 |
+| low | `session_key` sembarang → 500 di lima endpoint `/api/session/*` |
+
+## Kenapa tetap `timeout` walau 1 jam
+
+Riset menemukan penyebab matematisnya, bukan "model lemah":
+
+```
+reserve = max(5%, 20k) = 1.000.000 token untuk budget 20M
+drain 90s: worker yang masih jalan boleh menghabiskan sisanya
+kalau workers × cap_intent > reserve → hard ceiling terlewati
+   → ronde planner TERAKHIR DILEWATI  (engine_timeout.go:265-267)
+   → ronde itulah yang menutup goal dari fact  → status timeout, goal terbuka
+```
+
+Dengan setelan saat itu: `6 workers × 400k = 2,4M` > reserve 1M → overshoot. **Sudah saya betulkan:**
+
+| Setelan | Sebelum | Sesudah | Alasan |
+|---|---|---|---|
+| `workers` | 6 | **3** | `3 × 250k = 750k < 1M` reserve |
+| `intent` | 400k | **250k** | idem |
+| task budget | 12M | **20M** | ruang untuk 10 area |
+
+Aturannya saya tulis di `READINESS.md` supaya tidak hilang: `workers × intent_budget < 5% task_budget`.
+
+## Yang tetap tidak bisa dicapai
+
+`done` masih belum tercapai karena finding **tidak boleh** menutup goal tanpa traffic binding, dan binding mustahil di sandbox (env proxy panel dibuang dari worker, egress proxy dial langsung). Itu arsitektural, bukan setelan — sudah tercatat.
+
+## Catatan
+
+- Satu hal baru yang menunjukkan nilainya: temuan **downgrade skema pada redirect** itu kelas yang tidak muncul di run-run sebelumnya, karena area 10 (protocol behaviour) belum pernah diuji.
+- Egress audit membuktikan scope: 702 request, semuanya ke host target, nol ke host lain.
+
+Kalau kamu mau, saya jalankan **satu putaran lagi** dengan matematika baru (3 worker, 250k intent, 20M) untuk melihat apakah goal kini bisa tertutup dan cakupan 10 area selesai dalam satu jam. Perkiraan biaya ~$0.5 dan waktu ~1 jam. Bilang saja.
+
+Riset: `~/cybersec/research/artex-all-rounder-task-2026-12-11.md`.
+
+Skill: `research` (didelegasikan), `implement`, `verification-before-completion`.
 
 
 ## Links
