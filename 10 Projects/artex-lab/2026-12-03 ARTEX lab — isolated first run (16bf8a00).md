@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-11T04:13:50.649Z"
+updated: "2026-12-11T04:44:08.364Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -2747,6 +2747,74 @@ Disetujui. Saya mulai dari plan + tasks, lalu modul 1.
 ### 2026-12-11 04:13 · assistant
 
 Modul 1 lolos uji negatif. Modul 2: template per-kelas + pemilih, plus flag `--render-only` agar bisa diuji tanpa menyentuh target.
+
+### 2026-12-11 04:44 · assistant
+
+## Selesai — tiga modul terimplementasi, terverifikasi, dan ter-commit
+
+### Modul 1 — `artex-runtime`: satu gate yang membuktikan kesiapan
+
+`scripts/readiness.sh` — memeriksa 9 area: `verify.sh`, panel, jam agent, budget task, budget intent, sandbox+runner, posture egress, timer backup + umur snapshot, reap, dan channel notifikasi.
+
+**Uji negatif (wajib oleh spec) dijalankan:**
+
+```
+worker.run_seconds = 1200 → GATE exit=1
+  FAIL  agent clocks  min run_seconds=1200s; set 3600 via PUT /api/agents/{key}/config
+worker.run_seconds = 3600 → GATE exit=0
+  readiness: OK
+```
+
+### Modul 2 — `artex-prompts`: prompt jadi pilihan, bukan karangan
+
+| Artefak | Status |
+|---|---|
+| `scripts/goals/README.md` | tabel pemilih: cakupan, waktu/biaya, kapan pakai, kapan **tidak** |
+| `scripts/goals/per-class/{input-validation,injection,access-control,disclosure}.md` | 4 template baru |
+| `scripts/goals/{comprehensive,fact-closured}.md` | dipertahankan |
+| `--render-only` | menguji template tanpa menyentuh target/API |
+
+**Render test 6/6:** `target_present=yes` untuk semuanya.
+
+**E2E dengan template per-kelas baru (task 29):**
+
+```
+Status:   timeout · Findings: 3 · Egress: allow=213, error=3
+Report:   reports/task-29-20261211-044047Z.md.zip (15.986 bytes)
+host unik di audit egress: {'boxbox.kelanach.xyz': 216}   ← hanya target
+```
+
+### Modul 3 — `lab-records`: laporan assessment, app tidak disentuh
+
+`RUN-2026-12-08-assessment.md` — 105 baris, angka diambil ulang dari DB:
+
+| Target | Temuan | Severity |
+|---|---|---|
+| boxbox.kelanach.xyz | 28 | 19 low · 9 medium |
+| kevelry.kelanach.xyz | 4 | 2 low · 2 medium |
+
+Jawaban atas pertanyaanmu "proper ga yang berjalan": **cukup proper** — tidak ada RCE/auth bypass/kebocoran. Yang ada: 5xx dari input invalid (8 dari 9 medium boxbox), satu celah otorisasi (`POST /api/session/replay/cancel` bisa dibatalkan anonim), dan cursor overflow di kevelry. Enam `critical` + tiga `high` di database **bukan** dari situsmu — itu dari lab Juice Shop.
+
+### Verifikasi akhir
+
+```
+readiness.sh        exit 0 (0 hard failure, 2 warn: egress-guard OFF, notify kosong)
+verify.sh (tailnet) source=6479ed7 env=600 sandbox=required compose=valid
+shellcheck (12 skrip) exit 0
+render 6 template   6/6 target_present=yes
+E2E task 29         3 findings · report 16 KB · egress hanya host target
+git                 status bersih · 2 commit · 0 file terlarang (no .env/keys/reports)
+```
+
+### Catatan yang tetap terbuka (bukan pekerjaan modul ini)
+
+1. **Rotate API key OpenCode Go** dan **`TS_AUTHKEY`** — milikmu, 2 dan 5 menit.
+2. **ACL Tailscale** untuk `100.124.184.116:8790`.
+3. `egress-guard` dan channel notifikasi: sengaja **WARN**, bukan gagal — alasannya tertulis di `READINESS.md`.
+
+Satu review independen atas artefak baru (readiness/runner/template/laporan) sedang berjalan; temuannya akan masuk sebagai pesan lanjutan, dan kalau ada yang valid saya perbaiki seperti putaran-putaran sebelumnya.
+
+Skill: `spec-driven-development` (map → spec → plan → tasks → implement), `implement`, `verification-before-completion`.
 
 
 ## Links
