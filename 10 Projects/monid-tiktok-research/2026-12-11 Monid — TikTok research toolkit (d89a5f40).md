@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:d89a5f40-a745-4383-a3a2-854f93e6b0c1"
 project: "monid-tiktok-research"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-11T06:39:14.122Z"
-updated: "2026-12-11T10:00:43.803Z"
+updated: "2026-12-11T10:02:08.761Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Monid — TikTok research toolkit
 
 - Project: [[monid-tiktok-research Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -405,6 +405,52 @@ Live test menemukan bug kedua: `video`/`comments`/`transcript` memakai field **`
 ### 2026-12-11 09:58 · assistant
 
 Enam endpoint live sudah jalan. Satu discrepancy tersisa: vendor memakai `sortBy=date-posted`, CLI kita masih `date`. Saya perbaiki dengan test + alias, lalu tes live `date-posted`.
+
+### 2026-12-11 10:01 · assistant
+
+Semua 6 endpoint live lolos. Saya finalisasi dokumentasi + verifikasi ulang, lalu kasih hasil dan catatan rotasi key.
+
+### 2026-12-11 10:02 · assistant
+
+Key valid. Test awal lolos — semua **6 endpoint free TikTok** berhasil, `COMPLETED`, provider 200, **cost $0**. Tidak ada endpoint berbayar.
+
+| Endpoint | Hasil live | Cost |
+|---|---|---:|
+| `profile nasa` | 2.600.000 followers, 23 following, 72 posts, 13.100.000 likes, verified | $0 |
+| `search "space telescope"` | 3 video; top 3.103.014 views | $0 |
+| `videos nasa` | 10 post terbaru | $0 |
+| `video <id>` | detail video, durasi 73 detik | $0 |
+| `comments <id>` | 20 komentar top-level; analysis jalan | $0 |
+| `transcript <id>` | 25 segmen, 1.084 karakter, language null | $0 |
+| `search --sort-by date-posted` | 2 video; sort diterima | $0 |
+
+## Bug live yang ditemukan & diperbaiki
+
+1. **`profile` output ternyata flat** (`posts`, `followers`, ...), bukan `user/stats`. `posts` sekarang dipetakan ke `video_count`.
+2. **`video`/`comments`/`transcript` memakai field `video`**, bukan `id`. Client sudah diperbaiki dan diuji ulang live.
+3. **`sortBy` vendor adalah `date-posted`**, bukan `date`. Sekarang `date` dinormalisasi ke `date-posted`.
+
+Verifikasi ulang:
+
+```text
+uv run ruff check .          → All checks passed!
+uv run ruff format --check . → 26 files already formatted
+uv run pytest                → 99 passed in 1.22s
+```
+
+Output live ada di `/tmp/monid-live-test/` (Markdown + JSON), bukan di repo.
+
+## Penting: rotasi key
+
+Key yang kamu kirim sudah muncul di chat/log, jadi anggap terekspos. **Revoke/rotate sekarang** di `app.monid.ai/access/api-keys`, lalu set key baru lewat environment:
+
+```bash
+export MONID_API_KEY='key_baru'
+```
+
+Jangan paste key baru di chat. Key lama tidak tersimpan di repo, output, state file, atau bash history (sudah saya scan), tetapi tetap sebaiknya dirotasi. Tidak ada paid call, dan semua call memakai `maxCost=0`.
+
+Docs/status sudah diperbarui (`README`, `docs/04`, `HANDOFF`, `spec`, `tasks`). Belum ada commit — workspace ini bukan git repository.
 
 
 ## Links
