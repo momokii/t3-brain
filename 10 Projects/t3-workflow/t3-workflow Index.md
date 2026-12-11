@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
 - [[2026-12-03 Record history rewrite (ba159d02)]] — `completed`
 - [[2026-12-03 Re-review final minors (09f9ae3b)]] — `completed`
 - [[2026-12-03 Final minor fixes (3626c555)]] — `completed`
@@ -39,7 +40,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-12-03 Remediation Task 1 API docs (da398fbb)]] — `completed`
 - [[2026-12-03 Code review — Spec axis (452264c6)]] — `completed`
 - [[2026-12-03 Code review — Standards axis (22c4f245)]] — `completed`
-- [[2026-11-25 Main t3-workflow (72b322c1)]] — `completed`
 - [[2026-12-02 Re-review Cytoscape CSP hash (c2eed449)]] — `completed`
 - [[2026-12-02 Fix Cytoscape CSP hash (c2dad162)]] — `completed`
 - [[2026-12-02 Re-review final fix wave (fe50e297)]] — `completed`

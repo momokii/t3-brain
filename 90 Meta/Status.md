@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-11 09:30 WIB by `tools/watch.py`.
+Updated 2026-12-11 09:45 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -26,9 +26,12 @@ Updated 2026-12-11 09:30 WIB by `tools/watch.py`.
 | `completed` | 381 |
 | `failed` | 26 |
 | `interrupted` | 9 |
+| `running` | 1 |
 | `unknown` | 37 |
 
-_No thread is running._
+Running now:
+
+- [[2026-12-11 Riset e2e Monid + TikTok API (bf31ec35)]] — Riset e2e Monid + TikTok API (kelanach)
 
 ## Tickets
 
@@ -42,12 +45,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 0 |
+| Pi | 10 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 6 · unchanged 322 · pruned 0
+- written 13 · unchanged 315 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

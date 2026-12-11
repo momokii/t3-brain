@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-09T16:49:56.597Z"
-updated: "2026-12-09T17:35:22.138Z"
+updated: "2026-12-11T02:43:23.472Z"
 source: "t3"
 generated: true
 ---
@@ -193,6 +193,72 @@ Map yang saya ajukan tidak gugur. Semua module id, arah dependensi, dan build or
 | 5 | `findings` | Natural key = `engagement_id ‖ scenario_id ‖ control_id ‖ component_id ‖ root_cause`. **Tanpa `evidence_hash`.** `control_id` ma
 
 … (dipotong, 9160 karakter)
+
+### 2026-12-11 02:40 · user
+
+$research sudah semua kah? dan apasi aplikasi ini? bentutknya apa dan kenapa kamu pikir ini rekomen untuk direkomendasikan? dan apa yang mendasari jadi valid bahwa ini worth it untuk di implementasikan? tidak hanya menjadi "scrap of just bunch of shit app" hal itu pastikan secara proper ya
+
+$verification-before-completion
+
+### 2026-12-11 02:42 · assistant
+
+## Jawaban singkat
+
+Riset **desk**-nya selesai dan saya verifikasi ulang hari ini — sumbernya nyata, bukan karangan. Tapi riset yang **menentukan** (apakah ada yang mau bayar) masih **nol**. Dan yang harus saya katakan terus terang: **saya tidak punya dasar untuk merekomendasikan implementasi produk ini.** Kalau kamu bangun sekarang, itu taruhan — bukan keputusan berbasis bukti.
+
+Saya juga harus mengoreksi diri: di dua turn sebelumnya saya mengerjakan peta arsitektur untuk produk yang demand-nya belum terbukti, dan tidak menyatakan itu di depan. Peta arsitektur untuk produk tanpa pembeli adalah cara paling rapi untuk menghindari pekerjaan yang sebenarnya — yaitu menjual.
+
+---
+
+## 1. Riset: mana yang selesai, mana yang nol
+
+Saya fetch ulang sumber primer hari ini, bukan mengutip dokumen.
+
+| Klaim | Status verifikasi (baru dijalankan) |
+|---|---|
+| NIST AI red team **$323.943,85** | ✅ HTTP 200 — `total_obligation: 323943.85`, deskripsi `ARTIFICIAL INTELLIGENCE RED TEAM EVENT SUPPORT SERVICES` |
+| NIST AI red-teaming planning **$109.908** | ✅ HTTP 200 — `total_obligation: 109908.0` |
+| USMC TECOM **$500.000** | ✅ HTTP 200 — `USMC TECOM LLM AI ASSURANCE TESTING`, 2026-02-11 → 2027-02-10 |
+| Intruder **from $3.500/test** | ✅ live — `Starting from $3,500 / test`; tarif internal USD 3500 / EUR 3000 / GBP 2500 |
+| Cobalt **$3.500/test** | ⚠️ live — tapi tertulis *"promotional $3,500 per test offer… completed before Dec 31st 2026"* → **anchor ini kedaluwarsa ~3 minggu lagi** |
+| Promptfoo free 10k probes, MCP Proxy enterprise | diterima dari v2, tidak saya fetch ulang |
+| TED €7.373.017,5 | ⛔ tetap `UNVERIFIED` — saya tidak coba, masih HTTP 405 |
+
+**Yang nol:** `research-full` §4.4 menyatakan sendiri, di baris terakhir tabelnya:
+
+> **Agency/SMB untuk agent assessment — Belum terbukti.** Tidak ada harga publik, kontrak publik, atau studi kasus.
+
+`research-verification` §6: *"Tidak ada wawancara pelanggan baru. Tidak ada SOW/deposit."*
+`research-full` §4.5: 5 bukti yang wajib dikumpulkan, **0 terkumpul**, dan *"Jika 5 ini tidak tercapai, jangan build V0."*
+
+**Tiga lubang yang saya temukan dan tidak ada di dokumen:**
+
+1. **Geografi.** Semua anchor harga adalah pasar US/EU. Tidak ada satu pun data Indonesia/SEA. Harga $7.500 untuk 5 hari di Jakarta adalah produk yang berbeda dari di Ohio — beda daya bayar, beda kompetitor, beda regulasi. Riset ini tidak menjawab pasar tempat kamu berada.
+2. **Uang yang terbukti itu bukan untuk kamu.** Ketiga award government jatuh ke **kontraktor besar**: `GBS DAKOTA IT, LLC` dan `Johns Hopkins APL`. Artinya pembeli yang terbukti adalah channel pengadaan pemerintah dengan siklus 12–24 bulan — **tidak bisa dipakai memvalidasi gate 45 hari.** Moat-nya bukan produk, tapi posisi sebagai prime/sub.
+3. **Wedge-nya sedang dimakan sambil kamu membaca.** v2 sendiri mencatat: evidence sudah table stakes (Cranium/Mindgard/Pillar/Vanta), scanner gratis (promptfoo 10k probe, Strix/Garak), dan **Pax8 8os + ConnectWise sudah masuk ke isolasi per-klien + approval untuk MSP** — persis "celah" yang mau kamu isi. Riset mendaftarkan ini sebagai no-go trigger (§12.4).
+
+**Jadi: riset belum semua. Dan sisanya bukan pekerjaan riset.** Tidak ada agent, tidak ada background research, tidak ada fetch yang bisa menjawab "apakah agency mau bayar $7.500". Itu 12 telepon.
+
+---
+
+## 2. Aplikasi ini apa, bentuknya apa
+
+Buang jargonnya. Bentuknya:
+
+**CLI Python + Docker Compose (lab) + Postgres + object storage + satu file ZIP bertanda tangan.**
+
+Bukan SaaS. Bukan dashboard. Bukan platform. Kalau kamu jalankan hari kerja bersamanya, kira-kira begini:
+
+```bash
+aaw engagement new --client acme --window 2026-12-15/2026-12-19
+aaw authz sign --packet roe.pdf --scope scope.yaml --signer "CTO Acme"
+aaw inventory import --from agent-config.yaml    # agent, model, tools, MCP server
+aaw plan propose --standard owasp-asi --scenarios 3
+aaw lab up --seed synthetic --egress deny-all
+aaw run --scenario ASI02-tool-allowlist-bypass
+aaw finding adjudicate F-
+
+… (dipotong, 9843 karakter)
 
 
 ## Links

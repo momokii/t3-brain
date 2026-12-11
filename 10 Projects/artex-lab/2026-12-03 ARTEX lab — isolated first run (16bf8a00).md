@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-09T16:57:04.244Z"
+updated: "2026-12-11T02:42:06.498Z"
 source: "t3"
 generated: true
 ---
@@ -2576,6 +2576,53 @@ Jadi `done` **mungkin** (task 14 membuktikannya) tapi tidak bisa diandalkan pada
 Empat hal dari `READINESS.md` masih menunggu keputusanmu: rotate API key OpenCode Go, rotate `TS_AUTHKEY`, batasi ACL Tailscale untuk port 8790, dan (opsional) aktifkan `egress-guard` setelah menambah `opencode.ai` ke allowlist.
 
 Skill: `research` (temuan diverifikasi ulang baris per baris), `implement`, `verification-before-completion`.
+
+### 2026-12-11 02:41 · user
+
+sekarang apa? sudah siap atau masih ada notesnya?
+
+### 2026-12-11 02:42 · assistant
+
+## Status: **siap dipakai** — dengan 5 catatan, dan 3 di antaranya milikmu
+
+Saya cek ulang barusan:
+
+```
+verify.sh : source=6479ed7 · env=600 · sandbox=required · exit 0
+UI        : http=200      container: 3 (semua healthy)
+task      : 9 (semua bernama)   finding: 45
+backup    : 4 snapshot, timer jalan — next 2026-12-12 03:32
+```
+
+### Yang sudah beres
+
+Pin `v0.7.1` + tree bersih · bind tailnet-only · sandbox `required` · egress per-task terbukti (task 23: 29 percobaan, 0 byte) · budget per-task + per-intent · `run_seconds` 3600 · backup terjadwal & teruji pulih (70 tabel, 0 error) · reap otomatis (subnet tidak habis lagi) · shellcheck 0 · 45 finding dari boxbox/kevelry.
+
+### 5 catatan terbuka
+
+| # | Catatan | Siapa | Usaha |
+|---|---|---|---|
+| 1 | API key OpenCode Go ada di transkrip chat | **kamu** | 2 menit (rotate di console, ganti `.env`) |
+| 2 | `TS_AUTHKEY` plaintext di env container tailscale | **kamu** | 5 menit |
+| 3 | ACL Tailscale belum membatasi `100.124.184.116:8790` | **kamu** | 5 menit (batasi ke device/tag) |
+| 4 | `egress-guard` host OFF (panel punya egress langsung) | saya, kalau mau | ~15 menit + isi allowlist `opencode.ai` |
+| 5 | Tidak ada `/metrics`, `notify/channels` kosong | saya, kalau mau | webhook 10 menit, metrik tidak tersedia di v0.7.1 |
+
+Ditambah satu batasan struktural yang **bukan** tugas: `done` tidak bisa diandalkan (finding butuh traffic binding yang mustahil di sandbox). Sudah didokumentasikan di `READINESS.md`, dan kriteria suksesnya sudah diganti jadi: `timeout` + report berbukti + audit egress hanya ke target.
+
+### Satu hal yang baru dan bagus
+
+Timer backup bekerja sendiri selama sesi ini: snapshot `03:32`, `03:34`, `03:30` muncul otomatis, berikutnya `2026-12-12 03:32`. Retensi default 7 hari (≈220 M), aman dengan 101 G sisa.
+
+## Saran urutan berikutnya
+
+1. **Kamu**: rotate dua key itu — itu satu-satunya risiko yang benar-benar terbuka.
+2. **Kita**: perbaiki 11 temuan boxbox (semua `low`) — pola yang sama: `/api/session/*` dan `/api/car` & `/api/location` melempar 500 untuk `session_key` tidak ada / `start`-`end` invalid, sementara `/api/sessions?year=abc` benar 422. Satu guard validasi menyelesaikan hampir semuanya.
+3. **Kita**: kevelry — bound `offset` di cursor `/api/v1/cves` (500 → 400 `BAD_CURSOR`) dan rapikan HSTS (`includeSubDomains`, max-age ≥ 1 tahun).
+
+Mau saya lanjut ke nomor 2 dan 3 (perbaiki kode app-nya), atau kamu mau saya aktifkan `egress-guard` dulu?
+
+Skill: `verification-before-completion`.
 
 
 ## Links
