@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:d89a5f40-a745-4383-a3a2-854f93e6b0c1"
 project: "monid-tiktok-research"
-status: "completed"
-settled: true
+status: "running"
+settled: false
 provider: "pi"
 created: "2026-12-11T06:39:14.122Z"
-updated: "2026-12-11T08:28:15.351Z"
+updated: "2026-12-11T10:00:43.803Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Monid — TikTok research toolkit
 
 - Project: [[monid-tiktok-research Index]]
-- Status: `completed`
+- Status: `running`
 - Harness: `pi`
 
 ## Transcript
@@ -314,6 +314,97 @@ Kalau hanya memakai TikTok, yang mengikat adalah **200/hari** plus **50/jam**. D
 - ToS: dilarang resale/substitute API, bypass limit, keputusan eligibility, data sensitif, da
 
 … (dipotong, 4304 karakter)
+
+### 2026-12-11 09:47 · user
+
+jadi untuk akses rate limit didasarkan ip? tak perlu login?
+
+### 2026-12-11 09:48 · assistant
+
+**Bukan IP.** Limit free tier dihitung **per workspace**, bukan per IP:
+
+- Registry: `"50/hour, 200/day ... 300/day ... **Per workspace**."`
+- Halaman free: `"A workspace gets 50 free calls an hour and 200 a day..."`
+
+Jadi ganti IP/VPN tidak menambah kuota. Itu juga termasuk bypass dan dilarang ToS §3.3(c).
+
+## Perlu login/akun?
+
+**Perlu akun Monid**, tapi **tidak perlu login TikTok**.
+
+| Jalur | Kredensial |
+|---|---|
+| REST / CLI / kode | **Monid API key** (`Authorization: Bearer ...`) |
+| MCP | **OAuth** — login Monid, pilih workspace |
+| TikTok | **Tidak perlu** API key/akun developer TikTok |
+
+Semua `/v1/*` wajib Bearer auth. Tanpa key/OAuth, enam endpoint TikTok gratis **tidak bisa dipanggil**.
+
+Nuansanya:
+
+- Kalau **sudah punya key**, call tidak perlu login interaktif — key itu sendiri adalah autentikasinya.
+- Tapi key hanya bisa dibuat dari **akun Monid** di `app.monid.ai/access/api-keys`, dan key terikat ke **workspace** pemiliknya.
+- MCP memakai **OAuth login**, bukan key manual.
+- Yang bisa diakses **tanpa auth** hanya public registry seperti `/public/v1/stats`, `/categories`, dan detail endpoint — itu metadata katalog, **bukan data TikTok**.
+- Beberapa key di workspace yang sama **tetap berbagi satu kuota**. Banyak workspace/akun untuk menambah kuota = circumvention, dilarang ToS.
+- **x402/USDC** bisa dipakai tanpa akun untuk call berbayar, tetapi keenam endpoint `sft` gratis punya `supportedX402Networks: []` — jadi bukan jalan “tanpa login” untuk free tier.
+
+IP memang dikumpulkan Monid untuk security/fraud/analytics, tetapi **bukan dasar perhitungan rate limit**. Dasar kuotanya tetap **workspace**.
+
+### 2026-12-11 09:48 · user
+
+jadi butuh akun buat baru ya?
+
+### 2026-12-11 09:49 · assistant
+
+Ya — **butuh akun Monid**, bukan akun TikTok.
+
+- **Pertama kali:** sign up di `app.monid.ai` → workspace → buat API key di `app.monid.ai/access/api-keys`, atau connect MCP lewat OAuth.
+- **Sudah punya akun Monid:** tidak perlu bikin akun baru. Pakai workspace/key yang ada. Free tier menempel ke **workspace**, bukan ke “akun baru”.
+- **Tanpa akun/key/OAuth:** enam endpoint TikTok tidak bisa dipanggil. Yang bisa dibaca tanpa auth hanya public registry (stats/categories/detail endpoint) — metadata, bukan data TikTok.
+- **Tidak perlu** akun developer TikTok atau TikTok API key.
+- Free tier-nya **$0**; halaman vendor menyebut kredit $1 “no card required”, tetapi saya belum menjalankan alur signup jadi tidak bisa memastikan form-nya tidak meminta kartu.
+- Jangan bikin banyak akun/workspace untuk menambah kuota — itu bypass rate limit dan dilarang ToS.
+
+Jadi: **belum punya akun → ya, buat satu. Sudah punya → langsung pakai workspace itu.** Satu workspace sudah cukup untuk kuota 50/jam, 200/hari social, dan 300/hari `sft`.
+
+### 2026-12-11 09:52 · user
+
+monid_live_0SzqzeKPnrGYdaExkDfLkZ0r
+
+ini ya punya saya, test awal coba
+
+### 2026-12-11 09:52 · assistant
+
+Key-nya saya pakai hanya untuk satu tes awal: `whoami` → `inspect` (gratis) → satu call `profile` (`maxCost=0`). Tidak ada endpoint berbayar, dan key tidak saya tulis ke file.
+
+### 2026-12-11 09:53 · assistant
+
+Key valid; `inspect` + satu call `profile` berhasil (`COMPLETED`, provider 200). Saya cek bentuk output run-nya (tanpa menampilkan data sensitif), lalu tes CLI.
+
+### 2026-12-11 09:53 · assistant
+
+Live test menemukan satu bug parser: output `profile` asli itu **flat** (`followers`, `posts`, ...), bukan `user/stats`. Saya perbaiki `posts → video_count` dengan test dulu.
+
+### 2026-12-11 09:54 · assistant
+
+Profile live test via CLI berhasil: `COMPLETED`, provider 200, **cost $0**, data NASA terisi. Saya tes satu search kecil (limit 3) untuk memastikan endpoint utama dan parser video.
+
+### 2026-12-11 09:54 · assistant
+
+Live test lolos untuk `profile` dan `search`, cost $0. Saya catat hasilnya di README + note, dan tandai yang belum diuji.
+
+### 2026-12-11 09:56 · assistant
+
+`profile` + `search` sudah live dan cost $0. Saya lanjutkan smoke test 4 endpoint sisanya dengan video dari hasil search, supaya tahu mana yang sudah benar-benar jalan.
+
+### 2026-12-11 09:57 · assistant
+
+Live test menemukan bug kedua: `video`/`comments`/`transcript` memakai field **`video`**, bukan `id`. Saya ubah test dulu, lalu client, lalu ulangi call live.
+
+### 2026-12-11 09:58 · assistant
+
+Enam endpoint live sudah jalan. Satu discrepancy tersisa: vendor memakai `sortBy=date-posted`, CLI kita masih `date`. Saya perbaiki dengan test + alias, lalu tes live `date-posted`.
 
 
 ## Links

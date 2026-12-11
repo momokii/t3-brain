@@ -4,9 +4,10 @@ thread_id: "mcp:e9a48cf8-e455-42e4-8683-c91be9018b5d"
 project: "agent-assessment-workbench"
 status: "completed"
 settled: true
+settled_at: "2026-12-11T09:46:47.559Z"
 provider: "pi"
 created: "2026-12-09T16:49:56.597Z"
-updated: "2026-12-11T09:43:04.217Z"
+updated: "2026-12-11T09:46:47.559Z"
 source: "t3"
 generated: true
 ---
