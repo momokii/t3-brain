@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:d89a5f40-a745-4383-a3a2-854f93e6b0c1"
 project: "monid-tiktok-research"
-status: "completed"
-settled: true
+status: "running"
+settled: false
 provider: "pi"
 created: "2026-12-11T06:39:14.122Z"
-updated: "2026-12-11T10:02:08.761Z"
+updated: "2026-12-11T10:30:32.625Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Monid — TikTok research toolkit
 
 - Project: [[monid-tiktok-research Index]]
-- Status: `completed`
+- Status: `running`
 - Harness: `pi`
 
 ## Transcript
@@ -451,6 +451,71 @@ export MONID_API_KEY='key_baru'
 Jangan paste key baru di chat. Key lama tidak tersimpan di repo, output, state file, atau bash history (sudah saya scan), tetapi tetap sebaiknya dirotasi. Tidak ada paid call, dan semua call memakai `maxCost=0`.
 
 Docs/status sudah diperbarui (`README`, `docs/04`, `HANDOFF`, `spec`, `tasks`). Belum ada commit — workspace ini bukan git repository.
+
+### 2026-12-11 10:18 · user
+
+medsos free yang bagus dan bisa digunakan apa aja ya?
+
+### 2026-12-11 10:19 · assistant
+
+Di **Monid Free Social API (`sft`)** saat ini ada **22 endpoint gratis** di 5 platform:
+
+| Platform | Endpoint gratis | Kedalaman | Paling cocok untuk |
+|---|---|---|---|
+| **TikTok** | 6: search, profile, videos, video, comments, transcript | Search **20**, videos **10**, comments **20**, transcript | Short-form content, hook, outlier, ide video |
+| **YouTube** | 6: search, video, transcript, comments, channel, channel-videos | Search **10**, channel videos **10**, comments **20**, transcript + language | Long-form, transcript, riset channel |
+| **Reddit** | 5: search, subreddit-posts, post, comments, user | Search **10**, subreddit posts **25**, comments **25** (threaded, ada `parentId`/`depth`), user karma | Pain point, opini, riset audiens/komunitas |
+| **Instagram** | 4: profile, posts, reels, comments | Posts **12–36**, reels **12/halaman** (cursor), comments **50** | Riset visual, kompetitor, reels |
+| **LinkedIn** | 1: search | **10 orang** per call; filter title/company/location/keywords | B2B/GTM/recruiting, discovery orang |
+
+**X/Twitter** disebut di teks limit, tetapi **tidak muncul di 22 endpoint free saat ini**. Facebook/Threads juga tidak ada di listing free. Jadi jangan rencanakan workflow free untuk platform itu.
+
+## Mana yang “bagus”?
+
+Tergantung kebutuhan:
+
+1. **Content research video** → **TikTok + YouTube**
+   - TikTok paling luas untuk short-form: search 20, comments 20, transcript.
+   - YouTube lebih kuat untuk long-form: transcript punya `language` + timed segments, channel videos 10.
+2. **Riset audiens/pain point** → **Reddit**
+   - Ini yang paling bagus untuk komentar: 25 komentar dalam thread order, termasuk replies, `parentId`, dan `depth`.
+   - Subreddit posts 25 per call; search 10.
+3. **Riset visual/kompetitor** → **Instagram**
+   - Comments sampai **50** (paling dalam di antara free), posts sampai 36, reels bisa pagination via cursor.
+   - Catatan: call posts bisa makan waktu ~1 menit.
+4. **B2B/GTM** → **LinkedIn**
+   - Search orang berdasarkan title/company/location/keywords, maks 10 orang.
+   - **Tidak ada email/telepon**; hanya nama, headline, title, company, location, URL.
+
+## Batas yang berlaku ke semua
+
+Semua platform di atas **berbagi kuota yang sama**:
+
+- **50 call/jam**
+- **200 call/hari** untuk free social
+- **300 call/hari** untuk semua endpoint `sft`
+- **per workspace**, reset **00:00 UTC**
+
+Jadi TikTok + YouTube + Reddit + Instagram + LinkedIn **tidak** punya kuota terpisah. Memakai banyak platform mengurangi jatah yang sama.
+
+Yang tetap **tidak gratis**: daftar followers/following, sounds, trending, ads, download, dan pagination dalam. **Angka** followers/following tetap gratis lewat profile/channel/user; yang berbayar adalah **daftarnya**.
+
+## Pilihan praktis
+
+- **Kalau hanya boleh pilih satu:** **TikTok** untuk content research; **Reddit** untuk riset audiens/pain point.
+- **Workflow murah:** search dulu, lalu panggil detail/transcript/comments hanya untuk hit yang penting. Search YouTube/Reddit kadang mengembalikan field null; detail endpoint melengkapinya.
+- **Kombinasi bagus:** TikTok (trend/hook) + YouTube (transcript mendalam) + Reddit (pain point) + Instagram (visual) + LinkedIn (orang), tetapi ingat 200/hari itu dibagi bersama.
+- Semua tetap butuh **Monid key/OAuth**; tidak perlu login/API key TikTok/YouTube/Reddit/Instagram/LinkedIn.
+
+Detail sumber dan catatan lengkap ada di `docs/04-saas-free-tier-faq.md`.
+
+### 2026-12-11 10:25 · user
+
+$research  didasarkan data yang ada coba cari ide untuk sebuah aplikasi dikembangkan didasarkan pada saas ini, didasarkan pada memaksimalkan free tier yang ada
+
+### 2026-12-11 10:27 · assistant
+
+Saya sintesis ide produknya langsung dari data free tier yang sudah terverifikasi (tanpa live call baru), lalu simpan sebagai note riset baru.
 
 
 ## Links
