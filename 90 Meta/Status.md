@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-11 14:00 WIB by `tools/watch.py`.
+Updated 2026-12-11 14:15 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,16 +23,12 @@ Updated 2026-12-11 14:00 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 384 |
+| `completed` | 386 |
 | `failed` | 26 |
 | `interrupted` | 9 |
-| `running` | 2 |
 | `unknown` | 37 |
 
-Running now:
-
-- [[2026-11-14 Overall Personal Public Repo (1a022144)]] — [Overall Personal Public Repo] (kelanach)
-- [[2026-12-11 Monid — TikTok research toolkit (d89a5f40)]] — Monid — TikTok research toolkit (monid-tiktok-research)
+_No thread is running._
 
 ## Tickets
 
@@ -46,12 +42,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 36 |
+| Pi | 39 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 11 · unchanged 318 · pruned 0
+- written 12 · unchanged 317 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

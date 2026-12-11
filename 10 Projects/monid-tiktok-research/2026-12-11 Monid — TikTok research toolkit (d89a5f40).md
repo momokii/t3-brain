@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:d89a5f40-a745-4383-a3a2-854f93e6b0c1"
 project: "monid-tiktok-research"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-11T06:39:14.122Z"
-updated: "2026-12-11T07:00:03.384Z"
+updated: "2026-12-11T07:06:34.777Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Monid — TikTok research toolkit
 
 - Project: [[monid-tiktok-research Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -84,6 +84,80 @@ Kontekst lengkap. Spec V0 sudah approved; tidak ada blocker (fixture-only, outpu
 ### 2026-12-11 06:57 · assistant
 
 **Slice 4 — CLI (test dulu).**
+
+### 2026-12-11 07:02 · assistant
+
+**Docs & status.** README, handoff/spec status, dan task plan.
+
+### 2026-12-11 07:03 · assistant
+
+**Final verification** — fresh commands, full output.
+
+### 2026-12-11 07:06 · assistant
+
+**Status:** V0 `monid-research` selesai diimplementasikan, fixture-only, tanpa live call/API key/paid endpoint/commit.
+
+## File
+
+**Kode**
+- `src/monid_research/client.py` — `POST /v1/run`, Bearer, `maxCost=0`, `Idempotency-Key`, allowlist 6 endpoint `sft`, 200/202/429/402/408/BLOCKED/provider non-2xx/malformed JSON, redaksi key.
+- `src/monid_research/rate_limit.py` — 50/jam, 200/hari, 300/hari `sft`, ledger persisten, clock injection, reset 00:00 UTC.
+- `src/monid_research/models.py` — model Pydantic + parser toleran untuk video/profile/comment/transcript/run.
+- `src/monid_research/report.py` — Markdown + JSON deterministik, outlier ratio vs median kreator (min. 3 video), coverage disclaimer, escaping teks TikTok.
+- `src/monid_research/cli.py` — `search/profile/videos/video/comments/transcript/brief`, `--out`, `--json`, `--no-comments`, `--no-transcript`.
+- `pyproject.toml`, `.python-version` (3.12), `.gitignore`, `uv.lock`.
+
+**Test/fixture**
+- `tests/test_client.py`, `test_rate_limit.py`, `test_models.py`, `test_report.py`, `test_cli.py`, `tests/fixtures/*` (12 fixture).
+- Semua HTTP di test memakai `respx`; tidak ada network.
+
+**Docs**
+- `README.md` — usage, limit, safety, error handling, known limitations.
+- `HANDOFF.md`, `spec/SPEC-v0.md` — status di-update, success criteria ditandai.
+- `tasks/plan.md`, `tasks/todo.md`, `tasks/README.md`.
+
+## Verifikasi (fresh run)
+
+```text
+$ uv sync
+Resolved 26 packages in 1ms
+Audited 25 packages in 0.52ms
+
+$ uv run ruff check .
+All checks passed!
+
+$ uv run ruff format --check .
+25 files already formatted
+
+$ uv run pytest -q
+........................................................................ [ 75%]
+........................                                                 [100%]
+
+$ uv run pytest
+96 passed in 1.14s
+```
+
+Tambahan:
+- `uv run monid-research --help` → 7 command terdaftar.
+- Tanpa `MONID_API_KEY` → exit 1, pesan jelas, tidak ada request.
+- `brief` tanpa `--query/--handle` → exit 2 sebelum network.
+- Secret scan `monid_live_[A-Za-z0-9]{20,}` → tidak ada key nyata.
+- `git status` → bukan git repository; **tidak ada commit/push**.
+
+## Known limitations
+
+1. **Schema `sft` belum diverifikasi live.** Client mengirim field minimal sesuai spec (`query/limit/postedWithin/sortBy`, `handle`, `id`). `POST /v1/inspect` tetap sumber kebenaran sebelum smoke test.
+2. **Belum ada live smoke test** — tidak ada key dan tidak ada persetujuan call gratis.
+3. Free tier: maks 20 hasil search, 10 video/akun, 20 komentar top-level; tanpa replies/pagination.
+4. Comment themes/content ideas = heuristik leksikal, bukan LLM; report English.
+5. Ledger rate limit bersifat lokal per proses; bukan lock multi-proses dan tidak menghitung call dari tool lain.
+6. `Idempotency-Key` di-bucket per UTC day; request identik di hari yang sama memakai run yang sama.
+7. Belum ada cache, `~/brain` integration, atau paid endpoint.
+8. TDD: red-green dijalankan untuk `rate_limit` dan `client`; `report`/`cli` test-first tanpa capture red phase terpisah.
+
+**Langkah berikutnya (butuh keputusan):** beri `MONID_API_KEY` + persetujuan live free-tier, lalu jalankan `inspect` untuk 6 endpoint sebelum smoke test 5 call. Output `~/brain`, bahasa report Indonesia, cache, dan commit belum diubah tanpa izin.
+
+Skills: `test-driven-development`, `incremental-implementation`, `verification-before-completion`; `implement` dijalankan manual sesuai aturan.
 
 
 ## Links
