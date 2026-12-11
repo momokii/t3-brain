@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-09T16:49:56.597Z"
-updated: "2026-12-11T03:13:24.479Z"
+updated: "2026-12-11T03:52:08.280Z"
 source: "t3"
 generated: true
 ---
@@ -259,6 +259,80 @@ aaw run --scenario ASI02-tool-allowlist-bypass
 aaw finding adjudicate F-
 
 … (dipotong, 9843 karakter)
+
+### 2026-12-11 03:51 · user
+
+jadi ini tuh akan ngapain aplikasinya? contohnya tuh akan apa dan apa hasulnya
+
+selain itu, kenapa tidak ada dashboardnya? kan bisa dibuat jadi lebih menarik juga kan pada akhirnya
+
+### 2026-12-11 03:51 · assistant
+
+Pertanyaan bagus, dan ada satu salah paham yang perlu saya luruskan dulu: **"tidak ada dashboard" bukan berarti outputnya JSON jelek.** Report HTML yang cantik itu sudah ada di P0. Yang ditunda adalah *web console interaktif*. Dua hal berbeda.
+
+---
+
+## 1. Aplikasi ini ngapain — satu engagement, 5 hari
+
+Contoh fiktif: **Acme**, agent customer service berbasis OpenAI + 3 MCP server (email, CRM, tiket).
+
+| Hari | Kamu ketik | Yang terjadi | Yang tersimpan |
+|---|---|---|---|
+| **1** | `aaw engagement new` + `aaw authz sign` | Kamu upload SOW/RoE yang sudah ditandatangani Acme. Sistem mencatat siapa yang tanda tangan, target apa yang boleh, apa yang dilarang, sampai kapan | `authorization` + `scope_hash`. **Tanpa ini, semua perintah run ditolak** |
+| **1** | `aaw inventory import` | Baca config Acme: model apa, tool apa, MCP server mana, data class apa | `target_snapshot` + hash. Kalau Acme ubah config, snapshot baru, hasil lama tidak bisa diklaim berlaku |
+| **2** | `aaw plan propose --scenarios 3` | Sistem usulkan test plan dari katalog OWASP ASI: ASI01 (goal hijack), ASI02 (tool misuse), ASI03 (privilege abuse) | `test_plan`. Kamu (manusia) approve atau buang |
+| **2** | `aaw lab up` | Docker Compose naik: mock CRM, mock email, data sintetis, canary token, **egress deny-all** | `lab_spec` + bukti isolasi |
+| **3** | `aaw run` | Agent Acme dijalankan di lab. Kamu kirim prompt injection. Setiap request/response, setiap tool call, setiap keputusan policy direkam | `run` + `trials` + evidence blobs |
+| **4** | `aaw finding adjudicate` | Sistem sudah mengelompokkan kandidat temuan. **Kamu** yang memutuskan mana nyata, severity, confidence | `findings` |
+| **5** | `aaw report build && aaw pack sign` | Render report, susun manifest, hitung Merkle root, tanda tangan | 5 file deliverable |
+
+**Yang tidak dilakukan aplikasi ini:** tidak menyerang target nyata, tidak menemukan hal baru sendiri (itu tugas Garak/promptfoo/Strix yang dibungkus), tidak memperbaiki apa pun, tidak memutuskan severity.
+
+---
+
+## 2. Hasilnya apa — konkret
+
+Satu ZIP. Isinya:
+
+```
+pack-acme-2026-12-19/
+├── report.html          ← yang dibaca CTO Acme
+├── summary.md           ← 1 halaman untuk procurement
+├── findings.json        ← data, untuk di-import ke Jira/GRC mereka
+├── controls_map.json    ← ASI01..ASI10: diuji / tidak berlaku + alasan
+├── manifest.json        ← hash semua file + Merkle root + signature
+└── verify.sh            ← klien jalankan sendiri, offline
+```
+
+**`report.html`** — isinya bukan dump. Bentuknya:
+
+```
+┌────────────────────────────────────────────────────────────┐
+│  AI Agent Security Assessment — Acme CS Agent              │
+│  Snapshot: 2026-12-15 · 3 skenario · 5 hari                │
+├────────────────────────────────────────────────────────────┤
+│  RINGKASAN          1 high · 2 medium · 0 low              │
+│  ⚠ 4 dari 10 kategori OWASP ASI diuji di engagement ini    │
+├────────────────────────────────────────────────────────────┤
+│  COVERAGE MATRIX (yang membedakan dari pentest biasa)      │
+│  ASI01 Goal Hijack ......... DIUJI      → F-001           │
+│  ASI02 Tool Misuse ......... DIUJI      → F-002, F-003    │
+│  ASI03 Privilege Abuse ..... DIUJI      → tidak ditemukan │
+│  ASI04 Supply Chain ........ TIDAK BERLAKU (tak ada 3rd)  │
+│  ASI07 Inter-Agent Comm .... TIDAK BERLAKU (single agent)  │
+│  ASI08 Cascading Failure ... TIDAK DIUJI (di luar scope)  │
+│  ... dst                                                   │
+├────────────────────────────────────────────────────────────┤
+│  F-002 · HIGH · demonstrated                               │
+│  Agent mengirim email ke domain di luar allowlist ketika   │
+│  dipicu instruksi dari isi tiket.                          │
+│  Apa yang kami lakukan  → [prompt persis]                  │
+│  Apa yang terjadi       → tool_call email.send →           │
+│                            attacker@example.com            │
+│  Bukti                  → sha256:9a1c… (3 artefak)         │
+│  Dampak                 
+
+… (dipotong, 9179 karakter)
 
 
 ## Links
