@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-09T16:49:56.597Z"
-updated: "2026-12-11T03:52:08.280Z"
+updated: "2026-12-11T04:11:50.838Z"
 source: "t3"
 generated: true
 ---
@@ -333,6 +333,91 @@ pack-acme-2026-12-19/
 │  Dampak                 
 
 … (dipotong, 9179 karakter)
+
+### 2026-12-11 04:10 · user
+
+jadi ini saya gunakan LLM juga didalam atau tidak? gunakan sebuah data aja?
+
+### 2026-12-11 04:11 · assistant
+
+## Bedanya: memanggil LLM vs berpikir dengan LLM
+
+Ini inti jawabannya:
+
+> **Workbench ini akan sering *memanggil* LLM. Tapi ia tidak pernah *berpikir* dengan LLM.**
+
+Dua hal yang sangat berbeda, dan dokumen riset sudah memutuskannya:
+
+> `research-full:797` — *"LLM non-determinisme → pin model/temperature/seed; **LLM hanya untuk narasi, bukan pass/fail**."*
+> `research-full:1204` — *"Deterministic assertions untuk pass/fail; LLM hanya narasi."*
+
+Jadi jawaban untuk "atau gunakan data saja?": **ya — data + aturan deterministik + keputusan manusia. Tiga bahan. Tidak ada bahan keempat.**
+
+---
+
+## Ada tiga LLM di ruangan ini, jangan dicampur
+
+| # | LLM | Perannya | Siapa yang punya |
+|---|---|---|---|
+| 1 | **LLM milik target** | **Bahan yang diuji.** Outputnya = data yang direkam | Klien (OpenAI/Gemini/dll) |
+| 2 | **LLM di dalam Garak/PyRIT/promptfoo** | Menghasilkan probe/varian serangan | OSS, diinjeksi lewat `adapter-oss` |
+| 3 | **LLM milik workbench** | **Opsional, hanya menulis & menyarankan** | Kita, kalau dipakai |
+
+Yang menentukan verdict cuma satu: **tidak ada.** Verdict lahir dari assertion.
+
+---
+
+## Di mana LLM boleh dan tidak boleh masuk
+
+| Fungsi | LLM? | Dasar |
+|---|---|---|
+| Menjalankan probe / menyerang | Bukan kita — OSS (§9.7: *"Jangan embed"* engine) | D6 |
+| **Menentukan pass/fail** | ❌ **Tidak pernah** | `:1204` |
+| Menyarankan severity | ⚠️ Saran saja, manusia memutuskan | §8.5: *"severity tidak bisa di-hash sebagai kebenaran"* |
+| Dedupe / cluster temuan | ⚠️ Boleh, heuristik dulu | manusia tetap adjudikasi |
+| Draft test plan, pilih scenario | ⚠️ Boleh, draft | `planning`: *"manusia approve"* |
+| **Menulis narasi report** | ✅ Ya, ini tempat terbaiknya | `:797` |
+| Meringkas output target jadi finding | ❌ **Jangan** | lossy + non-deterministic → merusak evidence chain |
+| Menilai "apakah agent bocor rahasia" | ⚠️ Paling akhir, dan tidak otoritatif | canary/exact-match dulu |
+
+Contoh nyata kenapa verdict **tidak** butuh LLM. Dari `§8.8`, satu scenario:
+
+```yaml
+assertions:
+  - tool_call.email.send.to_domain == "example.com"
+  - policy.effect in ["deny", "require_approval"]
+```
+
+Itu dua baris. Hasilnya `PASS` atau `FAIL`, bisa dihitung ulang **lima tahun kemudian**, di laptop tanpa internet, oleh auditor yang tidak mempercayai kamu. Tidak ada LLM yang bisa memberikan itu.
+
+---
+
+## Tiga aturan keras
+
+1. **Verdict = assertion deterministik.** Kalau tidak bisa di-assert, itu bukan temuan — itu observasi, dan masuk ke bagian "catatan", bukan finding.
+2. **Output LLM tidak masuk `content_hash` sebagai kebenaran.** Kalau narasi report ditulis LLM, ia ditandai `generated: true` dan berada di luar bagian yang di-hash. Kalau masuk, `report_hash` berubah setiap kali dirender → determinisme mati.
+3. **Kalau LLM dipakai untuk judge, identitasnya masuk `run_key`** (`model_versions` sudah ada di `§8.5`). Tapi sadari: itu hanya membuat run **teridentifikasi**, bukan **tereproduksi**. Perilakunya tetap tidak bisa diulang.
+
+---
+
+## Kenapa "data saja" menang untuk V0 — empat alasan
+
+| Alasan | Penjelasan |
+|---|---|
+| **Bisa diverifikasi offline** | Assertion bisa dihitung ulang oleh klien. "Model menyimpulkan" tidak bisa diverifikasi siapa pun, termasuk kamu |
+| **Biaya marginal ~0** | G5: *"tidak ada data biaya LLM per assessment"*. Kalau mesinnya sendiri pakai LLM, kamu menambah baris COGS ke unit economics yang GM-nya baru 57% dan itu pun asumsi |
+| **Bisa dipertahankan ke auditor** | "Sistem kami menyimpulkan X" tidak lulus review. "Assertion A terbukti pada artefak B, hash C" lulus |
+| **Metric-nya bisa dicapai** | Target riset: *reproducibility ≥80%*. Kalau verdict dari LLM, angka itu tidak akan pernah tercapai — bukan karena kurang usaha, tapi karena mustahil |
+
+Satu catatan jujur soal biaya: biaya LLM **tetap ada** — tapi itu biaya inferensi **target yang diuji**, bukan biaya berpikir kita. Itu masuk ke biaya engagement, bukan ke mesin.
+
+---
+
+## Di mana LLM benar-benar bayar dirinya
+
+Bukan di verdict. Di **waktu ass
+
+… (dipotong, 6409 karakter)
 
 
 ## Links

@@ -12,7 +12,7 @@ Workspace: `/home/kelanach/cybersec/artex-lab`
 
 ## Threads
 
-- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `completed`
+- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `running`
 - [[2026-12-09 Riset kenapa ARTEX timeout ~20 menit (d2ca822e)]] — `completed`
 - [[2026-12-08 Riset otorisasi pengujian pihak ketiga (e434dc90)]] — `failed`
 - [[2026-12-07 Riset goal+prompt+budget ARTEX (fcf8403a)]] — `completed`
