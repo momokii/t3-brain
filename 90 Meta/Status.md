@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-11 11:45 WIB by `tools/watch.py`.
+Updated 2026-12-11 12:00 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,15 +23,12 @@ Updated 2026-12-11 11:45 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 382 |
+| `completed` | 383 |
 | `failed` | 26 |
 | `interrupted` | 9 |
-| `running` | 1 |
 | `unknown` | 37 |
 
-Running now:
-
-- [[2026-12-11 Review artefak readiness + prompt + laporan (b6d23659)]] — Review artefak readiness + prompt + laporan (artex-lab)
+_No thread is running._
 
 ## Tickets
 
@@ -45,12 +42,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 19 |
+| Pi | 21 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 12 · unchanged 316 · pruned 0
+- written 9 · unchanged 319 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

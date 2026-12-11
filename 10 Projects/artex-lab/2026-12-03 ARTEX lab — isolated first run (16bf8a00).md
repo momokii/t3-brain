@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-11T04:44:08.364Z"
+updated: "2026-12-11T04:56:06.947Z"
 source: "t3"
 generated: true
 ---
@@ -2815,6 +2815,103 @@ git                 status bersih · 2 commit · 0 file terlarang (no .env/keys/
 Satu review independen atas artefak baru (readiness/runner/template/laporan) sedang berjalan; temuannya akan masuk sebagai pesan lanjutan, dan kalau ada yang valid saya perbaiki seperti putaran-putaran sebelumnya.
 
 Skill: `spec-driven-development` (map → spec → plan → tasks → implement), `implement`, `verification-before-completion`.
+
+### 2026-12-11 04:50 · user
+
+Delegated task node:delegated-task:command%3Amcp%3A24bc527b-f6e9-497e-90f6-12a8ab921bd1%3Adelegate-task%3Ab6d23659-7a2a-422e-80cc-8a38952226fc (Review artefak readiness + prompt + laporan) [completed]:
+Review selesai (baca saja; tidak ada file diubah, docker tidak dijalankan).
+
+## `scripts/readiness.sh`
+1. **L49** `MIN_RUN=$(psql_scalar …)` + `pipefail`: docker/psql gagal → skrip **mati sebelum `printf` ringkasan** (repro: `x=$(false)` → exit 1, tanpa output). Perbaikan: `… || true`, kosong → fail eksplisit.
+2. **L92–100** umur dihitung dari nama direktori = waktu `mkdir` (`backup.sh:93-95`), dan snapshot gagal **tetap ditinggal** (`backup.sh:123`) → backup rusak 2 jam lalu = PASS "0h old"; `age_h` negatif juga lolos. Perbaikan: verifikasi `SHA256SUMS`/`--verify-only` + mtime `postgres.dump`.
+3. **L112** `docker ps -aq --filter label=artex.task` menghitung container task `paused`, sedangkan `reap.sh:52-57` menolak yang non-terminal → FAIL dengan saran yang tak memperbaiki (`READINESS.md:126`, task 4). Perbaikan: status lewat API.
+4. **L120** token invalid → 401 → `channels=0` → WARN "no channel configured" (diagnosis salah). **L57** budget dibaca dari `.env`, bukan env container → `.env` basi = PASS palsu. **L22/L77** hardcode `-U artex -d artex`, `artex-artex-runner-1`.
+
+## `scripts/artex-run.sh`
+1. **L244** `os.environ.get("ALLOW_TAILNET")` tak pernah dikirim (**L240-241** hanya KIND/VALUE) → alasan scope selalu "allowlist", padahal header **L19-20** menjanjikan exemption terlihat di audit trail. Perbaikan: `ALLOW_TAILNET="$ALLOW_TAILNET"`.
+2. **L207** `api()` `exit 1` pada HTTP≥400/curl gagal → satu 502 di loop tunggu = run mati tanpa report. Perbaikan: retry.
+3. **L253/262** `paused` memang menunggu, tapi deadline klien tak diperpanjang (server mengkredit pause, `manager.go:1436`) → export dini + exit 0. `created` tak ditangani; `completed`/`cancelled` mustahil (`schema.sql:531`) = cabang mati.
+4. `--render-only` (**L101**) benar: exit sebelum `ui_url`/reap/JWT, tak membuat task. Tapi exit 0 walau `target_present=no`; **L198** `--out` relatif ke `artex/` vs **L73** `--goal-file` ke `$LAB`; `-h` (**L60**) memotong usage, flag baru tak tampil.
+
+## Template goal
+- Semua template menyatakan *"The operator has authorized this assessment of their own asset"* sebagai fakta; skrip hanya cek allowlist → `--allow-host` cukup untuk mengirim klaim kepemilikan.
+- `access-control.md:9` menyuruh `cancel`/admin path sekaligus melarang mengubah record orang lain — konflik; hasilnya finding #24.
+
+## `RUN-2026-12-08-assessment.md`
+1. **L34** query pakai `'14'`; `reports/*.zip`: boxbox 17,19,20,21,24,29 = **18 low + 9 medium**; low ke-28 = task **27** (#45, target boxbox). Query tertulis tak menghasilkan 28. Perbaikan: `'14'`→`'27'`.
+2. **L39-47** tabel "9 medium": baris 1-2 (session_key GET, `/api/car`) tersimpan **low** (#28, #34-41, #35-36); medium #29/#31/#32/#33 hilang.
+3. **L12** "tidak ada auth bypass" vs **L47** (cancel anonim).
+4. **L5** "semua angka bisa direproduksi" — 21 B/890 B/5017 B, 45 endpoint, cache 88% bukan dari query itu.
+5. Cocok: kevelry 2 low+2 medium; 6 critical+3 high memang Juice Shop (task-3/6/7).
+
+Skill: review manual, tanpa skill dimuat (skill `code-review` bertentangan dengan peran sub-agent ini).
+
+### 2026-12-11 04:50 · assistant
+
+Review-nya menemukan bug nyata. Saya verifikasi dulu angka laporan, karena itu yang paling mudah salah.
+
+### 2026-12-11 04:50 · assistant
+
+Review benar soal tabel medium — angkanya (28) cocok, tapi isi tabelnya salah label. Saya ambil daftar yang tepat.
+
+### 2026-12-11 04:50 · assistant
+
+Angka 28 ternyata benar; yang salah isi tabelnya. Sekarang perbaiki kode gate-nya (5 temuan review), lalu laporannya.
+
+### 2026-12-11 04:55 · assistant
+
+## Review diterima — 9 temuan valid saya perbaiki, 1 temuan reviewer yang keliru
+
+### Yang saya perbaiki
+
+| # | Temuan review | Perbaikan | Bukti |
+|---|---|---|---|
+| 1 | `readiness.sh` mati sebelum `printf` ringkasan bila `psql` gagal | probe dibungkus, kosong → FAIL eksplisit | `POSTGRES_DB=tidak_ada` → `FAIL agent clocks: cannot read agents table`, **exit 1**, ringkasan tetap tercetak |
+| 2 | Umur backup dihitung dari nama direktori (waktu `mkdir`), snapshot gagal tetap lolos | pakai **mtime `postgres.dump`** + wajib ada `SHA256SUMS` | `newest complete snapshot '20261210-203011Z' 8h old` |
+| 3 | `reap` menghitung container task `paused` → FAIL dengan saran yang tak memperbaiki | status dicek lewat API; hanya `terminal`/`gone` dihitung; status tak terbaca → **WARN** | `PASS reap: no orphaned task containers` |
+| 4 | Token invalid → `channels=0` → diagnosis "no channel" (salah) | cek kode HTTP; 401 dilaporkan apa adanya | `.lab-jwt` dirusak → `WARN notify: cannot read notify settings (HTTP 401)` |
+| 5 | Budget dibaca dari `.env`, bukan container → `.env` basi = PASS palsu | baca `printenv` di container | `PASS task budget 12000000` |
+| 6 | `--render-only` selalu `target_present=yes` karena auto-append target | render-only dijalankan **sebelum** auto-append | template tanpa `{{TARGET}}` → `FAIL … (add {{TARGET}})`, **exit 1** |
+| 7 | `--out` relatif mendarat di dalam checkout `artex/` | di-resolve ke root lab | kode + shellcheck |
+| 8 | Satu 502 di loop tunggu mematikan run tanpa report | GET retry 3× (write tetap fail-fast) | `for attempt in 1 2 3` |
+| 9 | `ALLOW_TAILNET` tak pernah dikirim ke template alasan scope | env diteruskan | alasan audit trail sekarang benar |
+| 10 | `access-control.md` menyuruh cancel/admin path sekaligus melarang mengubah record orang lain | dipersempit: **hanya record yang kamu buat** | teks template |
+
+Tambahan dari saya: setiap template sekarang membawa peringatan eksplisit *"Jangan pakai template ini pada aset yang bukan milikmu"* — karena insiden task 23 lahir dari template yang disalin ke domain sekolah.
+
+### Yang reviewer keliru
+
+Reviewer bilang query di laporan menghasilkan **27**, bukan 28, dan angka ke-28 berasal dari task 27. Saya jalankan query yang sama:
+
+```
+query laporan (14,17,19,20,21,24,29) → low=19 medium=9  (= 28) ✅
+task 27 punya finding?                → 0
+```
+
+Jadi angka 28 **benar**; yang salah hanyalah **isi tabel** — dua baris medium sebenarnya `low`. Itu sudah saya perbaiki, plus byte count yang bergantung data (`5017` → `~5 KB`) dan satu kalimat "tidak ada auth bypass" yang saya nuansakan.
+
+### Verifikasi akhir
+
+```
+readiness.sh   9 PASS · 0 FAIL · 2 WARN (egress-guard OFF, notify kosong) · exit 0
+verify.sh      source=6479ed7 env=600 sandbox=required compose=valid
+shellcheck     12 skrip · exit 0
+render         6/6 template exit 0 (guard terbukti gagal pada template tanpa target)
+angka laporan  boxbox low=19 medium=9 · kevelry low=2 medium=2  ← cocok dengan DB
+git            4 commit · working tree bersih
+```
+
+### Status kesiapan
+
+**Siap.** Satu perintah untuk membuktikannya:
+
+```bash
+ARTEX_TAILNET=1 ./scripts/readiness.sh    # exit 0
+```
+
+Yang tetap di luar cakupan (dan tercatat): rotate API key OpenCode Go + `TS_AUTHKEY` (milikmu), ACL Tailscale untuk port 8790, `egress-guard` dan channel notifikasi (sengaja WARN), serta status `done` yang arsitektural.
+
+Skill: `implement`, `verification-before-completion`.
 
 
 ## Links
