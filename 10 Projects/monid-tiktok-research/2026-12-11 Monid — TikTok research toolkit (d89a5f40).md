@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:d89a5f40-a745-4383-a3a2-854f93e6b0c1"
 project: "monid-tiktok-research"
-status: "completed"
-settled: true
+status: "running"
+settled: false
 provider: "pi"
 created: "2026-12-11T06:39:14.122Z"
-updated: "2026-12-11T07:06:34.777Z"
+updated: "2026-12-11T07:45:45.677Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Monid — TikTok research toolkit
 
 - Project: [[monid-tiktok-research Index]]
-- Status: `completed`
+- Status: `running`
 - Harness: `pi`
 
 ## Transcript
@@ -158,6 +158,18 @@ Tambahan:
 **Langkah berikutnya (butuh keputusan):** beri `MONID_API_KEY` + persetujuan live free-tier, lalu jalankan `inspect` untuk 6 endpoint sebelum smoke test 5 call. Output `~/brain`, bahasa report Indonesia, cache, dan commit belum diubah tanpa izin.
 
 Skills: `test-driven-development`, `incremental-implementation`, `verification-before-completion`; `implement` dijalankan manual sesuai aturan.
+
+### 2026-12-11 07:32 · user
+
+$research jadi aplikasi/saas ini tentang apa si, gunanya apa, ada freenya ga dan jika ada limitnya apa, jika manfaatkan free apa yang bisa didapatkan, free itu by api key atau gimana
+
+### 2026-12-11 07:38 · assistant
+
+Delegasi gagal (`fetch failed`, tanpa taskId). Saya kerjakan risetnya langsung dengan sumber primer; tidak ada retry ke model lain.
+
+### 2026-12-11 07:44 · assistant
+
+Sumber primer sudah terverifikasi (GET publik, tanpa auth/run). Saya tulis note risetnya.
 
 
 ## Links

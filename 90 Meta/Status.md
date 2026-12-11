@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-11 14:30 WIB by `tools/watch.py`.
+Updated 2026-12-11 14:45 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -26,13 +26,14 @@ Updated 2026-12-11 14:30 WIB by `tools/watch.py`.
 | `completed` | 385 |
 | `failed` | 26 |
 | `interrupted` | 9 |
-| `running` | 2 |
+| `running` | 3 |
 | `unknown` | 37 |
 
 Running now:
 
 - [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — ARTEX lab — isolated first run (artex-lab)
-- [[2026-12-11 Riset desain task all-rounder (2decf229)]] — Riset desain task all-rounder (artex-lab)
+- [[2026-12-11 Monid — TikTok research toolkit (d89a5f40)]] — Monid — TikTok research toolkit (monid-tiktok-research)
+- [[2026-12-11 Monid SaaS & free tier FAQ (ccdbce7a)]] — Monid SaaS & free tier FAQ (monid-tiktok-research)
 
 ## Tickets
 
@@ -46,12 +47,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 41 |
+| Pi | 46 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 11 · unchanged 318 · pruned 0
+- written 16 · unchanged 313 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

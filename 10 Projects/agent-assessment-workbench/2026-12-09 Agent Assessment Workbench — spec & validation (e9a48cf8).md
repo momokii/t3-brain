@@ -6,7 +6,7 @@ status: "completed"
 settled: true
 provider: "pi"
 created: "2026-12-09T16:49:56.597Z"
-updated: "2026-12-11T07:28:39.835Z"
+updated: "2026-12-11T07:35:30.308Z"
 source: "t3"
 generated: true
 ---
@@ -851,6 +851,152 @@ Yang **akan** mengubah angka itu ke atas atau ke bawah, dan semuanya bisa kamu d
 `find` → 0 file `.py`/`.toml`/`.ts`. `ls spec` → tidak ada. 12 dokumen di `docs/`. Bukan git repo. Tidak ada test yang bisa dijalankan karena tidak ada kode. Tidak ada klaim "selesai", tidak ada klaim "siap produksi". Gate Phase 0 masih tertutup: belum ada approval map, belum ada Q1–Q4.
 
 Risetnya selesai dan bisa dipertanggungjawabkan. **Keputusan produknya belum layak diambil, dan itu bukan karena idenya jelek — tapi karena satu-satunya data yang bisa menjawabnya belum ada, dan itu tidak ada di dokumen mana pun.**
+
+### 2026-12-11 07:31 · user
+
+$research ssaya ga ingin masalah yang beli dll, saya ingin maksudnya tuh secara kualiatass ide dibawakan kamu risetlah ide ini tuh gimana secara potensi ya, gaperlu PROYEKSI UNTUK BESAR, tapi dibutuhkan ga dulu, dari situ dulu aja mulainya maksudnya loh. Termasuk apakah ada pesaing, apakah kiranya bisa dan riil digunakan termasuk continuaitas atau akan punya nafas cukup panjang ga aplikasi ini
+
+tuh mulainya dari situ cooba
+
+### 2026-12-11 07:31 · assistant
+
+Ini reframe yang benar — dan pertanyaannya memang bisa diriset. Empat hal: **dibutuhkan? pesaing? bisa dipakai? nafas panjang?** Saya cek ke sumber primer, bukan ke harga.
+
+### 2026-12-11 07:32 · assistant
+
+Ada temuan yang mengubah bentuk pertanyaannya. Saya catat dulu.
+
+### 2026-12-11 07:32 · assistant
+
+Riset ini menjawab empat pertanyaanmu, dan hasilnya mengubah pertanyaannya sendiri. Saya tulis ke **`docs/09-necessity-competitors-longevity.md`** (152 baris).
+
+---
+
+## Temuan yang mengubah pertanyaan
+
+AttackForge, homepage-nya, saya kutip apa adanya:
+
+> "Request, **scope, test, report, retest** and remediate in one connected workflow, automated end to end."
+
+> "Capture remediation plans, feedback, and **evidence** in one place."
+
+Itu **persis** urutan yang diusulkan workbench. Bukan mirip — sama urutannya.
+
+Artinya pertanyaan "dibutuhkan atau tidak" harus dipecah, karena jawabannya beda per lapisan.
+
+---
+
+## 1. Dibutuhkan? — ya, tapi jauh lebih sempit
+
+| Lapisan | Sudah ada yang punya? |
+|---|---|
+| Workflow: scope → test → report → retest → remediate | ❌ **Sudah.** AttackForge mengklaim persis ini |
+| Laporan + evidence tersimpan | ❌ Sudah (AttackForge + Ghostwriter gratis) |
+| **Predikat attestation untuk assessment** | ✅ **Belum ada.** in-toto/SLSA punya predikat untuk build provenance, bukan untuk "assessment menguji apa" |
+| **Enforcement otorisasi saat eksekusi (fail-closed)** | ✅ **Belum ada.** AttackForge *mencatat* scope. Mencatat ≠ memblokir |
+| **Coverage disclosure ikut ditandatangani** — "apa yang TIDAK diuji" masuk ke hash | ✅ **Belum ada** |
+
+Yang tersisa hanya tiga butir. Ketiganya kecil. **Ketiganya bukan "workbench".**
+
+---
+
+## 2. Pesaing? — dua lapisan, dua pesaing
+
+| Lapisan | Pesaing | Bukti yang saya periksa |
+|---|---|---|
+| **Workflow** | **AttackForge** (komersial, ada free tier) · **Ghostwriter** (open-source, SpecterOps) | Ghostwriter: push 2026-12-10, **1.981 stars**. AttackForge: klaim workflow lengkap di homepage |
+| **Mekanisme verifikasi** | **in-toto Attestation Framework** · **cosign** | in-toto: 407 stars, push 2026-12-10, spec v1 dengan "Common field types" + "Parsing rules". cosign: bundle protobuf "**supports offline verification**", `verify-blob --bundle` |
+
+Jadi lapisan verifikasi pun bukan wilayah kosong: standarnya ada, dan verifikasi offline sudah built-in di cosign. Yang kosong hanya **semantik domainnya**.
+
+Batasan yang harus saya sebut: "AttackForge tidak punya verifier" berarti **tidak muncul di homepage-nya** — dokumentasinya tidak saya periksa. Jangan jadikan klaim pasti.
+
+---
+
+## 3. Bisa dan riil dipakai? — ya, sebagai lapisan tipis
+
+| Syarat | Hasil |
+|---|---|
+| Kanonikalisasi JSON | ✅ `rfc8785` 0.1.4 (pure Python, RFC 8785) |
+| Tanda tangan | ✅ `pynacl` 1.6.2, `cryptography` 51.0.1 |
+| Verifikasi offline pihak ketiga | ✅ pola siap (cosign bundle) |
+| Infrastruktur | ✅ Postgres/Compose/MinIO — komoditas |
+| Menumpang di tool yang sudah dipakai konsultan | ✅ kalau input-nya folder findings+evidence |
+| **Menggantikan** AttackForge/Ghostwriter | ❌ dan tidak perlu |
+
+Realistis dipakai. **Tapi hanya sebagai lapisan, bukan pengganti.**
+
+---
+
+## 4. Nafas panjang? — strukturnya panjang, bentuk produknya rapuh
+
+**Yang menahan** (alasan kategori ini tidak mati):
+
+> **Self-attestation tidak bernilai dalam pengadaan.** Vendor platform tidak bisa mengesahkan keamanan produknya sendiri. Itu struktural, bukan musiman — dan itu sebabnya pihak ketiga yang bisa diverifikasi selalu punya tempat.
+
+Ditambah: standar bergerak tapi mekanisme pin sudah terbukti (ATLAS rilis bulanan dengan `manifest.yaml` + schema + arsip `v6/`, sudah saya verifikasi di `docs/08`).
+
+**Yang membunuh:**
+
+1. **Platform menyerap attestation** — Agent 365, PANW, Vanta/Pillar sudah menjual evidence
+2. **Formatnya diputuskan orang lain** — kalau in-toto/SCITT mendefinisikan predikat assessment, menulis format sendiri jadi sia-sia; memakai format mereka berarti tidak ada moat
+3. **Nol pemakai** — lapisan verifikasi bernilai nol sampai ada assessment yang perlu diverifikasi
+
+---
+
+## Jawaban untuk "kualitas ide"
+
+Angka saya bergerak karena bukti baru, bukan karena framing:
+
+| Versi | Sebelum | Sekarang | Kenapa berubah |
+|---|---|---|---|
+| **Workbench 17 modul** | 3,5/10 | **3/10** | Workflow-nya sudah diklaim persis oleh t
+
+… (dipotong, 5431 karakter)
+
+### 2026-12-11 07:35 · user
+
+kessimpulan secara ide di keadaan sekarangg kurang kan ya?
+
+### 2026-12-11 07:35 · assistant
+
+Ya. Tapi saya perlu tajamkan **jenis** kekurangannya, karena kalau salah diagnosa, obatnya jadi salah.
+
+## Kekurangannya bukan "belum cukup". Kekurangannya: **terlalu banyak.**
+
+| Aspek | Diagnosis |
+|---|---|
+| **Bentuk** — 17 modul | ❌ **Kelebihan, bukan kekurangan.** 11 dari 17 modul menggandakan yang sudah ada gratis atau murah (AttackForge, Ghostwriter, cosign, in-toto) |
+| **Inti** — 3 celah | ✅ **Ada, dan terverifikasi kosong**: predikat attestation assessment, scope enforcement saat eksekusi, coverage disclosure bertanda tangan |
+| **Kejelasan klaim** | ❌ Kurang. Belum ada satu kalimat yang bisa diuji: *"auditor bisa memverifikasi assessment kami dalam 5 menit, offline, tanpa kami di ruangan"* |
+| **Bukti pemakaian** | ⏸️ **Belum** — bukan kurang. Ini beda kata, dan bedanya penting |
+
+Jadi kalau "kurang" berarti *"perlu ditambah fitur supaya cukup"* — **tidak**. Yang perlu dilakukan justru **memotong 13 modul**, bukan menambah.
+
+## Kenapa kata "kurang" berbahaya di sini
+
+"Kurang" memancing reaksi naluriah: tambah dashboard, tambah modul, tambah kapabilitas. Itu justru arah yang membuat ide ini makin tidak punya alasan hidup — karena setiap modul tambahan mendekatkan produk ke sesuatu yang sudah ada dan lebih murah.
+
+Yang membuat ide ini **tidak** kurang adalah **memperkecilnya sampai tersisa satu hal yang tidak bisa ditiru dengan spreadsheet.** Bukan memperbesarnya.
+
+## Posisi saya, tidak berubah
+
+| Versi | Nilai |
+|---|---|
+| Workbench 17 modul seperti sekarang | **3/10 — kurang** |
+| Attestation layer 4 modul | **6,5/10 — layak dicoba** |
+
+Angka ini tidak bergerak naik-turun mengikuti cara bertanya. Yang mengubahnya hanya dua hal: satu auditor bilang pack-nya cukup, atau beberapa assessor bilang mereka sudah begini pakai spreadsheet. Keduanya tidak ada di dokumen mana pun — hanya ada di percakapan dengan manusia.
+
+## Dan satu hal yang harus saya katakan
+
+Thread ini sekarang punya **9 dokumen**. Nilai tambah dokumen ke-10 mendekati nol. Nilai tambah satu percakapan dengan satu assessor nyata tinggi.
+
+Kamu sudah bertanya "jelek kan?" lalu "kurang kan?" — dua-duanya pertanyaan yang jawabannya sudah ada di `docs/09`. Yang belum ada jawabannya bukan pertanyaan ke-11, tapi **satu percakapan yang belum terjadi.**
+
+Kesimpulan yang bisa kamu pegang sekarang:
+
+> **Idenya kurang — dalam bentuk yang sekarang. Bukan karena belum cukup dibangun, tapi karena dibangun terlalu lebar di sekitar inti yang terlalu kecil untuk dijadikan produk penuh.** Kalau dipersempit ke tiga celah yang terverifikasi kosong, ia naik dari 3/10 ke 6,5/10 tanpa satu baris kode tambahan.
 
 
 ## Links

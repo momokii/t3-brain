@@ -12,7 +12,8 @@ Workspace: `/home/kelanach/cybersec/monid-tiktok-research`
 
 ## Threads
 
-- [[2026-12-11 Monid — TikTok research toolkit (d89a5f40)]] — `completed`
+- [[2026-12-11 Monid — TikTok research toolkit (d89a5f40)]] — `running`
+- [[2026-12-11 Monid SaaS & free tier FAQ (ccdbce7a)]] — `running`
 
 ## Tickets
 
