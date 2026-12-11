@@ -6,7 +6,7 @@ generated: true
 
 # Status
 
-Updated 2026-12-11 13:15 WIB by `tools/watch.py`.
+Updated 2026-12-11 13:30 WIB by `tools/watch.py`.
 
 ## Services
 
@@ -23,12 +23,17 @@ Updated 2026-12-11 13:15 WIB by `tools/watch.py`.
 | Latest run status | Threads |
 |---|---|
 | `cancelled` | 2 |
-| `completed` | 383 |
+| `completed` | 381 |
 | `failed` | 26 |
 | `interrupted` | 9 |
+| `running` | 3 |
 | `unknown` | 37 |
 
-_No thread is running._
+Running now:
+
+- [[2026-11-25 Main Shirudo App (06ca204b)]] — [Main] Shirudo App (shirudo-app)
+- [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — ARTEX lab — isolated first run (artex-lab)
+- [[2026-12-09 Agent Assessment Workbench — spec & validation (e9a48cf8)]] — Agent Assessment Workbench — spec & validation (agent-assessment-workbench)
 
 ## Tickets
 
@@ -42,12 +47,12 @@ Pending approvals: **0**
 
 | Harness | Sessions |
 |---|---|
-| Pi | 21 |
+| Pi | 26 |
 | OpenCode | 0 |
 
 ## Last sync
 
 - projects 0 · threads 0 · tickets 0 · reports 0
-- written 6 · unchanged 322 · pruned 0
+- written 14 · unchanged 314 · pruned 0
 
 Back to [[Home]] · conventions: [[Conventions]]

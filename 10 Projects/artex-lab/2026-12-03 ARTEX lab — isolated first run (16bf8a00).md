@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:16bf8a00-c6bf-4639-86a8-9a108b4ae0df"
 project: "artex-lab"
-status: "completed"
-settled: true
+status: "running"
+settled: false
 provider: "pi"
 created: "2026-12-03T16:24:18.429Z"
-updated: "2026-12-11T05:26:07.469Z"
+updated: "2026-12-11T06:28:25.243Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # ARTEX lab — isolated first run
 
 - Project: [[artex-lab Index]]
-- Status: `completed`
+- Status: `running`
 - Harness: `pi`
 
 ## Transcript
@@ -2912,6 +2912,73 @@ ARTEX_TAILNET=1 ./scripts/readiness.sh    # exit 0
 Yang tetap di luar cakupan (dan tercatat): rotate API key OpenCode Go + `TS_AUTHKEY` (milikmu), ACL Tailscale untuk port 8790, `egress-guard` dan channel notifikasi (sengaja WARN), serta status `done` yang arsitektural.
 
 Skill: `implement`, `verification-before-completion`.
+
+### 2026-12-11 06:18 · user
+
+$research secara setup kurang apa sekarang?
+
+### 2026-12-11 06:19 · assistant
+
+## Verdict: secara operasional siap (gate 9 PASS), tapi masih ada **3 gap konfigurasi nyata** + 6 opsional
+
+Saya audit sendiri sambil riset dokumentasi berjalan di background. Ini yang ketemu dari data hidup:
+
+### Wajib diperbaiki — semuanya konfigurasi, bukan kode
+
+| # | Gap | Bukti | Akibat |
+|---|---|---|---|
+| 1 | **Rate limit LLM = 0** (`rate_per_second=0`, `rate_per_minute=0`) sementara `workers: 6` | `GET /api/llm/profiles` | **8 × HTTP 429** tercatat di log sesi ini; run melambat dan kadang intent gagal lalu di-retry |
+| 2 | **Pool/failover LLM mati** (`llm_pool_enabled=false`, `bind_fallback=false`) padahal rantai 2 profil sudah terbentuk | `GET /api/settings`, `GET /api/llm/pool` | kalau provider memburuk, run mati — padahal profil cadangan sudah ada |
+| 3 | **Dua profil duplikat** (`id 1` dan `id 5`, model sama) | `GET /api/llm/profiles` | membingungkan, dan rantai pool memuat keduanya tanpa gunanya |
+
+Ketiganya bisa ditutup tanpa menyentuh kode: set `rate_per_second` (mis. 2) pada profil aktif, nyalakan pool + bind fallback, hapus profil duplikat.
+
+### Layak nanti
+
+| # | Gap | Catatan |
+|---|---|---|
+| 4 | `llm_record: false` | tidak ada rekaman per-request; berguna untuk debug/audit, tapi menambah ukuran data |
+| 5 | `triage_profile_id: 0` | triage false-positive tidak aktif; model yang sama bisa dipakai, atau dibiarkan |
+| 6 | `notify/channels` kosong | sudah WARN di gate; butuh endpoint penerima |
+| 7 | `egress-guard` OFF | sengaja; proxy per-task sudah menutup jalur worker |
+| 8 | Tidak ada metrik | tidak tersedia di v0.7.1 (tidak ada `/metrics`) |
+| 9 | Tidak ada self-test otomatis untuk skrip | uji negatif `readiness.sh` saya jalankan manual; bisa dijadikan `scripts/selftest.sh` |
+
+### Tidak perlu (dengan alasan)
+
+`task_concurrency` (operator tunggal), key `brave/tavily/keenable` (backend `ddgs` jalan tanpa key), `global_proxy`, `ARTEX_SECRET_KEY` (kunci di `keys/` persisten), `trusted_proxies` (tidak ada reverse proxy di depan panel), archive task (belum ada ribuan task).
+
+### Yang tetap milikmu, bukan setup
+
+Rotate **API key OpenCode Go** dan **`TS_AUTHKEY`** (masih di transkrip/env container), plus ACL Tailscale untuk `100.124.184.116:8790`. Ketiganya 2–5 menit dan tidak bisa saya lakukan tanpa kredensial.
+
+### Saran tindakan
+
+Saya bisa tutup **gap 1–3 sekarang** (murni API config, ~10 menit), lalu jalankan ulang `readiness.sh` dan satu task kecil untuk melihat 429 hilang. Gap 4–9 saya biarkan sebagai catatan kecuali kamu minta.
+
+Riset pendukung (knob terdokumentasi yang belum dipakai, dengan `file:baris`) sedang jalan → `~/cybersec/research/artex-gap-analysis-2026-12-11.md`. Kalau isinya menemukan gap yang tidak saya lihat, saya tambahkan sebelum menyentuh konfigurasi.
+
+Mau saya kerjakan 1–3 sekarang?
+
+Skill: `research` (didelegasikan), `verification-before-completion`.
+
+### 2026-12-11 06:24 · user
+
+$implement ya laksanakan dan $verification-before-completion
+
+### 2026-12-11 06:28 · user
+
+Delegated task node:delegated-task:command%3Amcp%3Ac6f8f1f1-f7ff-4d9b-980f-aeaa2dcdc393%3Adelegate-task%3A277a992f-cf49-447f-9f17-5b050476f6d5 (Riset gap konfigurasi ARTEX v0.7.1) [completed]:
+Selesai. Satu file ditulis: `/home/kelanach/cybersec/research/artex-gap-analysis-2026-12-11.md` (99 baris, ≤170).
+
+**Isi ringkas**
+- **Wajib-segera (4):** prosedur rotasi `jwt.key`/`secret.key` via `scripts/rotate-secrets.sh` (docs/OPS.md:100-124, belum ada di lab); `ARTEX_DNS_RESOLVERS` (enrichment resolve nama target *ungated* di luar proxy — `enrich/enrich.go:259`); kadens review `egress.jsonl`/`activity`/`server_logs`; harga profil (`price_*_per_m` = 0 → `cost_eur` tak dihitung).
+- **Layak nanti:** `ARTEX_TASK_BUDGET_TURNS` (satu-satunya budget yang belum diisi), `ARTEX_TARGET_USER_AGENT`/`task_user_agents`, `ARTEX_LLM_PROXY`, rate limit profil, archive lokal, pemakaian retester, `llm_record`, triage dedup, `task_concurrency`, web search, shared browser, kategori/template, rollback upgrade + restore drill.
+- **Tidak perlu (dengan alasan):** `ARTEX_SECRET_KEY` (keys/ persisten + dibackup), `trusted_proxies` (tanpa reverse proxy), `ARTEX_UNTRUSTED_BOUNDARY` (aktif default), LLM pool/`priority`/`pool_exclude` (1 profil → `len(members) < 2` = no-op), `max_tokens_field` (DeepSeek pakai `max_tokens`), S3, `agent_traffic_binding` (worker sandbox tak lewat recording proxy 8788), `coverage_ledger`, retry policy, prompt kustom, update check, gh idra, image tag.
+
+Temuan sampingan yang tidak ada di brief: `ARTEX_RUNNER_TOKEN` **tidak punya prosedur rotasi** di OPS/SANDBOX (hanya disebut digenerate `install.sh`/`update.sh`).
+
+Batasan yang saya patuhi: hanya baca; `.env` tidak dibuka dan tidak ada query DB — status "belum dipakai" mengikuti brief, dan itu dinyatakan eksplisit di file. Tanpa skill (tugas riset baca-saja, tidak ada skill yang dimuat).
 
 
 ## Links

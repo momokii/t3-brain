@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "06ca204b-62f4-4118-ac64-346dbd247d6b"
 project: "shirudo-app"
-status: "completed"
-settled: true
+status: "running"
+settled: false
 provider: "pi"
 created: "2026-11-25T13:32:00.716Z"
-updated: "2026-12-09T16:44:06.411Z"
+updated: "2026-12-11T06:30:11.801Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # [Main] Shirudo App
 
 - Project: [[shirudo-app Index]]
-- Status: `completed`
+- Status: `running`
 - Harness: `pi`
 
 ## Transcript

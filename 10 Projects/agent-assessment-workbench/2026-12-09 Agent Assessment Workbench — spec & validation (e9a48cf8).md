@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "mcp:e9a48cf8-e455-42e4-8683-c91be9018b5d"
 project: "agent-assessment-workbench"
-status: "completed"
-settled: true
+status: "running"
+settled: false
 provider: "pi"
 created: "2026-12-09T16:49:56.597Z"
-updated: "2026-12-11T04:41:51.844Z"
+updated: "2026-12-11T06:30:10.895Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Agent Assessment Workbench — spec & validation
 
 - Project: [[agent-assessment-workbench Index]]
-- Status: `completed`
+- Status: `running`
 - Harness: `pi`
 
 ## Transcript
@@ -418,6 +418,22 @@ Satu catatan jujur soal biaya: biaya LLM **tetap ada** — tapi itu biaya infere
 Bukan di verdict. Di **waktu ass
 
 … (dipotong, 6409 karakter)
+
+### 2026-12-11 06:28 · user
+
+$research jadi LLM yang digunakan harus ada minimal atau gimana? misal minimal menggunakan model frontierr gitu? atua gimana? termasuk pada model itu apakah bisa kombinasi menggunakan model semacam "Jev" untuk penghematan?
+
+kemudian assertion deterministiknya itu pakai data darimana? apakah source datanya valid? apakah terjamin source datanya selalu update?
+
+$verification-before-completion
+
+### 2026-12-11 06:28 · assistant
+
+Dua pertanyaan ini punya klaim yang bisa diverifikasi. Saya cek dulu ke sumber primer sebelum menjawab.
+
+### 2026-12-11 06:29 · assistant
+
+Verifikasi selesai. Saya catat temuannya ke `docs/08-assertion-data-sources.md` sesuai konvensi repo.
 
 
 ## Links
