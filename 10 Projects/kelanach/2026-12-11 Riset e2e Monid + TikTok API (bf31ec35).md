@@ -2,11 +2,11 @@
 type: "thread"
 thread_id: "thread:delegated-task:command%3Amcp%3Af25484be-23e1-4008-9142-c59704fae323%3Adelegate-task%3Abf31ec35-4c26-4600-a5eb-36220aca7cff"
 project: "kelanach"
-status: "running"
-settled: false
+status: "completed"
+settled: true
 provider: "pi"
 created: "2026-12-11T02:38:20.803Z"
-updated: "2026-12-11T02:45:51.569Z"
+updated: "2026-12-11T02:52:48.948Z"
 source: "t3"
 generated: true
 ---
@@ -14,7 +14,7 @@ generated: true
 # Riset e2e Monid + TikTok API
 
 - Project: [[kelanach Index]]
-- Status: `running`
+- Status: `completed`
 - Harness: `pi`
 
 ## Transcript
@@ -82,6 +82,31 @@ Aturan:
 ### 2026-12-11 02:38 · assistant
 
 I'll start by checking available tools for fetching web content, then work through the primary sources.
+
+### 2026-12-11 02:47 · assistant
+
+Sumber primer sudah terkumpul. Sekarang saya tulis dokumennya.
+
+### 2026-12-11 02:52 · assistant
+
+Selesai. Dokumen ditulis dan sudah diverifikasi ada serta terbaca.
+
+**File:** `/home/kelanach/cybersec/research/monid-tool-e2e-2026-12-09.md`
+**Panjang:** 874 baris (±58 KB)
+
+**5 temuan paling penting:**
+
+1. **Katalog live lebih besar dari halaman marketing:** snapshot 11 Des 2026 via `GET /public/v1/stats` = **4.465 endpoint / 112 provider**; kategori TikTok **265** (halaman `tools/tiktok` masih menulis 202 per 24 Nov). Total per kategori 4.407 — ada selisih 58 yang tidak dijelaskan.
+
+2. **"Free TikTok API" nyata tapi sempit:** 6 endpoint `$0,00` dari provider internal `sft` (search, profile, videos, video, comments, transcript), dengan limit **50/jam & 200/hari per workspace** (dibagi IG/YT/TT/X/Reddit/LinkedIn; 300/hari untuk semua `sft`). Tetap butuh akun/API key Monid — klaim "No API key" hanya berarti tanpa key TikTok terpisah. Kedalaman terbatas: 20 hasil search, 10 video, 20 komentar top-level.
+
+3. **"Open source" bukan katalog penuh:** MIT hanya mencakup engine + connector layer; `ids.lock.json` memuat **699 endpoint / 30 provider** (≈15,7%). Untuk TikTok, OSS hanya **11 endpoint** (Apify 5, MrScraper 6) — **nol endpoint gratis**; provider `sft`, `tikhub`, `anyapi`, dan TikTok `litescrape` tidak ada di repo. Self-host = jalankan connector dengan vendor key sendiri, tanpa REST gateway/MCP/wallet.
+
+4. **Failover otomatis tidak terbukti:** hanya diklaim di `llms.txt`/marketing; API `run` tidak mendokumentasikan re-route antar-provider. Yang tersedia: ranking discover, `hints` alternatif, health p50/p95. Retry aman pakai `Idempotency-Key` (7 hari); respons non-2xx provider = `COMPLETED` dengan biaya 0, jadi agent harus cek `providerResponse.httpStatus`.
+
+5. **Risiko utama ada di kontrak, bukan cuma teknis:** ToS melarang doxing, keputusan eligibility, data sensitif, resale API, dan produk substitusi; retensi input/result selama akun aktif (hapus ≤30 hari), hosting AS. Output TikTok (caption/komentar/transcript) adalah vektor prompt injection yang tidak disanitasi — pipeline harus fixed dan output dianggap untrusted.
+
+**Skill:** tidak ada skill yang dimuat; riset dilakukan lewat fetch primer langsung (curl + public registry API) tanpa API key, tanpa akun, dan tanpa run berbayar.
 
 
 ## Links
