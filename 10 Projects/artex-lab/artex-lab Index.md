@@ -12,6 +12,7 @@ Workspace: `/home/kelanach/cybersec/artex-lab`
 
 ## Threads
 
+- [[2026-12-05 Riset DeepSeek V4.1 Flash untuk ARTEX (af8629c7)]] — `completed`
 - [[2026-12-03 ARTEX lab — isolated first run (16bf8a00)]] — `completed`
 - [[2026-12-11 Riset desain task all-rounder (2decf229)]] — `completed`
 - [[2026-12-11 Review selftest + audit-egress (3280afd4)]] — `completed`
@@ -28,7 +29,6 @@ Workspace: `/home/kelanach/cybersec/artex-lab`
 - [[2026-12-06 Riset CLI vs UI + alur report ARTEX (fd414ed7)]] — `completed`
 - [[2026-12-06 Review spec — kecocokan dengan HANDOFF README (35be8651)]] — `completed`
 - [[2026-12-06 Review standards — skrip lab ARTEX (ba28e5ff)]] — `completed`
-- [[2026-12-05 Riset DeepSeek V4.1 Flash untuk ARTEX (af8629c7)]] — `completed`
 
 ## Tickets
 

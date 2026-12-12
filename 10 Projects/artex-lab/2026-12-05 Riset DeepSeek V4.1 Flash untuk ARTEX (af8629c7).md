@@ -4,9 +4,10 @@ thread_id: "thread:delegated-task:command%3Amcp%3A8b5fd064-3cde-404e-8d0f-fcf0a9
 project: "artex-lab"
 status: "completed"
 settled: true
+settled_at: "2026-12-05T03:57:21.826Z"
 provider: "pi"
 created: "2026-12-05T03:38:34.343Z"
-updated: "2026-12-05T04:27:22.889Z"
+updated: "2026-12-12T03:57:38.128Z"
 source: "t3"
 generated: true
 ---
