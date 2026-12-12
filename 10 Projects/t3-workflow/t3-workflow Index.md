@@ -12,6 +12,11 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 
 ## Threads
 
+- [[2026-12-05 Final Spec docs re-check (6106fd0c)]] — `completed`
+- [[2026-12-05 Final Standards docs re-check (2fdc73e3)]] — `completed`
+- [[2026-12-05 Scoped Standards — docs fixes (6a7622da)]] — `completed`
+- [[2026-12-05 Scoped Spec — docs fixes (bf7de40d)]] — `completed`
+- [[2026-12-05 Code review — docs audit Standards (9543b5cc)]] — `completed`
 - [[2026-12-05 Code review — docs audit Spec (4becb424)]] — `completed`
 - [[2026-12-05 Documentation audit research (36bdb3d7)]] — `completed`
 - [[2026-12-05 Code review — preset fields Spec (7de7caab)]] — `completed`
@@ -109,11 +114,6 @@ Workspace: `/home/kelanach/Public/main-linux-kelanach/code-berkah-titipan-tuhan/
 - [[2026-11-28 Review standards for the HTML report (14b1c3b4)]] — `completed`
 - [[2026-11-28 Review standards for the board reading features (8ab2a085)]] — `completed`
 - [[2026-11-28 Review spec for the board reading features (a0f0772a)]] — `completed`
-- [[2026-12-05 Final Spec docs re-check (6106fd0c)]] — `completed`
-- [[2026-12-05 Final Standards docs re-check (2fdc73e3)]] — `completed`
-- [[2026-12-05 Scoped Standards — docs fixes (6a7622da)]] — `completed`
-- [[2026-12-05 Scoped Spec — docs fixes (bf7de40d)]] — `completed`
-- [[2026-12-05 Code review — docs audit Standards (9543b5cc)]] — `completed`
 - [[2026-11-28 Research transient vs permanent failures for retry policy (ea03805e)]] — `completed`
 - [[2026-11-27 Research verify the verification stage's assumptions (b3278015)]] — `completed`
 - [[2026-11-27 Research read-only verifier launch options (3ef3c6d4)]] — `completed`
